@@ -283,7 +283,9 @@ class TileStateEventSource @Inject constructor(
             .dns(cachingDns)
             .readTimeout(0, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
+            .pingInterval(5, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            .socketFactory(KeepAliveSocketFactory())
             .apply {
                 if (authHeader != null) {
                     addInterceptor { chain ->
