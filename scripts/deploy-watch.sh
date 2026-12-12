@@ -34,7 +34,8 @@ find_watch_transport_id() {
 }
 
 for attempt in $(seq 1 $MAX_ATTEMPTS); do
-    TRANSPORT_ID=$(find_watch_transport_id)
+    # With set -e/pipefail a failed grep (no watch yet) would abort the script instead of retrying.
+    TRANSPORT_ID=$(find_watch_transport_id || true)
 
     if [[ -z "$TRANSPORT_ID" ]]; then
         printf "\r[%d/%d] Watch not found among connected devices, waiting %ds..." "$attempt" "$MAX_ATTEMPTS" "$RETRY_DELAY"
