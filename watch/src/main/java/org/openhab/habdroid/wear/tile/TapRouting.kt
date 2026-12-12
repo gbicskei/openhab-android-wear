@@ -158,3 +158,12 @@ fun toggleCommand(itemType: String?, state: String?): String = when {
     state == "ON" || state?.toDoubleOrNull()?.let { it > 0 } == true -> "OFF"
     else -> "ON"
 }
+
+/**
+ * Image resource ID for a tile slot. Keyed by page/slot (not item or target page) so slots that
+ * share an item or navigation target each get their own image. Used for both resource
+ * registration and layout, so the two cannot drift apart.
+ */
+fun iconResourceId(tileItem: TileItem): String =
+    if (tileItem.isPageNavigation) "icon_nav_${tileItem.page}_${tileItem.slot}"
+    else "icon_${tileItem.page}_${tileItem.slot}"

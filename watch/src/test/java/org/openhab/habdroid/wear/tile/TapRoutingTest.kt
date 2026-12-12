@@ -252,4 +252,13 @@ class TapRoutingTest {
     @Test fun toggle_shutterAt50Up() = assertEquals("UP", toggleCommand("Rollershutter", "50"))
     @Test fun toggle_shutterBelow50Down() = assertEquals("DOWN", toggleCommand("Rollershutter", "49"))
     @Test fun toggle_shutterNullDown() = assertEquals("DOWN", toggleCommand("Rollershutter", null))
+    // ---- Icon resource IDs ----
+    @Test fun resId_regular() = assertEquals("icon_main_3", iconResourceId(TileItem(item = item(), page = "main", slot = 3)))
+    @Test fun resId_nav() =
+        assertEquals("icon_nav_main_2", iconResourceId(TileItem(item = item(), page = "main", slot = 2, action = "page:lights")))
+    @Test fun resId_twoNavSlotsSameTargetDistinct() {
+        val a = iconResourceId(TileItem(item = item(), page = "main", slot = 1, action = "page:lights"))
+        val b = iconResourceId(TileItem(item = item(), page = "main", slot = 2, action = "page:lights"))
+        assert(a != b)
+    }
 }

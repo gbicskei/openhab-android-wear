@@ -257,11 +257,7 @@ class OpenHabTileService : TileService() {
                 // Key the resource ID by page/slot rather than item name. Multiple slots may
                 // reference the same item with different labels/commands; keying by item name
                 // would collide and make both buttons render the same (last-registered) image.
-                val resourceId = if (tileItem.isPageNavigation) {
-                    "icon_nav_${tileItem.targetPage ?: tileItem.slot}"
-                } else {
-                    "icon_${tileItem.page}_${tileItem.slot}"
-                }
+                val resourceId = iconResourceId(tileItem)
                 val label = tileItem.effectiveLabel
 
                 // Determine state text: from whichever source has VALUE display
@@ -939,8 +935,7 @@ class OpenHabTileService : TileService() {
                     .setResourceId(
                         // Must match the registration key in onTileResourcesRequest: page/slot,
                         // not item name, so slots sharing an item resolve to their own image.
-                        if (tileItem.isPageNavigation) "icon_nav_${tileItem.targetPage ?: tileItem.slot}"
-                        else "icon_${tileItem.page}_${tileItem.slot}"
+                        iconResourceId(tileItem)
                     )
                     .setWidth(dp(iconSize))
                     .setHeight(dp(iconSize))
