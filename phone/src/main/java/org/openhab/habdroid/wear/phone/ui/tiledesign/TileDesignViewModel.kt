@@ -602,31 +602,6 @@ class TileDesignViewModel @Inject constructor(
         }
     }
 
-    /** Send reload signal to the watch. */
-    fun sendReloadToWatch() {
-        viewModelScope.launch {
-            try {
-                val messageClient = Wearable.getMessageClient(context)
-                val nodeClient = Wearable.getNodeClient(context)
-                val nodes = nodeClient.connectedNodes.await()
-                val watchNode = nodes.firstOrNull()
-                if (watchNode != null) {
-                    messageClient.sendMessage(
-                        watchNode.id,
-                        SyncConstants.PATH_RELOAD,
-                        ByteArray(0)
-                    ).await()
-                    _snackbarMessage.value = "Watch tile reloaded"
-                } else {
-                    _snackbarMessage.value = "No watch connected"
-                }
-            } catch (e: Exception) {
-                AppLog.w(TAG, "Failed to send reload to watch", e)
-                _snackbarMessage.value = "Failed to reach watch: ${e.message}"
-            }
-        }
-    }
-
     // ─── Private helpers ───
 
     private fun addOrUpdateSlot(pageUid: String, slot: TileSlotState) {

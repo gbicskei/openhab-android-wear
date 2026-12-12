@@ -163,8 +163,7 @@ User changes value in control activity
   → repository.sendCommand(itemName, command)
   → ComplicationRefresher.requestUpdate()
     → OpenHabComplicationService.requestUpdateAll()
-    → OpenHabSlotComplicationService.requestUpdateAll(context)
-      → System calls onComplicationRequest() for each active slot
+      → System calls onComplicationRequest() for each active complication
         → repository.getItem(itemName) — fresh fetch
         → formatValue(item, pattern) — with options lookup
         → Returns updated ComplicationData to watch face
@@ -194,7 +193,6 @@ Activity dismissed
 | `ComplicationConfigActivity.kt` | Item picker shown when adding the complication (shows server-configured items) |
 | `ComplicationPreferenceStore.kt` | Stores complication slot → item name mapping in DataStore |
 | `ComplicationRefresher.kt` | Triggers refresh after commands are sent from control activities |
-| `ComplicationUpdateWorker.kt` | Periodic WorkManager refresh (15 min) |
 | `ControlScreenComponents.kt` | Shared UI: logo, label, value, theme constants |
 | `ToggleControlActivity.kt` | Switch/toggle control with SSE |
 | `RotaryControlActivity.kt` | Bezel-driven dimmer/range control with SSE |

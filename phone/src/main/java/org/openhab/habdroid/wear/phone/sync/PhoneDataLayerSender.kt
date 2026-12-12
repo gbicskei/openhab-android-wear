@@ -177,19 +177,6 @@ class PhoneDataLayerSender @Inject constructor(
     }
 
     /**
-     * Send reload signal to the watch (clears cache, refreshes tile).
-     */
-    suspend fun sendReload(): Result<Unit> = runCatching {
-        val nodes = nodeClient.connectedNodes.await()
-        val watchNode = nodes.firstOrNull() ?: throw NoWatchConnectedException()
-        messageClient.sendMessage(
-            watchNode.id,
-            SyncConstants.PATH_RELOAD,
-            ByteArray(0)
-        ).await()
-    }
-
-    /**
      * Request the watch app's versionName via MessageClient.
      */
     suspend fun requestWatchVersion(): Result<Unit> = runCatching {

@@ -23,7 +23,6 @@ import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.wear.tiles.TileService
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.data.repository.TileTheme
-import org.openhab.habdroid.wear.tile.OpenHabTileService
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,13 +46,7 @@ class ThemePickerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             WearOHTheme {
-                ThemePickerScreen(
-                    onDone = {
-                        TileService.getUpdater(this)
-                            .requestUpdate(OpenHabTileService::class.java)
-                        finish()
-                    }
-                )
+                ThemePickerScreen()
             }
         }
     }
@@ -101,8 +93,7 @@ class ThemePickerViewModel @Inject constructor(
 
 @Composable
 fun ThemePickerScreen(
-    viewModel: ThemePickerViewModel = hiltViewModel(),
-    onDone: () -> Unit
+    viewModel: ThemePickerViewModel = hiltViewModel()
 ) {
     val selectedIndex by viewModel.selectedIndex.collectAsState()
     val themes = TileTheme.entries.toList()

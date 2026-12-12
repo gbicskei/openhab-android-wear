@@ -213,7 +213,7 @@ class ConnectionTester @Inject constructor(
     /**
      * Fetches available Google Cloud TTS voices for the given language code.
      */
-    suspend fun fetchGoogleVoices(apiKey: String, languageCode: String = "en"): List<org.openhab.habdroid.wear.phone.ui.voice.VoiceOption> = withContext(Dispatchers.IO) {
+    suspend fun fetchGoogleVoices(apiKey: String, languageCode: String = "en"): List<VoiceOption> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("https://texttospeech.googleapis.com/v1/voices?key=$apiKey&languageCode=$languageCode")
             .build()
@@ -226,7 +226,7 @@ class ConnectionTester @Inject constructor(
         nameRegex.findAll(body)
             .map { it.groupValues[1] }
             .map { name ->
-                org.openhab.habdroid.wear.phone.ui.voice.VoiceOption(
+                VoiceOption(
                     id = name,
                     label = name.removePrefix("$languageCode-").removePrefix(languageCode.replace("-", "") + "-"),
                     locale = languageCode
@@ -301,6 +301,13 @@ class ConnectionTester @Inject constructor(
         }
     }
 }
+
+/** A Google TTS voice offered in the watch voice picker. */
+data class VoiceOption(
+    val id: String,
+    val label: String,
+    val locale: String
+)
 
 class InvalidCredentialsException : Exception("Invalid username or password")
 class ServerNotFoundException : Exception("Server not found or REST API unavailable")
