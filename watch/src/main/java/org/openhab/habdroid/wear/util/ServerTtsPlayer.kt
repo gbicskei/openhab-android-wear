@@ -14,6 +14,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
@@ -24,7 +25,7 @@ import kotlin.coroutines.resume
 @Singleton
 class ServerTtsPlayer @Inject constructor(
     private val context: Context,
-    private val okHttpClient: OkHttpClient
+    @Named("plainClient") private val okHttpClient: OkHttpClient
 ) {
     companion object {
         private const val TAG = "ServerTtsPlayer"

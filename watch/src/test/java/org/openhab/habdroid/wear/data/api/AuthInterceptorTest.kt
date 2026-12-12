@@ -222,4 +222,49 @@ class AuthInterceptorTest {
 
         assertEquals("https://myopenhab.org/rest/items", response.request.url.toString())
     }
+
+    @Test
+    fun `non-placeholder URL is not rewritten and gets no Authorization header`() {
+        val interceptor = createInterceptor(
+            ServerCredentials(serverUrl = "https://myopenhab.org", username = "user@test.com", password = "secret"),
+            isLocalActive = false
+        )
+        val chain = mockChain("https://texttospeech.googleapis.com/v1/voices?key=abc")
+
+        val response = interceptor.intercept(chain)
+
+        assertEquals("https://texttospeech.googleapis.com/v1/voices?key=abc", response.request.url.toString())
+        assertNull(response.request.header("Authorization"))
+    }
+
+    @Test
+    fun `placeholder as path or subdomain of another host is not treated as placeholder`() {
+        val interceptor = createInterceptor(
+            ServerCredentials(serverUrl = "https://myopenhab.org", username = "u", password = "p")
+        )
+        val urls = listOf(
+            "https://evil.example.com/https://placeholder.openhab.org/rest/items",
+            "https://placeholder.openhab.org.evil.example.com/rest/items"
+        )
+        for (url in urls) {
+            val response = interceptor.intercept(mockChain(url))
+            assertEquals(url, response.request.url.toString())
+            assertNull(response.request.header("Authorization"))
+        }
+    }
+
+    @Test
+    fun `placeholder URL is rewritten to local server with Bearer header`() {
+        val interceptor = createInterceptor(
+            credentials = ServerCredentials(serverUrl = "https://myopenhab.org", username = "u", password = "p"),
+            localCredentials = LocalCredentials(apiToken = "oh.tok"),
+            isLocalActive = true,
+            activeUrl = "http://192.168.1.100:8080"
+        )
+
+        val response = interceptor.intercept(mockChain("https://placeholder.openhab.org/rest/items"))
+
+        assertEquals("http://192.168.1.100:8080/rest/items", response.request.url.toString())
+        assertEquals("Bearer oh.tok", response.request.header("Authorization"))
+    }
 }

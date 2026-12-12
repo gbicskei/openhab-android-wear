@@ -545,7 +545,7 @@ class WatchSettingsViewModel @Inject constructor(
     private val credentialStore: CredentialStore,
     private val themeStore: ThemeStore,
     private val repository: org.openhab.habdroid.wear.data.repository.OpenHabRepository,
-    private val okHttpClient: okhttp3.OkHttpClient,
+    @javax.inject.Named("plainClient") private val okHttpClient: okhttp3.OkHttpClient,
     private val serverTtsPlayer: org.openhab.habdroid.wear.util.ServerTtsPlayer,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
     private val ttsManager: org.openhab.habdroid.wear.util.TtsManager,

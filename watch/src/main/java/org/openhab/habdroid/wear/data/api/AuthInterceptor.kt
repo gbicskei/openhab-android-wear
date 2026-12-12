@@ -3,6 +3,7 @@ package org.openhab.habdroid.wear.data.api
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Credentials
+import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
 import org.openhab.habdroid.wear.data.repository.CredentialStore
@@ -25,7 +26,18 @@ class AuthInterceptor @Inject constructor(
     private val serverSelector: ServerSelector
 ) : Interceptor {
 
+    private companion object {
+        const val PLACEHOLDER_SCHEME = "https"
+        const val PLACEHOLDER_HOST = "placeholder.openhab.org"
+    }
+
     override fun intercept(chain: Interceptor.Chain): Response {
+        // Only requests built against the Retrofit placeholder base target openHAB.
+        // Anything else (e.g. Google TTS) must pass through untouched, without credentials.
+        if (!isPlaceholderRequest(chain.request().url)) {
+            return chain.proceed(chain.request())
+        }
+
         val cloudCredentials = runBlocking { credentialStore.credentials.first() }
             ?: return chain.proceed(chain.request())
 
@@ -57,6 +69,9 @@ class AuthInterceptor @Inject constructor(
 
         return chain.proceed(requestBuilder.build())
     }
+
+    private fun isPlaceholderRequest(url: HttpUrl): Boolean =
+        url.scheme == PLACEHOLDER_SCHEME && url.host == PLACEHOLDER_HOST
 
     /**
      * Resolves the auth header for the local server.
