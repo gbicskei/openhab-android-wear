@@ -27,40 +27,6 @@ import javax.inject.Singleton
  * - Settings (voice, notifications, theme, debug): phone writes → watch applies
  * - Status (configTimestamp, screenWidthDp, appVersion, hasSpeaker): watch writes → phone reads
  */
-/**
- * Bounded, time-limited memory of the settings payloads this watch published.
- * Each DataItem write comes back as one echo; with several quick changes the echo of an
- * earlier write no longer equals the latest state and must still not be treated as a phone write.
- */
-internal class RecentPublishedSettings(
-    private val maxSize: Int = 8,
-    private val ttlMs: Long = 15_000L
-) {
-    private class Entry(val payload: WatchSettingsPayload, val at: Long)
-
-    private val entries = ArrayDeque<Entry>()
-
-    @Synchronized
-    fun record(payload: WatchSettingsPayload, now: Long = System.currentTimeMillis()) {
-        prune(now)
-        entries.addLast(Entry(payload, now))
-        while (entries.size > maxSize) entries.removeFirst()
-    }
-
-    /** True (and consumes the entry) if [incoming] has the settings of a recently published payload. */
-    @Synchronized
-    fun consumeIfPublished(incoming: WatchSettingsPayload, now: Long = System.currentTimeMillis()): Boolean {
-        prune(now)
-        val match = entries.firstOrNull { it.payload.settingsEqual(incoming) } ?: return false
-        entries.remove(match)
-        return true
-    }
-
-    private fun prune(now: Long) {
-        while (entries.isNotEmpty() && now - entries.first().at > ttlMs) entries.removeFirst()
-    }
-}
-
 @Singleton
 class WatchSettingsDataStore @Inject constructor(
     @ApplicationContext private val context: Context
@@ -70,6 +36,38 @@ class WatchSettingsDataStore @Inject constructor(
 
         /** Legacy DataItem path from pre-unified versions. Cleaned up on first launch. */
         private const val LEGACY_STATUS_PATH = "/openhab/status"
+
+        /** What to do with a change event of the settings DataItem. */
+        internal enum class IncomingAction { IGNORE, REASSERT_STATUS, APPLY_SETTINGS }
+
+        /**
+         * True if the DataItem was written by this device. A DataItem URI host is the node id of the
+         * writer, so a change event of our own write is recognised by its source, not by its content.
+         */
+        internal fun isOwnWrite(sourceHost: String?, localNodeId: String?): Boolean =
+            localNodeId != null && sourceHost == localNodeId
+
+        /**
+         * Decide how to handle a change event for the settings DataItem.
+         * - Our own write: ignore (the state is already applied).
+         * - A phone write with different settings: apply it, whatever the watch changed meanwhile.
+         * - A phone write with the same settings but stale watch-owned status fields (the phone
+         *   read-modify-wrote an old DataItem): re-assert the watch status.
+         */
+        internal fun classifyIncoming(
+            sourceHost: String?,
+            localNodeId: String?,
+            incoming: WatchSettingsPayload,
+            current: WatchSettingsPayload
+        ): IncomingAction = when {
+            isOwnWrite(sourceHost, localNodeId) -> IncomingAction.IGNORE
+            !incoming.settingsEqual(current) -> IncomingAction.APPLY_SETTINGS
+            incoming.appVersion != current.appVersion ||
+                incoming.appVersionCode != current.appVersionCode ||
+                incoming.configTimestamp != current.configTimestamp ||
+                incoming.screenWidthDp != current.screenWidthDp -> IncomingAction.REASSERT_STATUS
+            else -> IncomingAction.IGNORE
+        }
 
         /**
          * Take only the settings fields from [updated] and keep the status fields
@@ -102,11 +100,19 @@ class WatchSettingsDataStore @Inject constructor(
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_OUTPUT)
     }
 
-    private val recentPublished = RecentPublishedSettings()
+    @Volatile
+    private var cachedLocalNodeId: String? = null
 
-    /** True if [incoming] is the echo of a settings payload this watch recently wrote. */
-    fun isOwnRecentWrite(incoming: WatchSettingsPayload): Boolean =
-        recentPublished.consumeIfPublished(incoming)
+    /** Node id of this watch, as it appears in the host of the DataItems it writes. Null if unavailable. */
+    suspend fun localNodeId(): String? {
+        cachedLocalNodeId?.let { return it }
+        return try {
+            Wearable.getNodeClient(context).localNode.await().id.also { cachedLocalNodeId = it }
+        } catch (e: Exception) {
+            AppLog.w(TAG, "Failed to read local node id", e)
+            null
+        }
+    }
 
     /** In-memory current state. Initialized from DataItem on first read, or defaults. */
     @Volatile
@@ -254,7 +260,6 @@ class WatchSettingsDataStore @Inject constructor(
     suspend fun writeToDataItem() {
         try {
             val snapshot = current
-            recentPublished.record(snapshot)
             val request = PutDataMapRequest.create(WatchSettingsPayload.DATA_PATH).apply {
                 snapshot.toDataMap(dataMap)
             }.asPutDataRequest().setUrgent()
