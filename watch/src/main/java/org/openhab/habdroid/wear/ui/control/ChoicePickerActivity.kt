@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -57,6 +58,10 @@ fun ChoicePickerScreen(
     onDone: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state.isDone) {
+        if (state.isDone) onDone()
+    }
 
     when {
         state.isLoading -> {
@@ -107,6 +112,17 @@ fun ChoicePickerScreen(
                         }
                     }
 
+                    // Send failure: stay open and show the error
+                    if (state.error != null) {
+                        item {
+                            Text(
+                                text = "Error: ${state.error}",
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+                    }
                     // Option cards
                     items(state.options) { option ->
                         val isActive = option.command == state.currentValue
@@ -115,10 +131,7 @@ fun ChoicePickerScreen(
                             isActive = isActive,
                             isSending = state.isSending,
                             themeColor = Color(state.themeColor),
-                            onClick = {
-                                viewModel.selectOption(option)
-                                onDone()
-                            }
+                            onClick = { viewModel.selectOption(option) }
                         )
                     }
                 }

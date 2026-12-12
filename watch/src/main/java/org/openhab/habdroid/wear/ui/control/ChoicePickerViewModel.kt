@@ -21,7 +21,9 @@ data class ChoicePickerState(
     val themeColor: Long = ControlStyle.DEFAULT_THEME_COLOR,
     val isSending: Boolean = false,
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    /** Set once the command was sent successfully; the screen closes when this becomes true. */
+    val isDone: Boolean = false
 )
 
 /**
@@ -89,17 +91,26 @@ class ChoicePickerViewModel @Inject constructor(
     }
 
     /**
-     * Send the selected option's command value.
+     * Send the selected option's command value. Completion is signalled via [ChoicePickerState.isDone]
+     * so the screen only closes after the send returned; on failure the screen stays open with the error.
      */
     fun selectOption(option: ChoiceOption) {
         val current = _state.value
         if (current.isSending) return
-
-        _state.value = current.copy(isSending = true, currentValue = option.command)
+        _state.value = current.copy(isSending = true, error = null, currentValue = option.command)
         viewModelScope.launch {
             repository.sendCommand(itemName, option.command)
-            complicationRefresher.requestUpdate()
-            _state.value = _state.value.copy(isSending = false)
+                .onSuccess {
+                    complicationRefresher.requestUpdate()
+                    _state.value = _state.value.copy(isSending = false, isDone = true)
+                }
+                .onFailure { error ->
+                    _state.value = _state.value.copy(
+                        isSending = false,
+                        currentValue = current.currentValue,
+                        error = error.localizedMessage ?: "Failed to send command"
+                    )
+                }
         }
     }
 

@@ -22,10 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconToggleButton
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.complication.ComplicationRefresher
@@ -90,6 +93,8 @@ private fun ToggleControlScreen(
     var valueText by remember { mutableStateOf("") }
     var isOn by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
+    var sendError by remember { mutableStateOf<String?>(null) }
+    var isSending by remember { mutableStateOf(false) }
     var themeColor by remember { mutableStateOf(ControlStyle.DEFAULT_THEME_COLOR) }
 
     LaunchedEffect(Unit) {
@@ -156,13 +161,28 @@ private fun ToggleControlScreen(
             IconToggleButton(
                 checked = isOn,
                 onCheckedChange = { newState ->
-                    isOn = newState
-                    valueText = if (newState) "On" else "Off"
-                    scope.launch {
-                        val command = if (newState) "ON" else "OFF"
-                        repository.sendCommand(itemName, command)
-                        AppLog.d("ToggleControl", "Sent $command to $itemName")
-                        onCommandSent()
+                    if (!isSending) {
+                        val previousOn = isOn
+                        val previousText = valueText
+                        isSending = true
+                        sendError = null
+                        isOn = newState
+                        valueText = if (newState) "On" else "Off"
+                        scope.launch {
+                            val command = if (newState) "ON" else "OFF"
+                            repository.sendCommand(itemName, command)
+                                .onSuccess {
+                                    AppLog.d("ToggleControl", "Sent $command to $itemName")
+                                    onCommandSent()
+                                }
+                                .onFailure { error ->
+                                    // Stay open with the error, restore the previous state
+                                    isOn = previousOn
+                                    valueText = previousText
+                                    sendError = error.localizedMessage ?: "Failed to send command"
+                                    isSending = false
+                                }
+                        }
                     }
                 },
                 modifier = Modifier.size(52.dp)
@@ -171,6 +191,16 @@ private fun ToggleControlScreen(
                     imageVector = Icons.Default.PowerSettingsNew,
                     contentDescription = if (isOn) "Turn off" else "Turn on",
                     modifier = Modifier.size(28.dp)
+                )
+            }
+
+            // Send failure: stay open and show the error
+            sendError?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
         }
