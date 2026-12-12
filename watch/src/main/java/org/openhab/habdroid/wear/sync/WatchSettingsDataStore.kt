@@ -27,6 +27,40 @@ import javax.inject.Singleton
  * - Settings (voice, notifications, theme, debug): phone writes → watch applies
  * - Status (configTimestamp, screenWidthDp, appVersion, hasSpeaker): watch writes → phone reads
  */
+/**
+ * Bounded, time-limited memory of the settings payloads this watch published.
+ * Each DataItem write comes back as one echo; with several quick changes the echo of an
+ * earlier write no longer equals the latest state and must still not be treated as a phone write.
+ */
+internal class RecentPublishedSettings(
+    private val maxSize: Int = 8,
+    private val ttlMs: Long = 15_000L
+) {
+    private class Entry(val payload: WatchSettingsPayload, val at: Long)
+
+    private val entries = ArrayDeque<Entry>()
+
+    @Synchronized
+    fun record(payload: WatchSettingsPayload, now: Long = System.currentTimeMillis()) {
+        prune(now)
+        entries.addLast(Entry(payload, now))
+        while (entries.size > maxSize) entries.removeFirst()
+    }
+
+    /** True (and consumes the entry) if [incoming] has the settings of a recently published payload. */
+    @Synchronized
+    fun consumeIfPublished(incoming: WatchSettingsPayload, now: Long = System.currentTimeMillis()): Boolean {
+        prune(now)
+        val match = entries.firstOrNull { it.payload.settingsEqual(incoming) } ?: return false
+        entries.remove(match)
+        return true
+    }
+
+    private fun prune(now: Long) {
+        while (entries.isNotEmpty() && now - entries.first().at > ttlMs) entries.removeFirst()
+    }
+}
+
 @Singleton
 class WatchSettingsDataStore @Inject constructor(
     @ApplicationContext private val context: Context
@@ -36,6 +70,29 @@ class WatchSettingsDataStore @Inject constructor(
 
         /** Legacy DataItem path from pre-unified versions. Cleaned up on first launch. */
         private const val LEGACY_STATUS_PATH = "/openhab/status"
+
+        /**
+         * Take only the settings fields from [updated] and keep the status fields
+         * (configTimestamp, screenWidthDp, appVersion, hasSpeaker, ...) of [base].
+         */
+        internal fun mergeSettings(
+            base: WatchSettingsPayload,
+            updated: WatchSettingsPayload
+        ): WatchSettingsPayload = base.copy(
+            voiceCommandsEnabled = updated.voiceCommandsEnabled,
+            readAloudEnabled = updated.readAloudEnabled,
+            useServerTts = updated.useServerTts,
+            serverTtsVoice = updated.serverTtsVoice,
+            speechRate = updated.speechRate,
+            pitch = updated.pitch,
+            notificationsEnabled = updated.notificationsEnabled,
+            notificationReadAloudEnabled = updated.notificationReadAloudEnabled,
+            chimeEnabled = updated.chimeEnabled,
+            chimeSound = updated.chimeSound,
+            minReadAloudPriority = updated.minReadAloudPriority,
+            theme = updated.theme,
+            debugMode = updated.debugMode
+        )
     }
 
     private val dataClient: DataClient by lazy { Wearable.getDataClient(context) }
@@ -44,6 +101,12 @@ class WatchSettingsDataStore @Inject constructor(
     private val hasSpeaker: Boolean by lazy {
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_OUTPUT)
     }
+
+    private val recentPublished = RecentPublishedSettings()
+
+    /** True if [incoming] is the echo of a settings payload this watch recently wrote. */
+    fun isOwnRecentWrite(incoming: WatchSettingsPayload): Boolean =
+        recentPublished.consumeIfPublished(incoming)
 
     /** In-memory current state. Initialized from DataItem on first read, or defaults. */
     @Volatile
@@ -137,6 +200,17 @@ class WatchSettingsDataStore @Inject constructor(
         AppLog.d(TAG, "Applied settings from phone: theme=${current.theme}, debug=${current.debugMode}")
     }
 
+    /**
+     * Apply a watch-side settings change and publish it to the DataItem.
+     * Only settings fields of the transform result are kept; status fields stay untouched.
+     */
+    suspend fun updateSettings(transform: (WatchSettingsPayload) -> WatchSettingsPayload) {
+        synchronized(this) {
+            current = mergeSettings(current, transform(current))
+        }
+        writeToDataItem()
+    }
+
     // ─── Status mutations (watch-owned, triggers DataItem write) ───
 
     /**
@@ -162,8 +236,7 @@ class WatchSettingsDataStore @Inject constructor(
      */
     suspend fun writeTheme(theme: String) {
         if (theme.isNotBlank() && theme != current.theme) {
-            current = current.copy(theme = theme)
-            writeToDataItem()
+            updateSettings { it.copy(theme = theme) }
         }
     }
 
@@ -180,8 +253,10 @@ class WatchSettingsDataStore @Inject constructor(
      */
     suspend fun writeToDataItem() {
         try {
+            val snapshot = current
+            recentPublished.record(snapshot)
             val request = PutDataMapRequest.create(WatchSettingsPayload.DATA_PATH).apply {
-                current.toDataMap(dataMap)
+                snapshot.toDataMap(dataMap)
             }.asPutDataRequest().setUrgent()
             dataClient.putDataItem(request).await()
             AppLog.d(TAG, "DataItem written: configTs=${current.configTimestamp}, theme=${current.theme}")

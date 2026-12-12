@@ -548,6 +548,7 @@ class WatchSettingsViewModel @Inject constructor(
     @javax.inject.Named("plainClient") private val okHttpClient: okhttp3.OkHttpClient,
     private val serverTtsPlayer: org.openhab.habdroid.wear.util.ServerTtsPlayer,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
+    private val watchSettingsDataStore: org.openhab.habdroid.wear.sync.WatchSettingsDataStore,
     private val ttsManager: org.openhab.habdroid.wear.util.TtsManager,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context
 ) : ViewModel() {
@@ -627,17 +628,26 @@ class WatchSettingsViewModel @Inject constructor(
 
     fun toggleVoiceCommands(enabled: Boolean) {
         AppLog.d(TAG, "toggleVoiceCommands($enabled)")
-        viewModelScope.launch { voicePrefs.setVoiceCommandsEnabled(enabled) }
+        viewModelScope.launch {
+            voicePrefs.setVoiceCommandsEnabled(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(voiceCommandsEnabled = enabled) }
+        }
     }
 
     fun toggleReadAloud(enabled: Boolean) {
         AppLog.d(TAG, "toggleReadAloud($enabled)")
-        viewModelScope.launch { voicePrefs.setVoiceResponseSpoken(enabled) }
+        viewModelScope.launch {
+            voicePrefs.setVoiceResponseSpoken(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(readAloudEnabled = enabled) }
+        }
     }
 
     fun toggleServerTts(enabled: Boolean) {
         AppLog.d(TAG, "toggleServerTts($enabled)")
-        viewModelScope.launch { voicePrefs.setServerTtsEnabled(enabled) }
+        viewModelScope.launch {
+            voicePrefs.setServerTtsEnabled(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(useServerTts = enabled) }
+        }
     }
 
     // ─── Google TTS voice loading & selection ───
@@ -676,7 +686,10 @@ class WatchSettingsViewModel @Inject constructor(
     }
 
     fun selectVoice(voice: String) {
-        viewModelScope.launch { voicePrefs.setServerTtsVoice(voice) }
+        viewModelScope.launch {
+            voicePrefs.setServerTtsVoice(voice)
+            watchSettingsDataStore.updateSettings { it.copy(serverTtsVoice = voice) }
+        }
     }
 
     fun testVoice() {
@@ -727,24 +740,36 @@ class WatchSettingsViewModel @Inject constructor(
         }
 
     fun setTtsSpeechRate(rate: Float) {
-        viewModelScope.launch { voicePrefs.setTtsSpeechRate(rate) }
+        viewModelScope.launch {
+            voicePrefs.setTtsSpeechRate(rate)
+            watchSettingsDataStore.updateSettings { it.copy(speechRate = rate) }
+        }
     }
 
     // ─── Notification actions ───
 
     fun toggleNotifications(enabled: Boolean) {
         AppLog.d(TAG, "toggleNotifications($enabled)")
-        viewModelScope.launch { notificationPrefs.setNotificationsEnabled(enabled) }
+        viewModelScope.launch {
+            notificationPrefs.setNotificationsEnabled(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(notificationsEnabled = enabled) }
+        }
     }
 
     fun toggleNotifReadAloud(enabled: Boolean) {
         AppLog.d(TAG, "toggleNotifReadAloud($enabled)")
-        viewModelScope.launch { notificationPrefs.setReadAloudEnabled(enabled) }
+        viewModelScope.launch {
+            notificationPrefs.setReadAloudEnabled(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(notificationReadAloudEnabled = enabled) }
+        }
     }
 
     fun toggleChime(enabled: Boolean) {
         AppLog.d(TAG, "toggleChime($enabled)")
-        viewModelScope.launch { notificationPrefs.setChimeEnabled(enabled) }
+        viewModelScope.launch {
+            notificationPrefs.setChimeEnabled(enabled)
+            watchSettingsDataStore.updateSettings { it.copy(chimeEnabled = enabled) }
+        }
     }
 
     fun cycleMinReadAloudPriority() {
@@ -756,6 +781,7 @@ class WatchSettingsViewModel @Inject constructor(
                 else -> "low"
             }
             notificationPrefs.setMinReadAloudPriority(next)
+            watchSettingsDataStore.updateSettings { it.copy(minReadAloudPriority = next) }
         }
     }
 
