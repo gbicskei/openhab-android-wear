@@ -62,4 +62,10 @@ class SettingsDefaultsTest {
         assertEquals(false, p.notificationReadAloudEnabled)
         assertEquals("en-US-Wavenet-D", p.serverTtsVoice)
     }
+
+    @Test
+    fun emptyMetadataConfigParsesToPayloadDefaults() {
+        // A server backup without any key (or an empty one) must restore the same defaults.
+        assertEquals(WatchSettingsPayload(), WatchSettingsPayload.fromMetadataConfig(emptyMap()))
+    }
 }

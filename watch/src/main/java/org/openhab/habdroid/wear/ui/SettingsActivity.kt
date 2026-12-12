@@ -582,7 +582,11 @@ class WatchSettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val serverTtsVoice = voicePrefs.serverTtsVoice
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload.DEFAULT_SERVER_TTS_VOICE
+        )
 
     val hasGoogleTtsApiKey = voicePrefs.serverTtsApiKey
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
@@ -595,7 +599,7 @@ class WatchSettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val notifReadAloudEnabled = notificationPrefs.readAloudEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val chimeEnabled = notificationPrefs.chimeEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
