@@ -9,15 +9,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -26,12 +31,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 private const val SETUP_DOC_URL =
     "https://github.com/gbicskei/openhab-android-wear/blob/master/docs/voice-assistant-setup.md"
 
+private const val GRANT_COMMAND =
+    "adb shell pm grant org.openhab.habdroid.wear android.permission.WRITE_SECURE_SETTINGS"
+
 @Composable
 fun AssistantSetupSection(
     viewModel: AssistantSetupViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    LaunchedEffect(Unit) { viewModel.test() }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -71,7 +81,7 @@ fun AssistantSetupSection(
                     result.hasPermission && result.isRegistered ->
                         "\u2705 Assistant configured correctly. Long-press Home button to use."
                     result.hasPermission && !result.isRegistered ->
-                        "\u26A0\uFE0F Permission granted but not registered. Relaunch the openHAB watch app."
+                        "\u26A0\uFE0F Permission granted but not registered."
                     else ->
                         "\u274C Setup needed \u2014 see instructions below."
                 },
@@ -83,6 +93,10 @@ fun AssistantSetupSection(
             )
         }
 
+        if (state.testResult?.let { it.hasPermission && !it.isRegistered } == true) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = viewModel::register) { Text("Register") }
+        }
         state.statusMessage?.let { msg ->
             Text(
                 text = msg,
@@ -103,6 +117,14 @@ fun AssistantSetupSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = GRANT_COMMAND,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+        )
+        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(GRANT_COMMAND)) }) {
+            Text("Copy command")
+        }
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
