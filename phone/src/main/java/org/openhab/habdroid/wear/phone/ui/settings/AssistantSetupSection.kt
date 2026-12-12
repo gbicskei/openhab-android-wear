@@ -18,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -40,7 +42,8 @@ fun AssistantSetupSection(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.test() }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -95,7 +98,7 @@ fun AssistantSetupSection(
 
         if (state.testResult?.let { it.hasPermission && !it.isRegistered } == true) {
             Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = viewModel::register) { Text("Register") }
+            Button(onClick = viewModel::register, enabled = !state.isRegistering) { Text("Register") }
         }
         state.statusMessage?.let { msg ->
             Text(
@@ -122,7 +125,13 @@ fun AssistantSetupSection(
             text = GRANT_COMMAND,
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
         )
-        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(GRANT_COMMAND)) }) {
+        OutlinedButton(onClick = {
+            scope.launch {
+                clipboard.setClipEntry(
+                    ClipEntry(android.content.ClipData.newPlainText("adb command", GRANT_COMMAND))
+                )
+            }
+        }) {
             Text("Copy command")
         }
         Spacer(modifier = Modifier.height(4.dp))
