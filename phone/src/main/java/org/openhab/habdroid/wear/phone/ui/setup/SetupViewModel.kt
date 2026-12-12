@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -103,17 +104,11 @@ class SetupViewModel @Inject constructor(
                         state.watchStatus == WatchStatus.Synced -> WatchStatus.Synced
                         else -> WatchStatus.Connected
                     }
-                    // Reset version mismatch when watch disconnects
-                    val versionMismatch = if (newStatus == WatchStatus.NotFound || newStatus == WatchStatus.AppNotInstalled) {
-                        false
-                    } else {
-                        state.watchVersionMismatch
-                    }
+                    // watchVersionMismatch is derived in observeWatchVersion()
                     state.copy(
                         watchStatus = newStatus,
                         watchName = info?.displayName,
-                        watchNearby = info?.isNearby ?: false,
-                        watchVersionMismatch = versionMismatch
+                        watchNearby = info?.isNearby ?: false
                     )
                 }
                 // When watch becomes connected, check its version
@@ -248,8 +243,9 @@ class SetupViewModel @Inject constructor(
     }
 
     /**
-     * Observes the WatchVersionHolder flow. When the watch responds with its version,
-     * this evaluates whether sync should be blocked.
+     * Derives the version mismatch from the current connection state and the last reported
+     * watch version, so it is re-evaluated on every connection change even when the watch
+     * reports an unchanged version (StateFlow skips equal values).
      * No-op for dev builds (never blocks).
      */
     private fun observeWatchVersion() {
@@ -257,16 +253,16 @@ class SetupViewModel @Inject constructor(
         if (VersionCompat.isDevBuild(phoneVersionName)) return
 
         viewModelScope.launch {
-            WatchVersionHolder.watchVersion.collect { watchVersionName ->
-                if (watchVersionName != null) {
-                    val blocked = VersionCompat.shouldBlockSync(phoneVersionName, watchVersionName)
-                    AppLog.d("SetupVM", "Version check: phone=$phoneVersionName, watch=$watchVersionName, blocked=$blocked")
-                    _uiState.update {
-                        it.copy(
-                            watchVersionName = watchVersionName,
-                            watchVersionMismatch = blocked
-                        )
-                    }
+            combine(dataLayerSender.watchConnectionState, WatchVersionHolder.watchVersion) { info, watchVersionName ->
+                val connected = info != null && info.watchAppInstalled
+                watchVersionName to computeWatchVersionMismatch(connected, watchVersionName, phoneVersionName)
+            }.collect { (watchVersionName, blocked) ->
+                AppLog.d("SetupVM", "Version check: phone=$phoneVersionName, watch=$watchVersionName, blocked=$blocked")
+                _uiState.update {
+                    it.copy(
+                        watchVersionName = watchVersionName ?: it.watchVersionName,
+                        watchVersionMismatch = blocked
+                    )
                 }
             }
         }
