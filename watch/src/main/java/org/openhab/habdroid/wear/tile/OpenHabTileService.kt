@@ -912,7 +912,7 @@ class OpenHabTileService : TileService() {
 
     private fun buildItemButton(tileItem: TileItem, iconSize: Float = 48f, boxSize: Float = iconSize + 4f, isLive: Boolean = true): LayoutElementBuilders.LayoutElement {
         val item = tileItem.item
-        val clickable = if (isLive) buildItemClickable(tileItem) else ModifiersBuilders.Clickable.Builder().setId("disabled_${item.name}").build()
+        val clickable = buildItemClickable(tileItem, isLive)
 
         return LayoutElementBuilders.Box.Builder()
             .setWidth(dp(boxSize))
@@ -959,12 +959,13 @@ class OpenHabTileService : TileService() {
      * Items with commandOptions → launch ChoicePickerActivity.
      * Switch/toggle items → launch TileActionReceiver (toggle/command).
      */
-    private fun buildItemClickable(tileItem: TileItem): ModifiersBuilders.Clickable {
+    private fun buildItemClickable(tileItem: TileItem, isLive: Boolean): ModifiersBuilders.Clickable {
         val item = tileItem.item
 
-        return when {
-            tileItem.isPageNavigation -> {
-                if (tileItem.needsConfirmation) {
+        // Routing decision lives in TapRouting.kt; this only maps the target to a Clickable.
+        return when (val target = routeTileTap(tileItem, isLive)) {
+            is TapTarget.Navigate -> {
+                if (target.confirm) {
                     // Needs confirmation → launch Activity for dialog
                     ModifiersBuilders.Clickable.Builder()
                         .setId("nav_page_${tileItem.targetPage}")
@@ -999,13 +1000,13 @@ class OpenHabTileService : TileService() {
                         .build()
                 }
             }
-            item.isContact -> {
-                // Contact item — display only, no action
+            is TapTarget.None -> {
+                // Offline or Contact item — display only, no action
                 ModifiersBuilders.Clickable.Builder()
-                    .setId("contact_${item.name}")
+                    .setId(if (!isLive) "disabled_${item.name}" else "contact_${item.name}")
                     .build()
             }
-            tileItem.hasDoubleTap -> {
+            is TapTarget.QuickAction -> {
                 // Item with double-tap action → route through QuickActionActivity
                 ModifiersBuilders.Clickable.Builder()
                     .setId("quick_${item.name}")
@@ -1089,7 +1090,7 @@ class OpenHabTileService : TileService() {
                     )
                     .build()
             }
-            tileItem.isRangeControl -> {
+            is TapTarget.Rotary -> {
                 // Range item → open rotary control screen
                 ModifiersBuilders.Clickable.Builder()
                     .setId("range_${item.name}")
@@ -1111,7 +1112,7 @@ class OpenHabTileService : TileService() {
                     )
                     .build()
             }
-            item.type == "Color" -> {
+            is TapTarget.ColorPicker -> {
                 // Color item → open color picker
                 ModifiersBuilders.Clickable.Builder()
                     .setId("color_${item.name}")
@@ -1133,7 +1134,7 @@ class OpenHabTileService : TileService() {
                     )
                     .build()
             }
-            item.type == "Rollershutter" -> {
+            is TapTarget.RollerShutter -> {
                 // Rollershutter item → open roller shutter control
                 ModifiersBuilders.Clickable.Builder()
                     .setId("shutter_${item.name}")
@@ -1155,7 +1156,7 @@ class OpenHabTileService : TileService() {
                     )
                     .build()
             }
-            item.commandDescription?.commandOptions?.isNotEmpty() == true && !tileItem.isForcedToggle -> {
+            is TapTarget.ChoicePicker -> {
                 // Item with command options → open choice picker
                 ModifiersBuilders.Clickable.Builder()
                     .setId("choice_${item.name}")
@@ -1177,15 +1178,11 @@ class OpenHabTileService : TileService() {
                     )
                     .build()
             }
-            else -> {
+            is TapTarget.Command, is TapTarget.Toggle -> {
                 // Switch/command item → toggle or send fixed command
-                if (tileItem.needsConfirmation) {
-                    // Needs confirmation → bake in the command since the dialog shows before executing
-                    val command = when {
-                        tileItem.isCommand && tileItem.commandValue != null -> tileItem.commandValue
-                        tileItem.displayItem.isActive -> "OFF"
-                        else -> "ON"
-                    }
+                if (target is TapTarget.Command && target.confirm) {
+                    // Needs confirmation → command was baked in by routeTileTap since the dialog shows before executing
+                    val command = target.cmd
                     ModifiersBuilders.Clickable.Builder()
                         .setId("confirm_${item.name}")
                         .setOnClick(
@@ -1223,7 +1220,7 @@ class OpenHabTileService : TileService() {
                                 .build()
                         )
                         .build()
-                } else if (tileItem.isCommand && tileItem.commandValue != null) {
+                } else if (target is TapTarget.Command) {
                     // Fixed command → always send the same command regardless of state
                     ModifiersBuilders.Clickable.Builder()
                         .setId("cmd_${item.name}")
@@ -1242,7 +1239,7 @@ class OpenHabTileService : TileService() {
                                         .addKeyToExtraMapping(
                                             "command",
                                             ActionBuilders.AndroidStringExtra.Builder()
-                                                .setValue(tileItem.commandValue)
+                                                .setValue(target.cmd)
                                                 .build()
                                         )
                                         .build()
@@ -1274,6 +1271,7 @@ class OpenHabTileService : TileService() {
                         .build()
                 }
             }
+            else -> error("Unexpected tile tap target $target")
         }
     }
 

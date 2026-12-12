@@ -121,31 +121,22 @@ class QuickActionActivity : ComponentActivity() {
 
         Log.d(TAG, "Primary: action=$primaryAction, command=$fixedCommand, confirm=$needsConfirmation")
 
-        when {
-            needsConfirmation -> showConfirmation(label) {
-                executeAction(itemName, primaryAction, fixedCommand)
+        val target = routeQuickActionPrimary(
+            action = primaryAction,
+            fixedCommand = fixedCommand,
+            needsConfirmation = needsConfirmation,
+            isToggleableItem = isToggleableItem(itemName),
+            isRangeItem = isRangeItem(itemName)
+        )
+        if (needsConfirmation) {
+            showConfirmation(label) {
+                performTarget(itemName, target)
+                // Old behaviour: confirmed primary action always refreshed the tile and closed.
                 requestTileUpdate()
                 finish()
             }
-            primaryAction == "toggle" || (primaryAction == null && isToggleableItem(itemName)) -> {
-                executeToggle(itemName)
-                requestTileUpdate()
-                finish()
-            }
-            primaryAction == "command" && fixedCommand != null -> {
-                sendCommand(itemName, fixedCommand)
-                requestTileUpdate()
-                finish()
-            }
-            primaryAction == null -> {
-                // Auto-detect: open appropriate activity
-                openControlActivity(itemName)
-            }
-            else -> {
-                executeToggle(itemName)
-                requestTileUpdate()
-                finish()
-            }
+        } else {
+            performTarget(itemName, target)
         }
         Log.d(TAG, "← executePrimaryAction() ${System.currentTimeMillis() - _traceStart}ms")
     }
@@ -167,49 +158,29 @@ class QuickActionActivity : ComponentActivity() {
 
         Log.d(TAG, "DoubleTap: item=$doubleTapItemName, action=$doubleTapAction, command=$doubleTapCommand, confirm=$doubleTapConfirmation")
 
-        val effectiveAction = if (doubleTapAction == "auto") null else doubleTapAction
-
-        when {
-            doubleTapConfirmation -> showConfirmation(doubleTapItemName) {
-                if (effectiveAction == "toggle" || effectiveAction == "command") {
-                    executeAction(doubleTapItemName, effectiveAction, doubleTapCommand)
-                    requestTileUpdate()
-                    finish()
-                } else {
-                    // Auto-detect: may open a control activity
-                    openControlActivity(doubleTapItemName)
-                }
-            }
-            effectiveAction == "toggle" -> {
-                executeToggle(doubleTapItemName)
-                requestTileUpdate()
-                finish()
-            }
-            effectiveAction == "command" && doubleTapCommand != null -> {
-                sendCommand(doubleTapItemName, doubleTapCommand)
-                requestTileUpdate()
-                finish()
-            }
-            effectiveAction == null -> {
-                // Auto-detect from item type — openControlActivity handles fetch if needed
-                openControlActivity(doubleTapItemName)
-            }
-            else -> {
-                executeToggle(doubleTapItemName)
-                requestTileUpdate()
-                finish()
-            }
+        val target = routeQuickActionSecondary(doubleTapAction, doubleTapCommand, doubleTapConfirmation)
+        if (doubleTapConfirmation) {
+            showConfirmation(doubleTapItemName) { performTarget(doubleTapItemName, target) }
+        } else {
+            performTarget(doubleTapItemName, target)
         }
         Log.d(TAG, "← executeDoubleTapAction() ${System.currentTimeMillis() - _traceStart}ms")
     }
 
-    private fun executeAction(itemName: String, action: String?, command: String?) {
-        when {
-            action == "toggle" -> executeToggle(itemName)
-            action == "command" && command != null -> sendCommand(itemName, command)
-            action == null && isToggleableItem(itemName) && !isRangeItem(itemName) -> executeToggle(itemName)
-            action == null -> openControlActivity(itemName)
-            else -> executeToggle(itemName)
+    /** Executes a routed [TapTarget]: toggle / fixed command, or open the control for the item type. */
+    private fun performTarget(itemName: String, target: TapTarget) {
+        when (target) {
+            is TapTarget.Toggle -> {
+                executeToggle(itemName)
+                requestTileUpdate()
+                finish()
+            }
+            is TapTarget.Command -> {
+                sendCommand(itemName, target.cmd)
+                requestTileUpdate()
+                finish()
+            }
+            else -> openControlActivity(itemName)
         }
     }
 
@@ -219,16 +190,7 @@ class QuickActionActivity : ComponentActivity() {
             val item = cachedItem?.item
             val state = item?.state ?: repository.getCachedItemState(itemName)
 
-            val command = when {
-                // Rollershutter: UP if >= 50, DOWN if < 50
-                item?.type == "Rollershutter" -> {
-                    val pos = state?.toDoubleOrNull() ?: 0.0
-                    if (pos >= 50.0) "UP" else "DOWN"
-                }
-                // Switch/Dimmer/Color: ON/OFF toggle
-                state == "ON" || (state?.toDoubleOrNull()?.let { it > 0 } == true) -> "OFF"
-                else -> "ON"
-            }
+            val command = toggleCommand(item?.type, state)
             Log.d(TAG, "Toggle '$itemName': state=$state → $command")
             repository.sendCommand(itemName, command)
                 .onSuccess {
@@ -265,13 +227,11 @@ class QuickActionActivity : ComponentActivity() {
             return
         }
 
-        val activityClass = when {
-            item.type == "Color" -> org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java
-            item.type == "Rollershutter" -> org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java
-            item.commandDescription?.commandOptions?.isNotEmpty() == true ->
-                org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java
-            item.isRange || item.type == "Dimmer" ->
-                org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java
+        val activityClass = when (routeAutoControl(item, requireToggleable = false)) {
+            TapTarget.ColorPicker -> org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java
+            TapTarget.RollerShutter -> org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java
+            TapTarget.ChoicePicker -> org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java
+            TapTarget.Rotary -> org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java
             else -> {
                 // Fallback: toggle
                 executeToggle(itemName)
@@ -320,14 +280,12 @@ class QuickActionActivity : ComponentActivity() {
                 .onSuccess { item ->
                     fetchedItemTypes[itemName] = item.type
                     kotlinx.coroutines.withContext(Dispatchers.Main) {
-                        val activityClass = when {
-                            item.type == "Color" -> org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java
-                            item.type == "Rollershutter" -> org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java
-                            item.commandDescription?.commandOptions?.isNotEmpty() == true ->
-                                org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java
-                            item.isRange || item.type == "Dimmer" ->
-                                org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java
-                            item.isToggleable -> {
+                        val activityClass = when (routeAutoControl(item, requireToggleable = true)) {
+                            TapTarget.ColorPicker -> org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java
+                            TapTarget.RollerShutter -> org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java
+                            TapTarget.ChoicePicker -> org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java
+                            TapTarget.Rotary -> org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java
+                            is TapTarget.Toggle -> {
                                 executeToggle(itemName)
                                 requestTileUpdate()
                                 finish()

@@ -15,8 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material3.CircularProgressIndicator
 import dagger.hilt.android.AndroidEntryPoint
-import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
+import org.openhab.habdroid.wear.tile.TapTarget
+import org.openhab.habdroid.wear.tile.routeComplicationTap
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
 
@@ -80,33 +81,14 @@ class ComplicationTapActivity : ComponentActivity() {
                     ?: config?.label?.takeIf { it.isNotBlank() && it != item.type }
                     ?: item.name
 
-                // When the complication is configured read-only, always show the fresh
-                // value instead of routing to an edit control.
-                if (config?.readOnly == true) {
-                    launchDetail(complicationId, slotNumber)
-                    return@LaunchedEffect
-                }
-
-                // Route based on item type
-                when {
-                    item.type == "Color" -> {
-                        launchControl(org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java, itemName, label)
-                    }
-                    item.type == "Rollershutter" -> {
-                        launchControl(org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java, itemName, label)
-                    }
-                    item.commandDescription?.commandOptions?.isNotEmpty() == true -> {
-                        launchControl(org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java, itemName, label)
-                    }
-                    item.isRange || item.type == "Dimmer" -> {
-                        launchControl(org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java, itemName, label)
-                    }
-                    isToggleable(item) -> {
-                        launchControl(org.openhab.habdroid.wear.ui.control.ToggleControlActivity::class.java, itemName, label)
-                    }
-                    else -> {
-                        launchDetail(complicationId, slotNumber)
-                    }
+                // Routing decision lives in TapRouting.kt (read-only config → fresh value, else by item type)
+                when (routeComplicationTap(item, config)) {
+                    TapTarget.ColorPicker -> launchControl(org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java, itemName, label)
+                    TapTarget.RollerShutter -> launchControl(org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java, itemName, label)
+                    TapTarget.ChoicePicker -> launchControl(org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java, itemName, label)
+                    TapTarget.Rotary -> launchControl(org.openhab.habdroid.wear.ui.control.RotaryControlActivity::class.java, itemName, label)
+                    TapTarget.ToggleControl -> launchControl(org.openhab.habdroid.wear.ui.control.ToggleControlActivity::class.java, itemName, label)
+                    else -> launchDetail(complicationId, slotNumber)
                 }
             }
 
@@ -136,11 +118,6 @@ class ComplicationTapActivity : ComponentActivity() {
             putExtra(ComplicationDetailActivity.EXTRA_SLOT_NUMBER, slotNumber)
         })
         finish()
-    }
-
-    private fun isToggleable(item: Item): Boolean {
-        return item.type in listOf("Switch", "Group") ||
-            (item.type == "Dimmer" && !item.isRange) // Dimmer without range = simple on/off
     }
 
     /**
