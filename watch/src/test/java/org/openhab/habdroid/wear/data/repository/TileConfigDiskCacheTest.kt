@@ -174,4 +174,23 @@ class TileConfigDiskCacheTest {
         val loaded = diskCache.load()!!
         assertNull(loaded[0].doubleTapItem)
     }
+
+    @Test
+    fun `complementAction is persisted and loaded`() {
+        val item = makeTileItem().copy(complementAction = true)
+        diskCache.save(listOf(item), 1)
+        val loaded = diskCache.load()!!
+        assertEquals(true, loaded[0].complementAction)
+    }
+
+    @Test
+    fun `old cache file without complementAction loads as false`() {
+        diskCache.save(listOf(makeTileItem().copy(complementAction = true)), 1)
+        val file = java.io.File(RuntimeEnvironment.getApplication().filesDir, "tile_config_cache.json")
+        val stripped = file.readText().replace(Regex(""","complementAction":(true|false)"""), "")
+        assertEquals(false, stripped.contains("complementAction"))
+        file.writeText(stripped)
+        val loaded = diskCache.load()!!
+        assertEquals(false, loaded[0].complementAction)
+    }
 }
