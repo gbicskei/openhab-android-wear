@@ -145,12 +145,6 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />
 
-        <!-- Debug: inject credentials via ADB -->
-        <activity
-            android:name=".ui.setup.DebugSetupActivity"
-            android:exported="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.DeviceDefault" />
 
         <!-- About screen -->
         <activity
