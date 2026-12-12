@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-APK="app/build/outputs/apk/debug/app-debug.apk"
+APK="watch/build/outputs/apk/debug/watch-debug.apk"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 PACKAGE="org.openhab.habdroid.wear"
 
@@ -14,7 +14,7 @@ cd "$PROJECT_DIR"
 
 # Build
 echo "Building..."
-./gradlew :app:assembleDebug -q
+./gradlew :watch:assembleDebug -q
 
 if [ ! -f "$APK" ]; then
     echo "ERROR: APK not found at $APK"
