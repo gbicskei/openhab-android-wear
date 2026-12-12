@@ -105,4 +105,28 @@ class SendToWatchTest {
         coVerify(exactly = 1) { sender.sendConnection(any()) }
         assertTrue(payload.captured.triggerReload)
     }
+
+    @Test
+    fun forceSaveWriteFailure_reportsSyncErrorAndSendsNothing() {
+        coEvery { tester.testConnection(any(), any(), any()) } returns Result.failure(RuntimeException("down"))
+        coEvery { store.saveCredentials(any()) } throws IllegalStateException("keystore unavailable")
+        val vm = viewModel()
+        vm.sendToWatch()
+        vm.forceSave()
+        coVerify(exactly = 0) { sender.sendConnection(any()) }
+        assertEquals(SaveStatus.Idle, vm.uiState.value.saveStatus)
+        assertTrue(vm.uiState.value.syncResult is SyncResult.Error)
+    }
+
+    @Test
+    fun configSyncCheckFailure_clearsOutOfSyncHint() {
+        val vm = viewModel()
+        // First check: watch has no timestamp yet -> out of sync
+        vm.checkConfigSync()
+        assertTrue(vm.uiState.value.configOutOfSync)
+        // Second check fails -> hint cleared, not kept from the earlier check
+        coEvery { statusReader.readStatus() } throws RuntimeException("data layer down")
+        vm.checkConfigSync()
+        assertEquals(false, vm.uiState.value.configOutOfSync)
+    }
 }

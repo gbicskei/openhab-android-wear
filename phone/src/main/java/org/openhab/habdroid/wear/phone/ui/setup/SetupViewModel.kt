@@ -181,6 +181,8 @@ class SetupViewModel @Inject constructor(
                 _uiState.update { it.copy(configOutOfSync = outOfSync) }
             } catch (e: Exception) {
                 AppLog.w("SetupVM", "Config sync check failed", e)
+                // Unknown is not "out of sync": don't keep a hint from an earlier check
+                _uiState.update { it.copy(configOutOfSync = false) }
             }
         }
     }
@@ -502,13 +504,29 @@ class SetupViewModel @Inject constructor(
      * If a Save & Sync was waiting on this confirmation, the sync continues after the save.
      */
     fun forceSave() {
+        // Ignore a second tap while the first force-save is still writing
+        if (_uiState.value.saveStatus == SaveStatus.Saving) return
         val state = _uiState.value
         val syncAfterSave = pendingSyncAfterSave
         pendingSyncAfterSave = false
+        _uiState.update { it.copy(saveStatus = SaveStatus.Saving) }
         viewModelScope.launch {
-            val effectivePassword = getEffectivePassword()
-            val effectiveConfigPassword = getEffectiveConfigPassword()
-            writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush = !syncAfterSave)
+            try {
+                val effectivePassword = getEffectivePassword()
+                val effectiveConfigPassword = getEffectiveConfigPassword()
+                writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush = !syncAfterSave)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("SetupVM", "Force save failed: ${e.message}")
+                _uiState.update {
+                    it.copy(
+                        saveStatus = SaveStatus.Idle,
+                        syncResult = if (syncAfterSave) SyncResult.Error(e.message ?: "Save failed") else it.syncResult
+                    )
+                }
+                return@launch
+            }
             if (syncAfterSave) pushToWatchAndReload(state)
         }
     }
@@ -634,6 +652,11 @@ class SetupViewModel @Inject constructor(
     }
 
     private suspend fun pushToWatchAndReload(state: SetupUiState) {
+        // Same gate as Home's Sync to Watch: an incompatible watch app must not receive a sync.
+        if (_uiState.value.watchVersionMismatch) {
+            _uiState.update { it.copy(syncResult = SyncResult.Error(VERSION_MISMATCH_SYNC_MESSAGE)) }
+            return
+        }
         val payload = buildConnectionPayload(state, triggerReload = true)
         dataLayerSender.sendConnection(payload)
             .onSuccess {

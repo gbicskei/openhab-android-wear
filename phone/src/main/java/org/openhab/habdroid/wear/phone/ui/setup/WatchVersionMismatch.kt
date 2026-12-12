@@ -15,3 +15,7 @@ internal fun computeWatchVersionMismatch(
     if (!watchConnected || watchVersion == null) return false
     return VersionCompat.shouldBlockSync(phoneVersion, watchVersion)
 }
+
+/** Sync result shown when Save & Sync is blocked by an incompatible watch app version. */
+internal const val VERSION_MISMATCH_SYNC_MESSAGE =
+    "Watch app version is incompatible. Update both apps to the same version, then sync."
