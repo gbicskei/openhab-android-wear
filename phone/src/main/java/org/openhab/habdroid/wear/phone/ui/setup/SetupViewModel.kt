@@ -4,6 +4,7 @@ import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +40,8 @@ class SetupViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SetupUiState())
+    /** True while Save & Sync waits for the user to confirm "Save anyway" in the connection warning. */
+    private var pendingSyncAfterSave = false
     val uiState: StateFlow<SetupUiState> = _uiState.asStateFlow()
 
     init {
@@ -421,10 +424,20 @@ class SetupViewModel @Inject constructor(
     // ─── Save All ───
 
     fun saveAll() {
+        viewModelScope.launch { performSave() }
+    }
+
+    /**
+     * Tests the configured connections and, if they all pass, writes the settings to the store.
+     * Suspends until the outcome is known so callers (e.g. [sendToWatch]) can act on the stored values.
+     *
+     * @param autoPush push the saved connection to the watch silently after the store write
+     */
+    private suspend fun performSave(autoPush: Boolean = true): SaveOutcome {
         val state = _uiState.value
         _uiState.update { it.copy(saveStatus = SaveStatus.Testing) }
 
-        viewModelScope.launch {
+        return try {
             val errors = mutableListOf<String>()
 
             // Test main server connection if credentials are configured
@@ -485,32 +498,53 @@ class SetupViewModel @Inject constructor(
             // If any test failed, show warning and stop
             if (errors.isNotEmpty()) {
                 _uiState.update { it.copy(saveStatus = SaveStatus.Warning(errors)) }
-                return@launch
+                return SaveOutcome.NeedsConfirmation(errors)
             }
 
             // All tests passed (or nothing to test) — proceed with saving
-            performSave(state, effectivePassword, effectiveConfigPassword)
+            writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush)
+            SaveOutcome.Saved
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.w("SetupVM", "Save failed: ${e.message}")
+            _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
+            SaveOutcome.Failed(e.message ?: "Save failed")
         }
     }
 
     /**
      * Force-save even when there are connection warnings.
      * Called from the UI when the user dismisses the warning and chooses to save anyway.
+     * If a Save & Sync was waiting on this confirmation, the sync continues after the save.
      */
     fun forceSave() {
         val state = _uiState.value
+        val syncAfterSave = pendingSyncAfterSave
+        pendingSyncAfterSave = false
         viewModelScope.launch {
             val effectivePassword = getEffectivePassword()
             val effectiveConfigPassword = getEffectiveConfigPassword()
-            performSave(state, effectivePassword, effectiveConfigPassword)
+            writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush = !syncAfterSave)
+            if (syncAfterSave) pushToWatchAndReload(state)
         }
     }
 
     fun dismissSaveWarning() {
+        // Cancelling the warning also cancels a Save & Sync that was waiting on it
+        if (pendingSyncAfterSave) {
+            pendingSyncAfterSave = false
+            _uiState.update { it.copy(syncResult = null) }
+        }
         _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
     }
 
-    private suspend fun performSave(state: SetupUiState, effectivePassword: String, effectiveConfigPassword: String) {
+    private suspend fun writeSettings(
+        state: SetupUiState,
+        effectivePassword: String,
+        effectiveConfigPassword: String,
+        autoPush: Boolean
+    ) {
         _uiState.update { it.copy(saveStatus = SaveStatus.Saving) }
 
         // Save user key
@@ -561,11 +595,13 @@ class SetupViewModel @Inject constructor(
         AppLog.d("SetupVM", "All settings saved")
 
         // Auto-sync credentials to watch if connected
-        syncCredentialsToWatch(state)
+        if (autoPush) syncCredentialsToWatch(state)
 
         // Reset save status after a short delay
-        kotlinx.coroutines.delay(2000)
-        _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(2000)
+            _uiState.update { if (it.saveStatus == SaveStatus.Success) it.copy(saveStatus = SaveStatus.Idle) else it }
+        }
     }
 
     /**
@@ -595,28 +631,42 @@ class SetupViewModel @Inject constructor(
         _uiState.update { it.copy(syncResult = SyncResult.Sending) }
 
         viewModelScope.launch {
-            // Ensure settings are saved before syncing
+            // Ensure settings are stored before building the payload from the store
             if (state.hasUnsavedChanges) {
-                saveAll()
-            }
-
-            val payload = buildConnectionPayload(state, triggerReload = true)
-            dataLayerSender.sendConnection(payload)
-                .onSuccess {
-                    _uiState.update { it.copy(syncResult = SyncResult.Success, watchStatus = WatchStatus.Synced, configOutOfSync = false) }
-                    // Re-check sync status after giving the watch time to reload config + write DataItem
-                    kotlinx.coroutines.delay(10_000)
-                    checkConfigSync()
-                }
-                .onFailure { error ->
-                    val message = when (error) {
-                        is NoWatchConnectedException -> "No watch connected"
-                        is NoNetworkException -> "No network connection"
-                        else -> error.message ?: "Failed to send"
+                when (val outcome = performSave(autoPush = false)) {
+                    SaveOutcome.Saved -> Unit
+                    is SaveOutcome.NeedsConfirmation -> {
+                        // Warning dialog is showing; forceSave() continues the sync, dismissSaveWarning() cancels it
+                        pendingSyncAfterSave = true
+                        return@launch
                     }
-                    _uiState.update { it.copy(syncResult = SyncResult.Error(message)) }
+                    is SaveOutcome.Failed -> {
+                        _uiState.update { it.copy(syncResult = SyncResult.Error(outcome.message)) }
+                        return@launch
+                    }
                 }
+            }
+            pushToWatchAndReload(state)
         }
+    }
+
+    private suspend fun pushToWatchAndReload(state: SetupUiState) {
+        val payload = buildConnectionPayload(state, triggerReload = true)
+        dataLayerSender.sendConnection(payload)
+            .onSuccess {
+                _uiState.update { it.copy(syncResult = SyncResult.Success, watchStatus = WatchStatus.Synced, configOutOfSync = false) }
+                // Re-check sync status after giving the watch time to reload config + write DataItem
+                kotlinx.coroutines.delay(10_000)
+                checkConfigSync()
+            }
+            .onFailure { error ->
+                val message = when (error) {
+                    is NoWatchConnectedException -> "No watch connected"
+                    is NoNetworkException -> "No network connection"
+                    else -> error.message ?: "Failed to send"
+                }
+                _uiState.update { it.copy(syncResult = SyncResult.Error(message)) }
+            }
     }
 
     fun dismissSyncResult() {
@@ -743,6 +793,13 @@ sealed interface SyncResult {
     data object Sending : SyncResult
     data object Success : SyncResult
     data class Error(val message: String) : SyncResult
+}
+
+/** Result of [SetupViewModel.performSave]. */
+sealed interface SaveOutcome {
+    data object Saved : SaveOutcome
+    data class NeedsConfirmation(val errors: List<String>) : SaveOutcome
+    data class Failed(val message: String) : SaveOutcome
 }
 
 sealed interface SaveStatus {
