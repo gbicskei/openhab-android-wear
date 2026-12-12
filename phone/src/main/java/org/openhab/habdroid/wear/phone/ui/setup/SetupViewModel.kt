@@ -144,12 +144,6 @@ class SetupViewModel @Inject constructor(
                 return@launch
             }
 
-            // Don't override a recent sync success — the watch may still be writing its DataItem
-            // Always re-check if tile config may have changed (configVersion comparison is cheap)
-            if (_uiState.value.watchStatus == WatchStatus.Synced && !_uiState.value.configOutOfSync && !credentialStore.settingsNeedSync) {
-                // Still re-check configVersion — tile editor may have changed it
-            }
-
             try {
                 val watchStatus = watchStatusReader.readStatus()
                 val watchVersion = watchStatus?.configTimestamp?.toIntOrNull()
@@ -158,7 +152,7 @@ class SetupViewModel @Inject constructor(
 
                 if (watchVersion == null) {
                     // Watch hasn't synced yet — show as out of sync
-                    _uiState.update { it.copy(configOutOfSync = true) }
+                    _uiState.update { it.copy(configOutOfSync = computeConfigOutOfSync(null, null)) }
                     return@launch
                 }
 
@@ -181,13 +175,8 @@ class SetupViewModel @Inject constructor(
                 )
                 AppLog.d("SetupVM", "Sync check: serverVersion=$serverVersion")
 
-                if (serverVersion == null) {
-                    _uiState.update { it.copy(configOutOfSync = credentialStore.settingsNeedSync) }
-                    return@launch
-                }
-
-                val outOfSync = watchVersion != serverVersion || credentialStore.settingsNeedSync
-                AppLog.d("SetupVM", "Sync check: outOfSync=$outOfSync (configVersion: watch=$watchVersion server=$serverVersion, settingsNeedSync=${credentialStore.settingsNeedSync})")
+                val outOfSync = computeConfigOutOfSync(watchVersion, serverVersion)
+                AppLog.d("SetupVM", "Sync check: outOfSync=$outOfSync (configVersion: watch=$watchVersion server=$serverVersion)")
                 _uiState.update { it.copy(configOutOfSync = outOfSync) }
             } catch (e: Exception) {
                 AppLog.w("SetupVM", "Config sync check failed", e)
