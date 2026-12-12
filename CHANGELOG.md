@@ -1,5 +1,79 @@
 # Changelog
 
+## [1.9.10] — 2026-09-02
+### Summary
+Version-name release only. No functional changes since 1.9.9; the Play release notes are unchanged from 1.9.9.
+---
+## [1.9.9] — 2026-09-02
+### Summary
+Complication and tile improvements, plus runtime FCM configuration acquired from the MobileAudio binding.
+### Added
+- **Read-only flag for complications**: tapping a complication can show the value instead of an edit control
+- **Tile editor warning** when a page has more configured buttons than the selected layout can display
+- **FCM config at runtime**: the Firebase client config is fetched from the binding's `/mobileaudio/fcm-config` endpoint and used to initialize FirebaseApp, removing the build-time `google-services.json` coupling
+### Changed
+- Phone reports push notifications as available only when the binding can actually send (readiness from `/mobileaudio/fcm-config`), with updated Notifications UI copy
+- Tile SSE and state refresh are scoped to the visible page, cutting unnecessary traffic
+- The watch's live version is preferred over a stale cached value
+- Tile editor theme selector now states that it only affects the preview; the watch theme is set in Watch Settings
+### Fixed
+- Complications and tiles convert units of measurement client-side, so values with a differing display unit (e.g. watts shown as kW) render correctly
+- Tile buttons that share the same item now show their own label and icon instead of the last button's appearance
+- Minor branding fix on unconfigured complications (wearOH branding)
+---
+## [1.9.8] — 2026-09-01
+### Summary
+Server selection and backup fixes.
+### Fixed
+- A healthy local server is now preferred over an unreachable or erroring cloud relay: HTTP 5xx probe responses count as unreachable and a hung probe no longer wins the server race
+- Watch settings backup to the server item persists every field (including theme); the item name is derived like the MobileAudio binding does, and skip/failure is surfaced via backup status
+- FCM token is re-registered when the app or tile opens, so a rotated token no longer leaves notifications and TTS failing with UNREGISTERED
+---
+## [1.9.7] — 2026-09-01
+### Summary
+Connection diagnostics.
+### Changed
+- Server selector logs probe response times and whether the local preference window was used, visible in the debug log
+---
+## [1.9.6] — 2026-08-31
+### Summary
+Fix for watch status being overwritten by the phone.
+### Fixed
+- Watch version and status fields are no longer overwritten by a phone sync race: the watch re-writes its authoritative status shortly after initialization
+---
+## [1.9.5] — 2026-08-31
+### Summary
+Sync reliability, tile responsiveness and debug log reliability. Builds 108, 110, 112 and 114 were published for this version.
+### Added
+- Google Play upload script (`scripts/`), reading release notes from `gradle.properties`
+- Watch versionCode in the watch-settings DataItem and in the debug log header
+### Changed
+- Tile responsiveness improved
+- Debug log buffer retention extended; `DebugLogReader` is injected eagerly at app startup and keeps its DataClient listener for the process lifetime, so the log is captured reliably across the app lifecycle
+### Fixed
+- Stale watch version and permanent out-of-sync indicator: the phone reads status from `/openhab/watch-settings`, and the legacy `/openhab/status` DataItem is deleted on startup
+- `appVersionCode` is preserved when the phone writes settings, and the watch re-asserts its status when a phone write corrupts the status fields
+- Transparent background on the tile action confirmation dialog
+---
+## [1.9.4] — 2026-08-25
+### Summary
+Debug log improvements.
+### Changed
+- Debug log keeps a 5-minute time window instead of a fixed 1500 entries
+- Exported debug logs start with a configuration summary header (versions, server URLs, auth mode, watch status, user key, binding status) to help diagnose reports
+---
+## 1.9.3
+No release was tagged for 1.9.3; the version number was skipped.
+---
+## [1.9.2] — 2026-08-24
+### Summary
+Setup and diagnostics fixes. Builds 97 and 99 were published for this version.
+### Fixed
+- Content Design stayed disabled when authenticating with an API token (the config-ready check now accounts for API token auth)
+- Debug log button visibility race when toggling debug mode (in-memory flow updated before the IO write)
+### Changed
+- DNS pre-resolve logging now includes the hostname and skips IP literals
+---
 ## [1.9.1] — 2026-08-21
 
 ### Summary
