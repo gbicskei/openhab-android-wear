@@ -89,14 +89,19 @@ class PhoneDataLayerSender @Inject constructor(
     val watchConnectionState: SharedFlow<WatchConnectionInfo?> = flow {
         AppLog.d(TAG, "watchConnectionState flow started")
         var lastInfo: WatchConnectionInfo? = null
-        val listener = CapabilityClient.OnCapabilityChangedListener { info ->
-            capabilityNodeIds = info.nodes.map { it.id }.toSet()
+        // The cache lives on the singleton and may be stale after the flow was stopped (no listener while
+        // the app was in the background), so start every collection with a fresh FILTER_ALL query.
+        capabilityNodeIds = null
+        // The listener only reports reachable nodes; caching them would mark an out-of-range watch as
+        // "app not installed". Invalidate instead, so the next poll re-queries with FILTER_ALL.
+        val listener = CapabilityClient.OnCapabilityChangedListener {
+            capabilityNodeIds = null
         }
         capabilityClient.addListener(listener, WATCH_APP_CAPABILITY)
         try {
         while (currentCoroutineContext().isActive) {
             val node = getConnectedWatch()
-            // Cached and refreshed by the capability listener; only re-query after a failure.
+            // Cached; re-queried after a failure or when the capability listener invalidated it.
             if (capabilityNodeIds == null) capabilityNodeIds = queryCapabilityNodeIds()
             val info = node?.let {
                 WatchConnectionInfo(

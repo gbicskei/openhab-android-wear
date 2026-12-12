@@ -2,7 +2,7 @@ package org.openhab.habdroid.wear.phone.ui.home
 
 import androidx.compose.foundation.Image
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.guava.await
+import androidx.concurrent.futures.await
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -527,10 +527,15 @@ private suspend fun openWatchPlayStore(context: android.content.Context, nodeId:
     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
         .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
         .setData(android.net.Uri.parse(WATCH_PLAY_STORE_URI))
-    try {
-        androidx.wear.remote.interactions.RemoteActivityHelper(context)
-            .startRemoteActivity(intent, nodeId).await()
+    val message = try {
+        androidx.wear.remote.interactions.RemoteActivityHelper(
+            context,
+            androidx.core.content.ContextCompat.getMainExecutor(context)
+        ).startRemoteActivity(intent, nodeId).await()
+        "Play Store opened on the watch"
     } catch (e: Exception) {
         org.openhab.habdroid.wear.phone.util.AppLog.w("HomeScreen", "Failed to open Play Store on watch", e)
+        "Couldn't open the Play Store on the watch"
     }
+    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
 }

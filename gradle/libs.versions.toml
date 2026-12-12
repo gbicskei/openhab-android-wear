@@ -21,6 +21,7 @@ wear-tiles = "1.6.0"
 wear-complications = "1.2.1"
 wear-phone-interactions = "1.1.0"
 wear-remote-interactions = "1.1.0"
+concurrent-futures = "1.1.0"
 play-services-wearable = "18.2.0"
 play-app-update = "2.1.0"
 
@@ -129,6 +130,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
+androidx-concurrent-futures-ktx = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "concurrent-futures" }
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }

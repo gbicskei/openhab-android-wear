@@ -185,18 +185,6 @@ class SetupViewModel @Inject constructor(
         }
     }
 
-    fun checkWatchConnection() {
-        viewModelScope.launch {
-            val node = dataLayerSender.getConnectedWatch()
-            _uiState.update {
-                it.copy(
-                    watchStatus = if (node != null) WatchStatus.Connected else WatchStatus.NotFound,
-                    watchName = node?.displayName
-                )
-            }
-        }
-    }
-
     // ─── Version Compatibility Check ───
 
     /**
