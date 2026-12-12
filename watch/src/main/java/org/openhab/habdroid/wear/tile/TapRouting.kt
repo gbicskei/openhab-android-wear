@@ -74,14 +74,18 @@ fun routeTileTap(tileItem: TileItem, isLive: Boolean): TapTarget {
  * @param action primary action: "toggle", "command" or null (auto)
  * @param isToggleableItem whether the (cached/fetched) item type is Switch, Dimmer, Color, Rollershutter or Group
  * @param isRangeItem whether the item is a range item
+ * @param isComplementSlot slot has a complement double tap (no doubleTapItem): with an auto primary the
+ *   single tap opens the control and the double tap toggles, matching the phone editor
  */
 fun routeQuickActionPrimary(
     action: String?,
     fixedCommand: String?,
     needsConfirmation: Boolean,
     isToggleableItem: Boolean,
-    isRangeItem: Boolean
+    isRangeItem: Boolean,
+    isComplementSlot: Boolean = false
 ): TapTarget = when {
+    action == null && isComplementSlot -> TapTarget.AutoControl
     needsConfirmation -> when {
         action == "toggle" -> TapTarget.Toggle(confirm = true)
         action == "command" && fixedCommand != null -> TapTarget.Command(fixedCommand, confirm = true)

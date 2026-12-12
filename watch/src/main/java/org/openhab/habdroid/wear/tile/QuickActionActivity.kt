@@ -126,7 +126,8 @@ class QuickActionActivity : ComponentActivity() {
             fixedCommand = fixedCommand,
             needsConfirmation = needsConfirmation,
             isToggleableItem = isToggleableItem(itemName),
-            isRangeItem = isRangeItem(itemName)
+            isRangeItem = isRangeItem(itemName),
+            isComplementSlot = intent.getBooleanExtra(EXTRA_COMPLEMENT_SLOT, false)
         )
         if (needsConfirmation) {
             showConfirmation(label) {
@@ -379,6 +380,8 @@ class QuickActionActivity : ComponentActivity() {
         const val EXTRA_DOUBLE_PRESS_ITEM = "double_press_item"
         const val EXTRA_DOUBLE_PRESS_COMMAND = "double_press_command"
         const val EXTRA_DOUBLE_PRESS_CONFIRMATION = "double_press_confirmation"
+        /** True for a complement slot (no doubleTapItem): auto primary opens the control, double tap toggles */
+        const val EXTRA_COMPLEMENT_SLOT = "complement_slot"
 
         /** Time window in ms to detect a double tap */
         const val DOUBLE_TAP_WINDOW_MS = 350L

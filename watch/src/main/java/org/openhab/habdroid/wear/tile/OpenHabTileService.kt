@@ -1053,6 +1053,12 @@ class OpenHabTileService : TileService() {
                                                 .setValue(tileItem.doubleTapConfirmation)
                                                 .build()
                                         )
+                                        addKeyToExtraMapping(
+                                            QuickActionActivity.EXTRA_COMPLEMENT_SLOT,
+                                            ActionBuilders.AndroidBooleanExtra.Builder()
+                                                .setValue(tileItem.hasComplementAction)
+                                                .build()
+                                        )
                                         val primaryAction = tileItem.actionConfig
                                         if (primaryAction != null) {
                                             addKeyToExtraMapping(

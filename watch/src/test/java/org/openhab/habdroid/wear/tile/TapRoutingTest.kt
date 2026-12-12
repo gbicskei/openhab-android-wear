@@ -164,8 +164,9 @@ class TapRoutingTest {
         cmd: String? = null,
         confirm: Boolean = false,
         toggleable: Boolean = true,
-        range: Boolean = false
-    ) = routeQuickActionPrimary(action, cmd, confirm, toggleable, range)
+        range: Boolean = false,
+        complement: Boolean = false
+    ) = routeQuickActionPrimary(action, cmd, confirm, toggleable, range, complement)
 
     @Test fun primary_toggle() = assertEquals(TapTarget.Toggle(false), primary(action = "toggle", toggleable = false))
     @Test fun primary_autoToggleable() = assertEquals(TapTarget.Toggle(false), primary())
@@ -180,6 +181,25 @@ class TapRoutingTest {
         assertEquals(TapTarget.AutoControl, primary(confirm = true, range = true))
     @Test fun primary_confirmAutoOtherOpensControl() =
         assertEquals(TapTarget.AutoControl, primary(confirm = true, toggleable = false))
+
+    // Complement slot (H09): auto primary opens the control, toggle primary still toggles
+    @Test fun primary_complementAutoDimmerOpensControl() =
+        assertEquals(TapTarget.AutoControl, primary(range = true, complement = true))
+    @Test fun primary_complementAutoColorShutterOpensControl() =
+        assertEquals(TapTarget.AutoControl, primary(range = false, complement = true))
+    @Test fun primary_complementAutoConfirmOpensControl() =
+        assertEquals(TapTarget.AutoControl, primary(confirm = true, complement = true))
+    @Test fun primary_complementToggleStillToggles() =
+        assertEquals(TapTarget.Toggle(false), primary(action = "toggle", complement = true))
+    @Test fun primary_noComplementAutoToggleableStillToggles() =
+        assertEquals(TapTarget.Toggle(false), primary(range = false, complement = false))
+    // Complement secondary: auto primary -> double tap toggles; toggle primary -> double tap opens control
+    @Test fun complement_autoPrimaryDoubleTapToggles() =
+        assertEquals(TapTarget.Toggle(false), routeQuickActionSecondary(
+            tile(item = item(type = "Dimmer"), complementAction = true).complementDoubleTapAction ?: "auto", null, false))
+    @Test fun complement_togglePrimaryDoubleTapOpensControl() =
+        assertEquals(TapTarget.AutoControl, routeQuickActionSecondary(
+            tile(item = item(type = "Dimmer"), action = "toggle", complementAction = true).complementDoubleTapAction ?: "auto", null, false))
 
     // ---- Quick action secondary ----
 
