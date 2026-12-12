@@ -112,6 +112,7 @@ class SetupViewModel @Inject constructor(
                     state.copy(
                         watchStatus = newStatus,
                         watchName = info?.displayName,
+                        watchNodeId = info?.nodeId,
                         watchNearby = info?.isNearby ?: false
                     )
                 }
@@ -715,6 +716,7 @@ class SetupViewModel @Inject constructor(
 }
 
 data class SetupUiState(
+    val watchNodeId: String? = null,
     // Main (Remote) connection
     val serverUrl: String = "https://myopenhab.org",
     val username: String = "",

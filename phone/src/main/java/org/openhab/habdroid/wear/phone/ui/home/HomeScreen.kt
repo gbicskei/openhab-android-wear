@@ -1,6 +1,8 @@
 package org.openhab.habdroid.wear.phone.ui.home
 
 import androidx.compose.foundation.Image
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.guava.await
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -128,7 +130,8 @@ fun HomeScreen(
             WatchStatusChip(
                 watchStatus = uiState.watchStatus,
                 watchName = uiState.watchName,
-                connectionType = uiState.connectionTypeLabel
+                connectionType = uiState.connectionTypeLabel,
+                watchNodeId = uiState.watchNodeId
             )
 
             // Watch version mismatch warning
@@ -231,8 +234,11 @@ fun HomeScreen(
 private fun WatchStatusChip(
     watchStatus: WatchStatus,
     watchName: String?,
-    connectionType: String?
+    connectionType: String?,
+    watchNodeId: String? = null
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val (icon, label, containerColor) = when (watchStatus) {
         WatchStatus.Unknown -> Triple(
             Icons.Default.Watch,
@@ -246,7 +252,7 @@ private fun WatchStatusChip(
         )
         WatchStatus.AppNotInstalled -> Triple(
             Icons.Default.Watch,
-            "Watch app not installed",
+            "wearOH not installed on ${watchName ?: "watch"}",
             MaterialTheme.colorScheme.errorContainer
         )
         WatchStatus.Connected -> Triple(
@@ -296,6 +302,13 @@ private fun WatchStatusChip(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            scope.launch { openWatchPlayStore(context, watchNodeId) }
+                        }
+                    ) {
+                        Text("Open Play Store on watch")
+                    }
                 }
             }
         }
@@ -504,5 +517,20 @@ private fun WatchOutdatedBanner(
                 )
             }
         }
+    }
+}
+
+private const val WATCH_PLAY_STORE_URI = "market://details?id=org.openhab.habdroid.wear"
+
+/** Opens the wearOH Play Store listing on the watch; the helper shows the confirmation on the watch. */
+private suspend fun openWatchPlayStore(context: android.content.Context, nodeId: String?) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
+        .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+        .setData(android.net.Uri.parse(WATCH_PLAY_STORE_URI))
+    try {
+        androidx.wear.remote.interactions.RemoteActivityHelper(context)
+            .startRemoteActivity(intent, nodeId).await()
+    } catch (e: Exception) {
+        org.openhab.habdroid.wear.phone.util.AppLog.w("HomeScreen", "Failed to open Play Store on watch", e)
     }
 }

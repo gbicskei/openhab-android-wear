@@ -107,6 +107,9 @@ dependencies {
 
     // Wear Data Layer (for sending credentials to watch)
     implementation(libs.play.services.wearable)
+    // Open Play Store on the watch when wearOH is not installed
+    implementation(libs.wear.remote.interactions)
+    implementation(libs.kotlinx.coroutines.guava)
 
     // Play Core In-App Update
     implementation(libs.play.app.update)
