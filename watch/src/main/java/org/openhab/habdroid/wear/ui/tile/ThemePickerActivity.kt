@@ -52,6 +52,8 @@ class ThemePickerActivity : ComponentActivity() {
     }
 }
 
+private const val THEME_PUBLISH_DEBOUNCE_MS = 300L
+
 @HiltViewModel
 class ThemePickerViewModel @Inject constructor(
     private val themeStore: ThemeStore,
@@ -82,11 +84,27 @@ class ThemePickerViewModel @Inject constructor(
 
     fun currentTheme(): TileTheme = themes[_selectedIndex.value]
 
+    private var publishJob: kotlinx.coroutines.Job? = null
+
     private fun save() {
-        viewModelScope.launch {
-            val theme = themes[_selectedIndex.value]
-            themeStore.setTheme(theme)
+        val theme = themes[_selectedIndex.value]
+        viewModelScope.launch { themeStore.setTheme(theme) }
+        // Every crown detent calls save(); publish to the DataItem only once the selection settles.
+        publishJob?.cancel()
+        publishJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(THEME_PUBLISH_DEBOUNCE_MS)
             watchStatusWriter.writeTheme(theme.name)
+        }
+    }
+
+    override fun onCleared() {
+        // The debounced write is lost when the screen closes before it fires; publish it anyway.
+        if (publishJob?.isActive == true) {
+            publishJob?.cancel()
+            val theme = themes[_selectedIndex.value]
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                watchStatusWriter.writeTheme(theme.name)
+            }
         }
     }
 }

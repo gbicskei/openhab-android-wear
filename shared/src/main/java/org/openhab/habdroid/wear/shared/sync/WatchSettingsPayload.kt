@@ -9,17 +9,18 @@ import kotlinx.serialization.Serializable
  * it offline (persisted locally by Google Play Services). Last writer wins.
  *
  * Two field categories:
- * - **Settings** (phone writes, watch applies): voice, notifications, theme, debug
+ * - **Settings**: voice, notifications, theme, debug. Written by the phone (the watch applies
+ *   them via onDataChanged) and by the watch when the user changes them on the watch (write-back).
  * - **Status** (watch writes, phone reads): configTimestamp, screenWidthDp, appVersion, hasSpeaker
  *
- * The phone NEVER writes status fields. The watch NEVER writes settings fields from this
- * DataItem — it only applies them when the phone changes them (detected via onDataChanged).
+ * The phone NEVER writes status fields. The watch recognises its own writes by the DataItem's
+ * source node, not by comparing contents.
  *
  * This structure also serves as the server backup format (settings fields only, no status).
  */
 @Serializable
 data class WatchSettingsPayload(
-    // ─── Settings (phone → watch) ───
+    // ─── Settings (phone ↔ watch) ───
 
     // Voice / TTS
     val voiceCommandsEnabled: Boolean = true,
@@ -176,8 +177,7 @@ data class WatchSettingsPayload(
 
     /**
      * Compare only settings fields (ignoring status fields).
-     * Used to detect whether an incoming DataItem change is from the phone (settings changed)
-     * or from ourselves (status update that the phone echoed back).
+     * Used to tell whether a phone write changes any setting or only carries status fields.
      */
     fun settingsEqual(other: WatchSettingsPayload): Boolean =
         voiceCommandsEnabled == other.voiceCommandsEnabled &&

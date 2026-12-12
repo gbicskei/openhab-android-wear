@@ -7,7 +7,15 @@ import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import org.openhab.habdroid.wear.data.repository.CredentialStore
+import org.openhab.habdroid.wear.data.repository.NotificationPreferenceStore
+import org.openhab.habdroid.wear.data.repository.ThemeStore
+import org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
 import org.openhab.habdroid.wear.BuildConfig
 import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
 import org.openhab.habdroid.wear.util.AppLog
@@ -24,12 +32,17 @@ import javax.inject.Singleton
  * writes settings fields back when the user changes them (watch applies via onDataChanged).
  *
  * Field ownership:
- * - Settings (voice, notifications, theme, debug): phone writes → watch applies
+ * - Settings (voice, notifications, theme, debug): written by the phone (watch applies them via
+ *   onDataChanged) and by the watch's own settings screens (write-back)
  * - Status (configTimestamp, screenWidthDp, appVersion, hasSpeaker): watch writes → phone reads
  */
 @Singleton
 class WatchSettingsDataStore @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val voicePreferenceStore: VoicePreferenceStore,
+    private val notificationPreferenceStore: NotificationPreferenceStore,
+    private val themeStore: ThemeStore,
+    private val credentialStore: CredentialStore
 ) {
     companion object {
         private const val TAG = "WatchSettingsDS"
@@ -114,7 +127,10 @@ class WatchSettingsDataStore @Inject constructor(
         }
     }
 
-    /** In-memory current state. Initialized from DataItem on first read, or defaults. */
+    /**
+     * In-memory current state. Read without locking (volatile snapshot); every mutation goes
+     * through [mutate], which serialises mutate-and-write so DataItem writes keep their order.
+     */
     @Volatile
     var current: WatchSettingsPayload = WatchSettingsPayload(
         appVersion = BuildConfig.VERSION_NAME,
@@ -123,38 +139,66 @@ class WatchSettingsDataStore @Inject constructor(
     )
         private set
 
+    private val mutex = Mutex()
+
     /**
-     * Initialize from the existing DataItem (if any). Call once on app startup.
-     * Merges persisted settings with fresh status values (version, speaker).
+     * Completed by [initialize]. Mutations wait for it, so nothing publishes the default payload
+     * (empty theme, default settings) before the persisted state has been loaded.
+     */
+    private val initialized = CompletableDeferred<Unit>()
+
+    /**
+     * Initialize from the existing DataItem (if any) and the watch preference stores. Call once on
+     * app startup. The preference stores are what the watch actually uses, so their values win over
+     * the DataItem's settings fields (values changed on the watch before write-back existed were
+     * never published). Status fields are refreshed (version, speaker).
      */
     suspend fun initialize() {
-        val existing = readFromDataItem()
-        current = if (existing != null) {
-            // Preserve settings from DataItem, refresh status fields
-            existing.copy(
-                appVersion = BuildConfig.VERSION_NAME,
-                appVersionCode = BuildConfig.VERSION_CODE,
-                hasSpeaker = hasSpeaker
-            )
-        } else {
-            WatchSettingsPayload(
-                appVersion = BuildConfig.VERSION_NAME,
-                appVersionCode = BuildConfig.VERSION_CODE,
-                hasSpeaker = hasSpeaker
-            )
+        try {
+            mutex.withLock {
+                val existing = readFromDataItem()
+                val base = (existing ?: WatchSettingsPayload()).copy(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    appVersionCode = BuildConfig.VERSION_CODE,
+                    hasSpeaker = hasSpeaker
+                )
+                val next = readPreferenceSettings()?.let { mergeSettings(base, it) } ?: base
+                current = next
+                publish(next)
+            }
+            AppLog.d(TAG, "Initialized: theme=${current.theme}, debug=${current.debugMode}, configTs=${current.configTimestamp}")
+        } finally {
+            initialized.complete(Unit)
         }
-        // Write back to ensure fresh status is published
-        writeToDataItem()
-        AppLog.d(TAG, "Initialized: theme=${current.theme}, debug=${current.debugMode}, configTs=${current.configTimestamp}")
-
         // Re-assert after a delay to overwrite any phone write that raced with our init.
         // The phone may sync settings immediately when it detects the watch reconnecting,
         // reading stale status (e.g. old appVersion) before our write above has propagated.
         kotlinx.coroutines.delay(3000)
         writeToDataItem()
-
         // Clean up legacy DataItem from previous app versions (was /openhab/status)
         deleteLegacyDataItem()
+    }
+
+    /** Settings fields as stored in the watch preference stores; null if they can't be read. */
+    private suspend fun readPreferenceSettings(): WatchSettingsPayload? = try {
+        WatchSettingsPayload(
+            voiceCommandsEnabled = voicePreferenceStore.voiceCommandsEnabled.first(),
+            readAloudEnabled = voicePreferenceStore.voiceResponseSpoken.first(),
+            useServerTts = voicePreferenceStore.serverTtsEnabled.first(),
+            serverTtsVoice = voicePreferenceStore.serverTtsVoice.first(),
+            speechRate = voicePreferenceStore.ttsSpeechRate.first(),
+            pitch = voicePreferenceStore.ttsPitch.first(),
+            notificationsEnabled = notificationPreferenceStore.notificationsEnabled.first(),
+            notificationReadAloudEnabled = notificationPreferenceStore.readAloudEnabled.first(),
+            chimeEnabled = notificationPreferenceStore.chimeEnabled.first(),
+            chimeSound = notificationPreferenceStore.chimeSound.first(),
+            minReadAloudPriority = notificationPreferenceStore.minReadAloudPriority.first(),
+            theme = themeStore.getTheme().name,
+            debugMode = credentialStore.getDebugMode()
+        )
+    } catch (e: Exception) {
+        AppLog.w(TAG, "Failed to read preference stores, keeping DataItem settings", e)
+        null
     }
 
     /**
@@ -179,7 +223,21 @@ class WatchSettingsDataStore @Inject constructor(
         }
     }
 
-    // ─── Settings mutations (applied from phone via onDataChanged) ───
+    /**
+     * Applies [transform] to [current] and publishes the result, under one lock and only after
+     * [initialize]. A transform returning null (or the unchanged state) publishes nothing.
+     */
+    private suspend fun mutate(transform: (WatchSettingsPayload) -> WatchSettingsPayload?) {
+        initialized.await()
+        mutex.withLock {
+            val next = transform(current) ?: return
+            if (next == current) return
+            current = next
+            publish(next)
+        }
+    }
+
+    // ─── Settings mutations ───
 
     /**
      * Apply settings received from the phone (via onDataChanged).
@@ -187,22 +245,7 @@ class WatchSettingsDataStore @Inject constructor(
      * Writes back to DataItem so the merged state (settings + status) persists.
      */
     suspend fun applySettingsFromPhone(incoming: WatchSettingsPayload) {
-        current = current.copy(
-            voiceCommandsEnabled = incoming.voiceCommandsEnabled,
-            readAloudEnabled = incoming.readAloudEnabled,
-            useServerTts = incoming.useServerTts,
-            serverTtsVoice = incoming.serverTtsVoice,
-            speechRate = incoming.speechRate,
-            pitch = incoming.pitch,
-            notificationsEnabled = incoming.notificationsEnabled,
-            notificationReadAloudEnabled = incoming.notificationReadAloudEnabled,
-            chimeEnabled = incoming.chimeEnabled,
-            chimeSound = incoming.chimeSound,
-            minReadAloudPriority = incoming.minReadAloudPriority,
-            theme = incoming.theme,
-            debugMode = incoming.debugMode
-        )
-        writeToDataItem()
+        mutate { mergeSettings(it, incoming) }
         AppLog.d(TAG, "Applied settings from phone: theme=${current.theme}, debug=${current.debugMode}")
     }
 
@@ -211,10 +254,7 @@ class WatchSettingsDataStore @Inject constructor(
      * Only settings fields of the transform result are kept; status fields stay untouched.
      */
     suspend fun updateSettings(transform: (WatchSettingsPayload) -> WatchSettingsPayload) {
-        synchronized(this) {
-            current = mergeSettings(current, transform(current))
-        }
-        writeToDataItem()
+        mutate { mergeSettings(it, transform(it)) }
     }
 
     // ─── Status mutations (watch-owned, triggers DataItem write) ───
@@ -223,48 +263,48 @@ class WatchSettingsDataStore @Inject constructor(
      * Update config timestamp after a successful tile config load.
      */
     suspend fun writeConfigTimestamp(timestamp: String) {
-        current = current.copy(configTimestamp = timestamp)
-        writeToDataItem()
+        mutate { it.copy(configTimestamp = timestamp) }
     }
 
     /**
      * Update screen width after first tile request.
      */
     suspend fun writeScreenWidthDp(widthDp: Int) {
-        if (widthDp > 0 && widthDp != current.screenWidthDp) {
-            current = current.copy(screenWidthDp = widthDp)
-            writeToDataItem()
-        }
+        if (widthDp <= 0) return
+        mutate { it.copy(screenWidthDp = widthDp) }
     }
 
     /**
      * Update theme (watch-side change, e.g. from on-watch theme picker).
      */
     suspend fun writeTheme(theme: String) {
-        if (theme.isNotBlank() && theme != current.theme) {
-            updateSettings { it.copy(theme = theme) }
-        }
+        if (theme.isBlank()) return
+        updateSettings { it.copy(theme = theme) }
     }
 
     /**
      * Update debug mode on the watch side.
      */
     suspend fun writeDebugMode(enabled: Boolean) {
-        current = current.copy(debugMode = enabled)
-        writeToDataItem()
+        updateSettings { it.copy(debugMode = enabled) }
     }
 
     /**
-     * Write the full current state to the DataItem. Call after any status change.
+     * Re-publish the full current state (e.g. to re-assert status fields after a stale phone write).
      */
     suspend fun writeToDataItem() {
+        initialized.await()
+        mutex.withLock { publish(current) }
+    }
+
+    /** Writes [snapshot] to the DataItem. Callers hold [mutex]. */
+    private suspend fun publish(snapshot: WatchSettingsPayload) {
         try {
-            val snapshot = current
             val request = PutDataMapRequest.create(WatchSettingsPayload.DATA_PATH).apply {
                 snapshot.toDataMap(dataMap)
             }.asPutDataRequest().setUrgent()
             dataClient.putDataItem(request).await()
-            AppLog.d(TAG, "DataItem written: configTs=${current.configTimestamp}, theme=${current.theme}")
+            AppLog.d(TAG, "DataItem written: configTs=${snapshot.configTimestamp}, theme=${snapshot.theme}")
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to write DataItem", e)
         }
