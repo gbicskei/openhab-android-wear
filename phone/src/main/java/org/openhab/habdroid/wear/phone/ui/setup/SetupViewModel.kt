@@ -1,5 +1,6 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import okhttp3.Credentials
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -167,12 +168,16 @@ class SetupViewModel @Inject constructor(
                 // Fetch server's configVersion from main page
                 val creds = credentialStore.credentials.first() ?: return@launch
                 val local = credentialStore.localConfig.first()
-                val serverUrl = local?.serverUrl?.takeIf { it.isNotBlank() } ?: creds.serverUrl
-                val username = local?.username?.takeIf { it.isNotBlank() } ?: creds.username
-                val password = local?.password?.takeIf { it.isNotBlank() } ?: creds.password
-
+                // Never mix credentials: a Config Server uses only its own auth
+                // (Bearer > Basic > none); otherwise the Main Server's Basic credentials.
+                val (serverUrl, authHeader) = if (local != null && local.isConfigured) {
+                    local.serverUrl to local.resolveAuthHeader()
+                } else {
+                    creds.serverUrl to if (creds.username.isNotBlank() && creds.password.isNotBlank())
+                        Credentials.basic(creds.username, creds.password) else null
+                }
                 val serverVersion = connectionTester.fetchConfigVersion(
-                    serverUrl, username, password, credentialStore.tileNamespace
+                    serverUrl, authHeader, credentialStore.tileNamespace
                 )
                 AppLog.d("SetupVM", "Sync check: serverVersion=$serverVersion")
 

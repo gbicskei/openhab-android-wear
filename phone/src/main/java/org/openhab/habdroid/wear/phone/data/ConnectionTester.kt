@@ -278,18 +278,14 @@ class ConnectionTester @Inject constructor(
      */
     suspend fun fetchConfigVersion(
         serverUrl: String,
-        username: String,
-        password: String,
+        authHeader: String?,
         namespace: String = SyncConstants.DEFAULT_TILE_NAMESPACE
     ): Int? = withContext(Dispatchers.IO) {
         try {
             val url = "${serverUrl.trimEnd('/')}/rest/ui/components/$namespace/main"
-            val auth = if (username.isNotBlank() && password.isNotBlank())
-                Credentials.basic(username, password) else null
-
             val request = Request.Builder()
                 .url(url)
-                .apply { auth?.let { header("Authorization", it) } }
+                .apply { authHeader?.let { header("Authorization", it) } }
                 .header("Accept", "application/json")
                 .build()
 
