@@ -48,10 +48,10 @@ class NotificationPreferenceStore(
 
     /**
      * Whether to speak the notification message aloud via TTS.
-     * Default: true.
+     * Default: false.
      */
     val readAloudEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[KEY_READ_ALOUD_ENABLED] ?: true
+        prefs[KEY_READ_ALOUD_ENABLED] ?: false
     }
 
     /** Enable or disable TTS read-aloud for notifications. */

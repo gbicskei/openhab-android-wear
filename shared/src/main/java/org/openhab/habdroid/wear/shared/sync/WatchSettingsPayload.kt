@@ -25,7 +25,7 @@ data class WatchSettingsPayload(
     val voiceCommandsEnabled: Boolean = true,
     val readAloudEnabled: Boolean = false,
     val useServerTts: Boolean = false,
-    val serverTtsVoice: String = "",
+    val serverTtsVoice: String = DEFAULT_SERVER_TTS_VOICE,
     val speechRate: Float = 1.0f,
     val pitch: Float = 1.0f,
 
@@ -92,6 +92,9 @@ data class WatchSettingsPayload(
         const val KEY_CHIME_ENABLED = "chimeEnabled"
         const val KEY_CHIME_SOUND = "chimeSound"
         const val KEY_MIN_READ_ALOUD_PRIORITY = "minReadAloudPriority"
+        /** Google Cloud TTS voice used when none has been chosen. */
+        const val DEFAULT_SERVER_TTS_VOICE = "en-US-Wavenet-D"
+
         const val KEY_THEME = "theme"
         const val KEY_DEBUG_MODE = "debugMode"
         const val KEY_CONFIG_TIMESTAMP = "configTimestamp"
@@ -109,7 +112,7 @@ data class WatchSettingsPayload(
                 voiceCommandsEnabled = config["voiceCommandsEnabled"]?.toBooleanStrictOrNull() ?: true,
                 readAloudEnabled = config["readAloudEnabled"]?.toBooleanStrictOrNull() ?: false,
                 useServerTts = config["useServerTts"]?.toBooleanStrictOrNull() ?: false,
-                serverTtsVoice = config["serverTtsVoice"] ?: "",
+                serverTtsVoice = config["serverTtsVoice"] ?: DEFAULT_SERVER_TTS_VOICE,
                 speechRate = config["speechRate"]?.toFloatOrNull() ?: 1.0f,
                 pitch = config["pitch"]?.toFloatOrNull() ?: 1.0f,
                 notificationsEnabled = config["notificationsEnabled"]?.toBooleanStrictOrNull() ?: true,
@@ -129,7 +132,7 @@ data class WatchSettingsPayload(
                 voiceCommandsEnabled = dataMap.getBoolean(KEY_VOICE_COMMANDS_ENABLED, true),
                 readAloudEnabled = dataMap.getBoolean(KEY_READ_ALOUD_ENABLED, false),
                 useServerTts = dataMap.getBoolean(KEY_USE_SERVER_TTS, false),
-                serverTtsVoice = dataMap.getString(KEY_SERVER_TTS_VOICE, "") ?: "",
+                serverTtsVoice = dataMap.getString(KEY_SERVER_TTS_VOICE, DEFAULT_SERVER_TTS_VOICE) ?: DEFAULT_SERVER_TTS_VOICE,
                 speechRate = dataMap.getFloat(KEY_SPEECH_RATE, 1.0f),
                 pitch = dataMap.getFloat(KEY_PITCH, 1.0f),
                 notificationsEnabled = dataMap.getBoolean(KEY_NOTIFICATIONS_ENABLED, true),

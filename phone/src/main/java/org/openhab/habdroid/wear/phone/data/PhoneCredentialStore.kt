@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.openhab.habdroid.wear.shared.model.ServerCredentials
 import org.openhab.habdroid.wear.shared.sync.SyncConstants
+import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload.Companion.DEFAULT_SERVER_TTS_VOICE
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -333,10 +334,10 @@ class PhoneCredentialStore @Inject constructor(
         encryptedPrefs.getBoolean(KEY_USE_SERVER_TTS, false)
     } catch (_: Exception) { false }
 
-    /** Selected server TTS voice name. */
+    /** Selected server TTS voice name. Default: en-US-Wavenet-D. */
     val serverTtsVoice: String get() = try {
-        encryptedPrefs.getString(KEY_SERVER_TTS_VOICE, "") ?: ""
-    } catch (_: Exception) { "" }
+        encryptedPrefs.getString(KEY_SERVER_TTS_VOICE, DEFAULT_SERVER_TTS_VOICE) ?: DEFAULT_SERVER_TTS_VOICE
+    } catch (_: Exception) { DEFAULT_SERVER_TTS_VOICE }
 
     /** TTS speech rate. Default: 1.0. */
     val ttsSpeechRate: Float get() = try {
