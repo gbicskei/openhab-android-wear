@@ -629,13 +629,12 @@ class TileStateEventSource @Inject constructor(
             if (topicEnd < 0) return
             val topic = data.substring(topicStart, topicEnd)
 
-            // Topic format: openhab/items/{itemName}/statechanged
-            val parts = topic.split("/")
-            if (parts.size < 4 || parts[3] != "statechanged") {
+            // openhab/items/{item}/statechanged, or openhab/items/{group}/{member}/statechanged for a
+            // group's own state (then the item is the group)
+            val itemName = ItemTopics.changedItem(topic) ?: run {
                 AppLog.d(TAG, "Non-statechanged topic: $topic")
                 return
             }
-            val itemName = parts[2]
 
             // Extract new state from payload
             val newState = extractNewState(data)
@@ -711,7 +710,10 @@ class TileStateEventSource @Inject constructor(
     private fun buildTopicFilter(): String {
         val items = watchedItems
         if (items.isEmpty()) return TOPIC_WILDCARD_FILTER
-        return items.joinToString(",") { "openhab/items/$it/statechanged" }
+        val groups = itemCache.get().orEmpty()
+            .flatMap { listOfNotNull(it.item.takeIf { i -> i.isGroup }?.name, it.valueItem?.takeIf { v -> v.isGroup }?.name) }
+            .toSet()
+        return ItemTopics.filterFor(items, groups)
     }
 
     private sealed interface SseEvent {

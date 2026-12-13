@@ -633,7 +633,9 @@ class OpenHabRepository @Inject constructor(
                 ?: serverSelector.resolveUrl()).trimEnd('/')
             val authHeader = serverSelector.resolveAuthHeader()
 
-            val topic = "openhab/items/$itemName/statechanged"
+            // The group topic carries a group's own state changes (no-op for a plain item)
+            val topic = org.openhab.habdroid.wear.data.api.ItemTopics.stateChanged(itemName) + "," +
+                org.openhab.habdroid.wear.data.api.ItemTopics.groupStateChanged(itemName)
             val url = "$baseUrl/rest/events?topics=$topic"
 
             AppLog.d(TAG, "observeItemState: connecting SSE for '$itemName' at $url")

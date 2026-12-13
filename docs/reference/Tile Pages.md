@@ -157,6 +157,7 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
 | Batch states | `/rest/events/states` for the current page; on failure the per-item fetch is used. It's skipped for 10 min only when the server doesn't support it (404/405/501, or no `ready` event); after a timeout or network error only for 30s |
 | Watched set | real item names of the current page (display, command, double-tap items, group members); navigation-button placeholders are left out. After a tap, only these items are refreshed |
+| Group state | A group's own state change arrives on `openhab/items/{group}/{member}/statechanged` (`GroupItemStateChangedEvent`), so the SSE filter also subscribes `openhab/items/{group}/*/statechanged` for groups and applies the payload to the group. Control screens subscribe the same way |
 | SSE connect timeout | 10s, `CachingDns` |
 
 ### Fetching states (`refreshStates`)
