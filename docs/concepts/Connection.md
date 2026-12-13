@@ -78,6 +78,8 @@ Implemented by `ui/setup/SetupScreen.kt` + `SetupViewModel`. Sections from top t
 
 Why both modes exist: openHAB 5+ disables Basic Auth for the REST API by default (`allowBasicAuth`), so an API token is the usual choice; Basic Auth works when it is enabled. myopenhab.org cannot be used as Config Server for writes (the help text in the app states the cloud relay does not support REST write operations).
 
+**Single-URL hint.** When the Main Server URL is a public hostname (not `localhost`, a private/link-local IP, a single-label name or `.local`/`.lan`/`.home`) and "Allow watch to use this server" is off or there is no Config Server, a one-line tip appears under the toggle: "Tip: allow the watch to use your local server for faster access at home." (`shouldShowLocalServerTip`, `ConnectionHints.kt`). Without a local URL the watch reaches the server through its public address at home, which is slow or fails without NAT loopback.
+
 The tile designer requires a Config Server **with credentials** (Basic or token); otherwise it shows "Local server not configured — required for tile designer". There is no read-only fallback to the Main Server. The home screen's "Content Design" card is disabled until the Config Server test succeeded or a Config Server password/token is stored.
 
 ### Other

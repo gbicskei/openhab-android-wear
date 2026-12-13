@@ -212,6 +212,13 @@ fun SetupScreen(
                     )
                 }
             }
+            if (shouldShowLocalServerTip(uiState.serverUrl, uiState.watchUseLocalServer)) {
+                Text(
+                    LOCAL_SERVER_TIP,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
