@@ -460,9 +460,32 @@ class OpenHabTileService : TileService() {
     }
 
     private var stateRefreshJob: Job? = null
+    private var stateRefreshNames: Set<String> = emptySet()
+    private var networkChangeJob: Job? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        // Default network changed while the tile is live (Bluetooth proxy → Wi-Fi handover):
+        // calls started on the old network are cancelled and retried at once on the new one.
+        networkChangeJob = serviceScope.launch {
+            tileStateEventSource.networkChanges.collect {
+                if (stateRefreshJob?.isActive == true || !itemCache.statesLoaded) {
+                    AppLog.d("TileNav", "Network changed — retrying state refresh now")
+                    stateRefreshJob?.cancel()
+                    refreshPageStatesInBackground(stateRefreshNames)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        networkChangeJob?.cancel()
+        super.onDestroy()
+    }
 
     /** Refreshes the visible page's states without blocking the render, then re-renders. */
     private fun refreshPageStatesInBackground(pageItemNames: Set<String>) {
+        stateRefreshNames = pageItemNames
         if (stateRefreshJob?.isActive == true) return
         stateRefreshJob = serviceScope.launch {
             val start = System.currentTimeMillis()

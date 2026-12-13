@@ -143,6 +143,7 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | Polling fallback | after 3 consecutive quick failures; first poll immediately, then after 15s, 30s, 60s (stays at 60s); polls only the watched set (current page); returns to SSE after one successful poll |
 | Live window | tile must be visible (real enter signal; `tileVisible` defaults to false) and inside the safety limits above; requests the tile makes itself (SSE updates, icon retry) don't extend the 60s idle limit |
 | Blocked network | `ConnectivityManager` default-network callback: on `onBlockedStatusChanged(blocked = true)` or `onLost`, SSE/polling pauses (debug log "network blocked — paused") and resumes when the network is available again |
+| Network handover | While live, a change of the default network (`NetworkChangeTracker`: a different network, or the same one after `onLost`) drops pooled connections, restarts the live SSE and makes the tile cancel its in-flight state refresh and retry it at once on the new network, instead of waiting for the timeouts |
 | HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
 | SSE connect timeout | 10s, `CachingDns` |
 

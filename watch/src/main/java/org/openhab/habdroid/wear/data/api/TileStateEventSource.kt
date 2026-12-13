@@ -178,6 +178,26 @@ class TileStateEventSource @Inject constructor(
     private fun isScreenInteractive(): Boolean =
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
 
+    private val networkTracker = NetworkChangeTracker()
+
+    /** Emits when the default network changed (not for the initial callback), see [NetworkChangeTracker]. */
+    private val _networkChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val networkChanges: SharedFlow<Unit> = _networkChanges.asSharedFlow()
+
+    /**
+     * Calls started on the old network would otherwise wait for their timeout: drop pooled
+     * connections, restart the live connection, and let subscribers retry their in-flight work.
+     */
+    private fun onDefaultNetworkChanged() {
+        AppLog.d(TAG, "default network changed — dropping connections, restarting")
+        okHttpClient.connectionPool.evictAll()
+        if (isLiveAllowed && connectionJob?.isActive == true) {
+            connectionJob?.cancel()
+            startConnection()
+        }
+        _networkChanges.tryEmit(Unit)
+    }
+
     @Volatile
     private var networkBlocked = false
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -190,16 +210,20 @@ class TileStateEventSource @Inject constructor(
         if (networkCallback != null) return
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         networkBlocked = cm.getNetworkCapabilities(cm.activeNetwork) == null
+        networkTracker.reset()
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
                 setNetworkBlocked(blocked)
             }
 
             override fun onAvailable(network: Network) {
+                val changed = networkTracker.onAvailable(network)
                 setNetworkBlocked(false)
+                if (changed) onDefaultNetworkChanged()
             }
 
             override fun onLost(network: Network) {
+                networkTracker.onLost(network)
                 setNetworkBlocked(true)
             }
         }
