@@ -1,7 +1,7 @@
 ---
 title: "H25 Reduce battery drain"
 id: H25
-status: open
+status: partial
 priority: P1
 area: watch / tile / complications / controls
 tags: [handoff, battery, performance]
@@ -156,7 +156,7 @@ The code review below (against `fix/handoff-fixes` @ `90a4830`) found six paths 
 
 ## Resolution
 
-Bundle T (branch `fix/bundle-t`), in progress; commit hashes are in the [Handoff Index](Handoff%20Index.md) once accepted.
+Bundle T (branch `fix/bundle-t`) finished B1, B3, B4, B7, B8, B9. Status is `partial` because B2, B5 and B6 belong to bundle C and are still open; bundle C sets `done`. Commits: B1 `fd3ae43`, B8 `982baf8`, B9 `f39c711`, B3 `5df1800`, B4 `6a69134`, B7 `a7064dd`, follow-up `6c6fc08`. Tests ran: `./gradlew --no-daemon :watch:testDebugUnitTest :phone:testDebugUnitTest` (see the bundle report for counts).
 
 - **B1 done.** `IconRetryPolicy` (5s, 30s, 120s, then stop), `IconNegativeCache` in `IconResolver` (404 permanent until reload, other errors 2 min), retries only while the tile is visible, budget reset on enter, page change and reload. Tests: `IconFailurePolicyTest`.
 - **B8 done.** `OpenHabRepository.ping()` and `coldLoad()` fail with `NotConfiguredException` before any request when no credentials are stored; `MainViewModel.notConfigured` shows "Not set up" on the main screen instead of an offline dot. Test: `OpenHabRepositoryTest`.

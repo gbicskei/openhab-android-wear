@@ -11,7 +11,7 @@ Self-contained work packages for implementation agents. Each handoff came out of
 | ID | Title | Priority | Status | Notes |
 |----|-------|----------|--------|-------|
 | [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md) | Remaining fixes from the re-review | P1 | open | M2–M5, steering include paths, `GridPreviewActivity`; M6 partly done by `b5c8e11`; M1 moved to H24 |
-| [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | open | B1–B9 |
+| [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | partial | B1, B3, B4, B7–B9 done by bundle T (see Accepted); B2, B5, B6 open (bundle C) |
 | [H26 Forum bug reports 1.9.10](H26%20Forum%20bug%20reports%201.9.10.md) | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | open | Forum #124 |
 | [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md) | Settings sync: live refresh, read by node, write nonce | P1 | open | Includes R02 M1; H13 complete end to end only after this |
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
@@ -58,6 +58,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H23 | `2817747`, `97ee9e0` | "wearOH not installed" detection; capability cache fixed |
 | H21 | `38f7bdb` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); index renamed to `docs/README.md`; README and steering point at the vault |
 | R01 | `1cf4894..483cccd` | First review: must-fix 1–4 and follow-ups F1–F20 done; F4 → H24 |
+| H25 (B1, B3, B4, B7, B8, B9) | `fd3ae43`, `982baf8`, `f39c711`, `5df1800`, `6a69134`, `a7064dd`, `6c6fc08` | Tile runtime battery fixes (branch `fix/bundle-t`); B7 and batterystats device checks pending |
 | H28 | `d171cbe`, `9dd1b1f`, `501226b`, `ec2d6f6`, `f79758f`, `36aa67e` | Cold tile open and command latency (branch `fix/bundle-t`, steps 2–7; step 1 timeline and device checks pending on the watch) |
 
 ## Decisions (agreed 2026-12-12)
