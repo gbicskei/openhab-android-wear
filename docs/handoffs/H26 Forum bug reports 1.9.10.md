@@ -161,3 +161,9 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 
 ## Docs to update
 - [Watch App: RotaryControl (range / dimmer)](../features/Watch%20App.md#rotarycontrol-range--dimmer), [Complications: Value Formatting](../features/Complications.md#value-formatting), [Icons: Icon Resolution](../reference/Icons.md#icon-resolution), [Phone Companion: Icon Picker](../features/Phone%20Companion.md#icon-picker), [Phone Companion: Home](../features/Phone%20Companion.md#home), [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields)
+
+## Resolution (bundle C, branch `fix/bundle-c`)
+- **A done** (`bc1c9ee`): crown pixels accumulate, 40 px per step, command formatted with `Locale.ROOT`. Tests: accumulation, `stepsFor`, German-locale command. Optional haptics and arc drag not done. Manual: check slow/medium/fast crown turns on the watch.
+- **B done** (`b1648ca`): `%%` unescaped, literal prefix kept. Tests: de/en, `%` state unit, prefix.
+- **F skipped**: needs bundle T's icon disk cache on master, which is not merged yet (master still at `32429de`). Do it after T merges.
+- C, D, E belong to bundle P. This handoff stays `open`.
