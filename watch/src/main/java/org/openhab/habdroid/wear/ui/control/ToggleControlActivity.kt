@@ -95,6 +95,8 @@ private fun ToggleControlScreen(
     var isLoading by remember { mutableStateOf(true) }
     var sendError by remember { mutableStateOf<String?>(null) }
     var isSending by remember { mutableStateOf(false) }
+    // Bumped on every live state update; a failed send only rolls back if nothing newer arrived
+    var stateRevision by remember { mutableStateOf(0) }
     var themeColor by remember { mutableStateOf(ControlStyle.DEFAULT_THEME_COLOR) }
 
     LaunchedEffect(Unit) {
@@ -128,6 +130,7 @@ private fun ToggleControlScreen(
         repository.observeItemState(itemName).collect { newState ->
             isOn = newState == "ON" || newState == "OPEN"
             valueText = formatStateDisplay(newState)
+            stateRevision++
         }
     }
 
@@ -164,6 +167,7 @@ private fun ToggleControlScreen(
                     if (!isSending) {
                         val previousOn = isOn
                         val previousText = valueText
+                        val revisionAtSend = stateRevision
                         isSending = true
                         sendError = null
                         isOn = newState
@@ -176,9 +180,12 @@ private fun ToggleControlScreen(
                                     onCommandSent()
                                 }
                                 .onFailure { error ->
-                                    // Stay open with the error, restore the previous state
-                                    isOn = previousOn
-                                    valueText = previousText
+                                    // Stay open with the error. Restore the previous state unless a newer
+                                    // server state arrived meanwhile (that one is authoritative).
+                                    if (stateRevision == revisionAtSend) {
+                                        isOn = previousOn
+                                        valueText = previousText
+                                    }
                                     sendError = error.localizedMessage ?: "Failed to send command"
                                     isSending = false
                                 }
