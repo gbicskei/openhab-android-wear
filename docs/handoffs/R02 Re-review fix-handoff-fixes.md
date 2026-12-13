@@ -1,7 +1,7 @@
 ---
 title: "R02 Re-review fix/handoff-fixes"
 id: R02
-status: open
+status: partial
 priority: P1
 area: review
 tags: [handoff, review]
@@ -54,7 +54,7 @@ Effects:
 - **A→B→A still fails in practice.** The phone rewrites its own unchanged item, so no `onDataChanged` fires on the watch.
 - **Re-asserts don't fix the phone's copy.** The watch's stale-status re-assert and its 3s re-write only rewrite the watch's own item.
 
-Fix (in [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md)). Add this to H24's required changes:
+Fix (in H24 (done)). Add this to H24's required changes:
 
 1. **Read by node.** The phone reads `wear://<watchNodeId>/openhab/watch-settings` for status and settings. The watch reads `wear://<localNodeId>/…` for its own state and treats the phone's item only as incoming changes.
 2. **Make every phone write a change.** Each phone write carries a `writeNonce` (or `writtenAt`) field, so repeating a value still fires `onDataChanged`.
@@ -140,3 +140,7 @@ Manual checks still needed:
 - M3: with the watch unreachable, open the assistant check; it must stop after about 5s.
 - M4: sync while blocked or failed; the Connection screen must show the error, not "Synced".
 - GridPreviewActivity: not present in a release build of the watch app.
+
+## Status after integration
+
+M1 done in H24 (bundle S); M2–M5, `GridPreviewActivity` done (bundle P); steering include paths done in H21; M6 bullet 1 done in `b5c8e11`. Open: M6 bullets 2–3 and the nits. See the [Handoff Index](Handoff%20Index.md#follow-ups).

@@ -10,28 +10,31 @@ Self-contained work packages for implementation agents. Each handoff came out of
 
 | ID | Title | Priority | Status | Notes |
 |----|-------|----------|--------|-------|
-| [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md) | Remaining fixes from the re-review | P1 | open | M2–M5, steering include paths, `GridPreviewActivity`; M6 partly done by `b5c8e11`; M1 moved to H24 |
-| [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | partial | B1, B3, B4, B7–B9 done by bundle T (see Accepted); B2, B5, B6 open (bundle C) |
-| [H26 Forum bug reports 1.9.10](H26%20Forum%20bug%20reports%201.9.10.md) | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | open | Forum #124 |
-| [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md) | Settings sync: live refresh, read by node, write nonce | P1 | open | Includes R02 M1; H13 complete end to end only after this |
+| [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | partial | B1–B5, B7–B9 done; B6 left: `ServerSelector` reset on reconnect, debug-mode auto-off after 24 h (approval needed). Battery baseline still to measure |
+| [H26 Forum bug reports 1.9.10](H26%20Forum%20bug%20reports%201.9.10.md) | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | partial | A–E done; F (`hideLabel`) open, now unblocked; D root cause needs a phone log |
+| [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md) | Remaining fixes from the re-review | P2 | partial | M1–M5, steering and `GridPreviewActivity` done; M6 bullets 2–3 (unknown node id fallback, listener write order) and nits open |
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
 | [H27 Multiple tiles](H27%20Multiple%20tiles.md) | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
 
-## Bundles
+## Follow-ups
 
-Several handoffs touch the same files. Run them as these bundles, one branch each, based on `master` (`fix/handoff-fixes` was merged in #4, `c55291a`):
+Bundles T, C, S and P were merged together on `fix/integration-bundles`. Open follow-ups, best done in one branch from `master`:
 
-| Bundle | Handoffs | Main files | Run in parallel with |
-|--------|----------|------------|----------------------|
-| T Tile runtime | H25 (B1, B3, B4, B7–B9) → H28 | `OpenHabTileService`, `TileStateEventSource`, `IconResolver`/`IconCompositor`, `OpenHabRepository`, `TileActionReceiver`, FCM workers | S, P |
-| C Controls & complications | H25 (B2, B5, B6) → H26 A, B, F | `ui/control/*`, `complication/*`, `QuantityFormatter`, `CachingDns`, `TileItem` (`hideLabel`) | S, P; H26 F touches `IconCompositor` → after T's icon-cache change |
-| S Settings sync | H24 | `WatchSettingsDataStore`, `WearDataLayerListenerService`, phone `WatchSettingsDataItemClient`/`ViewModel`, `WatchSettingsPayload` | T, C, P |
-| P Phone fixes | R02 (M2–M5, steering, GridPreview) → H26 C, D, E | `ThemePickerActivity`, `AssistantSetupViewModel`, `SetupScreen`/`SetupViewModel`, `ConnectionTester`, `IconPickerDialog`, `WatchPreview` | T, C, S; H26 C also touches watch `IconResolver` → rebase on T |
-| later | H20 (after the curl result), H27 (after the decision) | | |
+| Item | From | What |
+|------|------|------|
+| H26 F | bundle C | `hideLabel` slot field (now possible: bundle T's icon disk cache is merged) |
+| H25 B6 | bundle C | `ServerSelector` reset only after network-change failures; debug-mode auto-off after 24 h (approval needed) |
+| R02 M6 | re-review | `classifyIncoming` returns IGNORE when the local node id is unknown; write the preference stores before publishing a phone change |
+| T-1 | review of `2aba6cd` | Gate status-dot redraws on `isLiveAllowed` and an interactive screen instead of `tileVisible` |
+| T-2 | review of `2aba6cd` | Move `serverActivityTracker.begin()` inside the `try` in `runSseSession` |
+| T-3 | review of `e4ae764` | Escalate the `/rest/events/states` backoff after repeated timeouts (30s → 2 min → 10 min) |
+| T-4 | review of `e4ae764` | Send `X-Accel-Buffering: no` on `ItemStatesStream` (likely cause of the 5.7s timeouts behind nginx; unverified) |
+| T-5 | review of `5c332ee` | Group-topic subscription also for double-tap, action and nested-group items |
+| H24 item 7 | bundle S | Optional: the phone deletes its own settings DataItem after the watch applied it |
 
 ## Accepted
 
-Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after it and re-reviewed in [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md)). The handoff files and R01 were removed.
+Implemented and accepted in review. H01–H23 and R01 came through `fix/handoff-fixes` (#4); H24, H25, H26, H28 and R02 items through the four bundles on `fix/integration-bundles`. Finished handoff files were removed.
 
 | ID | Commit | Summary |
 |----|--------|---------|
@@ -58,8 +61,12 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H23 | `2817747`, `97ee9e0` | "wearOH not installed" detection; capability cache fixed |
 | H21 | `38f7bdb` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); index renamed to `docs/README.md`; README and steering point at the vault |
 | R01 | `1cf4894..483cccd` | First review: must-fix 1–4 and follow-ups F1–F20 done; F4 → H24 |
-| H25 (B1, B3, B4, B7, B8, B9) | `fd3ae43`, `982baf8`, `f39c711`, `5df1800`, `6a69134`, `a7064dd`, `6c6fc08` | Tile runtime battery fixes (branch `fix/bundle-t`); B7 and batterystats device checks pending |
-| H28 | `d171cbe`, `9dd1b1f`, `501226b`, `ec2d6f6`, `f79758f`, `36aa67e` | Cold tile open and command latency (branch `fix/bundle-t`, steps 2–7; step 1 timeline and device checks pending on the watch) |
+| H24 | bundle S (`fix/bundle-s`) | Phone Watch Settings live refresh; settings read by node; `writtenAt` on every write (includes R02 M1) |
+| H25 (B1–B5, B7–B9) | bundles T and C | Bounded icon retry + negative cache, control-screen SSE only while visible, tile SSE lifecycle and live window, coalesced renders, complication document cache, blocked-network pause, no-credentials fast fail, FCM work policies |
+| H28 | bundle T | Commands never gated on liveness (retry + status dot), cached render first, disk icon cache, `/rest/events/states` batch fetch, network-change retry, local-server hint |
+| H26 (A–E) | bundles C and P | Rotary crown accumulation + `Locale.ROOT` commands, `%%` unescape, Material icons via Iconify, picker batch fetch + error placeholder, Sync to Watch without password |
+| R02 (M1–M5) | bundles S and P | Settings DataItem per node, theme picker flush, assistant check timeout, real sync result on the Connection screen, closed responses; `GridPreviewActivity` debug-only |
+| T extras | bundle T | Implicit tile enter on watches without enter/leave events (`284fcf1`), batch-stream transient backoff (`e4ae764`), status dot SSE colour + blink (`2aba6cd`), group topic subscription (`5c332ee`) |
 
 ## Decisions (agreed 2026-12-12)
 
@@ -72,7 +79,13 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 
 ## Release
 
-`fix/handoff-fixes` is merged into `master` (#4, `c55291a`, version 1.10.0). Before cutting the Play release, fix R02 M2 and M4 and reword the two over-claiming release-note sentences (see R02). Release mechanics: [Distribution](../development/Distribution.md). The user bumps `appVersionName` and `releaseNotes`; agents don't.
+`master` has version 1.10.0 (unreleased). Before cutting the Play release:
+
+- Run the battery baseline (H25 step 1) and the gate-open timeline (H28 step 1) on the watch.
+- Reword the release-note sentences about settings sync and double tap in `gradle.properties` to match what shipped.
+- Publish phone and watch in the same release (major/minor bump blocks sync between 1.9 and 1.10).
+
+Release mechanics: [Distribution](../development/Distribution.md). The user bumps `appVersionName` and `releaseNotes`; agents don't.
 
 ## Rules for implementation agents
 
@@ -84,7 +97,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
   ./gradlew :watch:assembleDebug :phone:assembleDebug
   ./gradlew :watch:testDebugUnitTest :phone:testDebugUnitTest
   ```
-  Add or extend unit tests where the handoff asks. Existing tests: [Development: Tests](../development/Development.md#tests). Once H18 lands, CI must be green too.
+  Add or extend unit tests where the handoff asks. Existing tests: [Development: Tests](../development/Development.md#tests). GitHub Actions doesn't run for this repo, so build both apps (debug and release) locally.
 - **Device testing.** Don't run deploy scripts or touch devices unless the user asks. List the manual checks you couldn't run.
 - **Secrets.** Never read or print `keystore.properties`, `local.properties`, `play-service-account.json` or `*.jks`.
 - **Version.** Don't bump versions or edit `gradle.properties`.

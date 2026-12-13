@@ -189,7 +189,7 @@ Run once on a `master` build (before) and once on this branch (after, `after.txt
 - A permanently failing icon: at most 3 retries per tile visit.
 - Airplane mode during a tile visit: "network blocked — paused" and no `isBlocked=true` DNS lines.
 
-**Known regression until H28:** after the 60s idle stop (B3) the tile shows the red dot and slot taps are no-ops, because tap gating still depends on `TileStateEventSource.isConnected`. [H28](H28%20Cold%20tile%20open%20and%20command%20latency.md) removes the gating and must land in the same branch.
+**Known regression until H28:** after the 60s idle stop (B3) the tile shows the red dot and slot taps are no-ops, because tap gating still depends on `TileStateEventSource.isConnected`. H28 (done) removes the gating and must land in the same branch.
 
 ## Resolution (bundle C, branch `fix/bundle-c`)
 Status stays `open`: B1, B3, B4, B7, B8, B9 belong to bundle T.
@@ -206,3 +206,7 @@ Status stays `open`: B1, B3, B4, B7, B8, B9 belong to bundle T.
   - Open a rotary or toggle control, press the side button and confirm with the debug log that the item SSE stops. Check the same in ambient mode.
   - With several complications on one item, confirm one item request per 30s window.
   - Change the complication config on the phone and confirm the watch picks up the new document after the reload.
+
+## Status after integration
+
+Merged with bundles T, C, S and P on `fix/integration-bundles`. Done: B1–B5, B7–B9. Open: B6 (`ServerSelector` reset on reconnect; debug-mode auto-off after 24 h, needs approval) and the device measurements (step 1 baseline, B7 step 1). See the follow-ups in the [Handoff Index](Handoff%20Index.md#follow-ups).

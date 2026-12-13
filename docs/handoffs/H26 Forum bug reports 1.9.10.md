@@ -1,7 +1,7 @@
 ---
 title: "H26 Forum bug reports 1.9.10"
 id: H26
-status: open
+status: partial
 priority: P1
 area: watch + phone
 tags: [handoff, bugs]
@@ -190,3 +190,7 @@ Manual checks still needed:
 - E: with a Main Server without a password, restart the phone app; Sync to Watch should be enabled without pressing Test Connection.
 
 Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests, 0 failures); both apps assembleDebug/assembleRelease build.
+
+## Status after integration
+
+Merged with bundles T, C, S and P on `fix/integration-bundles`. Done: A, B (bundle C), C, D code, E (bundle P). Open: F (`hideLabel`, unblocked now that bundle T's icon disk cache is merged) and D's root cause (needs a phone log). See the [Handoff Index](Handoff%20Index.md#follow-ups).

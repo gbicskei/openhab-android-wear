@@ -181,7 +181,16 @@ None known. The unreachable code listed by the 1.9.10 audit was removed (H16) or
 
 ## Known Issues
 
-Found while documenting; not fixed in code. The issues listed by the 1.9.10 audit are fixed on `fix/handoff-fixes` ([Handoff Index](../handoffs/Handoff%20Index.md)).
+Open after the 1.10.0 fixes (`fix/integration-bundles`). Follow-ups are listed in the [Handoff Index](../handoffs/Handoff%20Index.md#follow-ups).
 
 | Issue | Where |
 |-------|-------|
+| Tile slots can't hide their label; an empty label falls back to the item label ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) F) | `TileItem.effectiveLabel`, `IconCompositor` |
+| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) ([H26](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) D) | `IconPickerDialog`, `IconifyIcons` |
+| `ServerSelector` is reset before every non-quick SSE reconnect, re-probing both servers ([H25](../handoffs/H25%20Reduce%20battery%20drain.md) B6) | `TileStateEventSource` |
+| Debug mode stays on until turned off; it publishes the debug log every 2s ([H25](../handoffs/H25%20Reduce%20battery%20drain.md) B6) | `AppLog`, `DebugLogWriter` |
+| Settings sync: with an unknown local node id the watch compares its own echo by content; a phone change is published before the preference stores are written ([R02](../handoffs/R02%20Re-review%20fix-handoff-fixes.md) M6) | `WatchSettingsDataStore.classifyIncoming`, `WearDataLayerListenerService` |
+| Status-dot redraws are gated on `tileVisible`, which stays true on watches without leave events, so background traffic can redraw the tile (bounded) | `OpenHabTileService` |
+| A slow `/rest/events/states` (e.g. behind a buffering proxy) costs up to 4s every 30s before the per-item fallback; the request doesn't send `X-Accel-Buffering: no` | `ItemStatesStream` |
+| Group topics are subscribed only for a slot's primary and state item, not for double-tap, action or nested-group items | `TileStateEventSource.buildTopicFilter` |
+| Remote FCM registration through myopenHAB unverified ([H20](../handoffs/H20%20Verify%20remote%20push%20registration.md)) | `FcmConfigWorker`, `FcmRegistrationWorker` |
