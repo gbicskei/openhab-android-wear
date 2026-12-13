@@ -140,10 +140,13 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | Event timeout (no ALIVE/event) | 30s → reconnect + background refresh |
 | Reconnect delay | 1s |
 | Quick failure | connection dies within 10s |
-| Polling fallback | after 3 consecutive quick failures; first poll immediately, then every 15s; returns to SSE after one successful poll |
+| Polling fallback | after 3 consecutive quick failures; first poll immediately, then after 15s, 30s, 60s (stays at 60s); polls only the watched set (current page); returns to SSE after one successful poll |
+| Live window | tile must be visible (real enter signal; `tileVisible` defaults to false) and inside the safety limits above; requests the tile makes itself (SSE updates, icon retry) don't extend the 60s idle limit |
+| Blocked network | `ConnectivityManager` default-network callback: on `onBlockedStatusChanged(blocked = true)` or `onLost`, SSE/polling pauses (debug log "network blocked — paused") and resumes when the network is available again |
+| HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
 | SSE connect timeout | 10s, `CachingDns` |
 
-After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched individually. Polling and post-command refreshes fetch states for all cached tile items.
+After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched individually. Polling fetches the watched set; post-command refreshes fetch states for all cached tile items. Control screens have their own SSE (`OpenHabRepository.observeItemState`); `TileStateEventSource` is the tile's only, and has no ref counting.
 
 ## Tap behavior
 

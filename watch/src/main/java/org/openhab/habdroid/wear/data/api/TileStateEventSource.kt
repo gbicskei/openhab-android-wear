@@ -1,6 +1,8 @@
 package org.openhab.habdroid.wear.data.api
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.PowerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.openhab.habdroid.wear.util.AppLog
@@ -28,28 +30,26 @@ import org.openhab.habdroid.wear.data.repository.CredentialStore
 import org.openhab.habdroid.wear.data.repository.ItemCache
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.Channel
 
 /**
- * Shared SSE client for real-time item state updates.
+ * Bounded live updates for the tile.
  *
- * This is the **single source** of server-sent events for the entire watch app.
- * All components (tile, complications, control activities) subscribe via [stateChanges].
+ * Runs only while the tile is visible (real enter signal, see [tileVisible]) and inside the live
+ * window enforced by [LiveWindowPolicy] (screen off, 60s idle or 10 min max end it).
+ * Paused while the platform blocks the app's network (cached process, [NetworkCallback]).
  *
  * Strategy:
  * 1. Connect to SSE stream filtered to [watchedItems] state changes
  * 2. Use ALIVE heartbeat (every ~10s from server) as liveness signal
  * 3. If no event within 30s → assume dead, reconnect
- * 4. After 3 consecutive quick failures → fall back to polling (15s interval)
- * 5. Polling continues until all subscribers leave (ref count → 0)
+ * 4. After 3 consecutive quick failures → fall back to polling the watched set
+ *    (15s, 30s, then 60s between attempts)
  *
- * Lifecycle is reference-counted:
- * - [subscribe] increments the ref count and starts SSE if it was stopped
- * - [unsubscribe] decrements the ref count and stops SSE when it reaches 0
- * - Tile enter/leave and control activity start/finish use subscribe/unsubscribe
+ * Control screens use their own SSE ([OpenHabRepository.observeItemState]); this class is the
+ * tile's only. [start] and [stop] are called by the tile service and the data-layer listener.
  */
 @Singleton
 class TileStateEventSource @Inject constructor(
@@ -78,8 +78,6 @@ class TileStateEventSource @Inject constructor(
         /** After this many consecutive quick failures, fall back to polling */
         private const val MAX_QUICK_FAILURES = 3
 
-        /** Polling interval when SSE is unavailable */
-        private const val POLL_INTERVAL_MS = 15_000L
 
         /** Connection is considered "live" if an event was received within this window */
         private const val CONNECTION_ALIVE_THRESHOLD_MS = 60_000L
@@ -110,9 +108,6 @@ class TileStateEventSource @Inject constructor(
     /** Flow of item state changes from the SSE connection. Collect this from any component. */
     val stateChanges: SharedFlow<Pair<String, String>> = _stateChanges.asSharedFlow()
 
-    /** Reference count of active subscribers. SSE runs while > 0. */
-    private val subscriberCount = AtomicInteger(0)
-
     /** Callback for tile refresh (set by tile service). */
     private var tileChangedCallback: (() -> Unit)? = null
 
@@ -126,11 +121,10 @@ class TileStateEventSource @Inject constructor(
             (System.currentTimeMillis() - lastSuccessMillis) < CONNECTION_ALIVE_THRESHOLD_MS
 
     /** Whether the tile is currently visible. Survives TileService instance recreation.
-     *  Set to true by onTileEnterEvent, false by onTileLeaveEvent.
-     *  On a fresh process (no enter/leave yet), defaults to true so that the first
-     *  onTileRequest can start SSE. onTileLeaveEvent will clear it. */
+     *  Defaults to false and is set only from real visibility signals: legacy enter,
+     *  or a batched ENTER interaction event. A background onTileRequest never starts SSE. */
     @Volatile
-    var tileVisible: Boolean = true
+    var tileVisible: Boolean = false
 
     /**
      * Timestamp of the last onTileRequest start. Used to detect if a new onTileRequest
@@ -139,6 +133,16 @@ class TileStateEventSource @Inject constructor(
      */
     @Volatile
     var lastTileRequestMillis: Long = 0L
+
+    /** One client for all SSE sessions (own connection pool and dispatcher); auth is added per request. */
+    private val sseClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .dns(cachingDns)
+            .readTimeout(0, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
+    }
 
     private var connectionJob: Job? = null
     private var watchdogJob: Job? = null
@@ -174,6 +178,63 @@ class TileStateEventSource @Inject constructor(
     private fun isScreenInteractive(): Boolean =
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
 
+    @Volatile
+    private var networkBlocked = false
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    /**
+     * While the platform blocks the app's network (cached process: sockets are destroyed and DNS is
+     * rejected), reconnecting only burns CPU and radio. Pause on block and resume when unblocked.
+     */
+    private fun registerNetworkCallback() {
+        if (networkCallback != null) return
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        networkBlocked = cm.getNetworkCapabilities(cm.activeNetwork) == null
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+                setNetworkBlocked(blocked)
+            }
+
+            override fun onAvailable(network: Network) {
+                setNetworkBlocked(false)
+            }
+
+            override fun onLost(network: Network) {
+                setNetworkBlocked(true)
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(callback)
+            networkCallback = callback
+        } catch (e: Exception) {
+            AppLog.w(TAG, "registerDefaultNetworkCallback failed: ${e.message}")
+            networkBlocked = false
+        }
+    }
+
+    private fun unregisterNetworkCallback() {
+        val callback = networkCallback ?: return
+        networkCallback = null
+        try {
+            (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)
+                ?.unregisterNetworkCallback(callback)
+        } catch (e: Exception) {
+            AppLog.w(TAG, "unregisterNetworkCallback failed: ${e.message}")
+        }
+    }
+
+    private fun setNetworkBlocked(blocked: Boolean) {
+        if (networkBlocked == blocked) return
+        networkBlocked = blocked
+        if (blocked) {
+            AppLog.d(TAG, "network blocked — paused")
+            connectionJob?.cancel()
+        } else if (networkCallback != null && isLiveAllowed && connectionJob?.isActive != true) {
+            AppLog.d(TAG, "network available — resuming")
+            tileChangedCallback?.let { startConnection() }
+        }
+    }
+
     private fun startWatchdog() {
         watchdogJob?.cancel()
         watchdogJob = scope.launch {
@@ -195,32 +256,6 @@ class TileStateEventSource @Inject constructor(
         }
     }
     private val scope = CoroutineScope(Dispatchers.IO)
-
-    /**
-     * Subscribe to the shared SSE connection. Increments the ref count and starts SSE if needed.
-     * Call from tile enter, control activity start, etc.
-     *
-     * @param onChanged optional callback for tile refresh (only the tile service sets this)
-     */
-    fun subscribe(onChanged: (() -> Unit)? = null) {
-        if (onChanged != null) tileChangedCallback = onChanged
-        val count = subscriberCount.incrementAndGet()
-        AppLog.d(TAG, "subscribe() → refCount=$count")
-        startIfNeeded()
-    }
-
-    /**
-     * Unsubscribe from the shared SSE connection. Decrements the ref count and stops SSE when 0.
-     * Call from tile leave, control activity finish, etc.
-     */
-    fun unsubscribe() {
-        val count = subscriberCount.decrementAndGet()
-        AppLog.d(TAG, "unsubscribe() → refCount=$count")
-        if (count <= 0) {
-            subscriberCount.set(0) // floor at 0
-            stopInternal()
-        }
-    }
 
     /**
      * Start the SSE connection loop. Handles reconnection and fallback to polling.
@@ -252,6 +287,7 @@ class TileStateEventSource @Inject constructor(
     }
 
     private fun stopInternal() {
+        unregisterNetworkCallback()
         watchdogJob?.cancel()
         watchdogJob = null
         connectionJob?.cancel()
@@ -497,16 +533,15 @@ class TileStateEventSource @Inject constructor(
      */
     private suspend fun pollLoop(): SseResult {
         AppLog.d(TAG, "→ pollLoop()")
-        AppLog.d(TAG, "Starting poll loop (${POLL_INTERVAL_MS}ms interval)")
-        var firstAttempt = true
+        AppLog.d(TAG, "Starting poll loop (backoff 15s, 30s, 60s)")
+        var attempt = 0
         while (true) {
-            if (firstAttempt) {
-                firstAttempt = false
-            } else {
-                delay(POLL_INTERVAL_MS)
+            if (attempt > 0) {
+                delay(PollBackoff.delayMillis(attempt - 1))
             }
+            attempt++
             try {
-                repository.refreshStates()
+                repository.refreshStates(watchedItems.ifEmpty { null })
                     .onSuccess {
                         AppLog.d(TAG, "Poll: states refreshed — promoting back to SSE")
                         lastSuccessMillis = System.currentTimeMillis()

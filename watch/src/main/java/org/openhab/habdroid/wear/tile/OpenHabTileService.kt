@@ -90,6 +90,9 @@ class OpenHabTileService : TileService() {
     private var iconRetryAttempt = 0
     private var iconRetryJob: Job? = null
     private var iconRetryPage: String? = null
+    @Volatile
+    private var selfUpdateRequested = false
+
     /** Coalesces SSE-triggered tile updates to at most one per 2s */
     private val sseUpdateCoalescer by lazy {
         UpdateCoalescer(serviceScope, 2_000L, System::currentTimeMillis) { requestSelfUpdate() }
@@ -111,7 +114,9 @@ class OpenHabTileService : TileService() {
             val now = System.currentTimeMillis()
             val sinceLastRequest = now - tileStateEventSource.lastTileRequestMillis
             tileStateEventSource.lastTileRequestMillis = now
-            tileStateEventSource.noteActivity()
+            // Our own updates (SSE, icon retry, enter refresh) must not extend the live window;
+            // only requests from the platform/user do.
+            if (selfUpdateRequested) selfUpdateRequested = false else tileStateEventSource.noteActivity()
             AppLog.d("TileNav", "currentPage=$currentPage lastClickableId=${requestParams.currentState.lastClickableId} sinceLastRequest=${sinceLastRequest}ms")
 
             // Determine which page to show.
@@ -194,10 +199,8 @@ class OpenHabTileService : TileService() {
             val tile = buildTile(pageItems, pageLayout, effectivePage, requestParams, voiceEnabled)
             AppLog.d("TileNav", "=== onTileRequest done: ${System.currentTimeMillis()-startTime}ms ===")
 
-            // Update watched items set and start SSE if tile is (or becomes) visible.
-            // onTileEnterEvent sets tileVisible=true, but the system doesn't guarantee it fires
-            // before the first onTileRequest after a process restart — so we also treat an empty
-            // lastClickableId as an implicit "tile is on screen" signal.
+            // Update the watched set; start live updates only if the tile is visible (set by a real
+            // enter signal) and its live window hasn't ended. A background request never starts SSE.
             // Only watch the items on the currently visible page — watching every item on
             // every page floods the BT link (e.g. camera image items) with SSE traffic.
             if (pageItems.isNotEmpty()) {
@@ -467,6 +470,7 @@ class OpenHabTileService : TileService() {
 
     /** Request a tile update for internal refreshes (SSE, state changes, icon retry). */
     private fun requestSelfUpdate() {
+        selfUpdateRequested = true
         getUpdater(this).requestUpdate(OpenHabTileService::class.java)
     }
 
