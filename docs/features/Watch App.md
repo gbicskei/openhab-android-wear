@@ -61,6 +61,8 @@ Complication tap (`ComplicationTapActivity`): read-only complications open the d
 
 After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
+Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
+
 ### RotaryControl (range / dimmer)
 
 `RotaryControlActivity`, `RotaryControlViewModel`
@@ -72,7 +74,7 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 - **Bezel/crown**: one full rotation (about 1800 scroll px) covers the whole min–max range; the value is snapped to `step` and clamped
 - Min/max/step from `stateDescription`, defaults **0 / 100 / 1**
 - Command sent **500ms** after the last rotation. Whole numbers are sent as integers, others with one decimal
-- Opens instantly from the tile cache (label, icon, value), then refreshes from `GET /rest/items/{name}` and subscribes to SSE (`openhab/items/{name}/statechanged`) for live updates while visible
+- Opens instantly from the tile cache (label, icon, value), then refreshes from `GET /rest/items/{name}` and subscribes to SSE (`openhab/items/{name}/statechanged`) for live updates only while the activity is started and the watch is not in ambient mode (`ControlLiveGate`)
 - Value format: `stateDescription.pattern` when present (`%unit%` resolved from the item type: °C, %, °, W, kWh, hPa, km/h, m), otherwise `%` for Dimmer/Rollershutter and `°C` for `Number:Temperature`
 
 ### ColorPicker (Color items)
@@ -118,7 +120,7 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 - Label, current value (server-formatted `transformedState`, falling back to On/Off/Open/Closed), and a 52dp power toggle button
 - `ON` or `OPEN` counts as on; the value is highlighted in the theme color when on
 - Tap sends `ON`/`OFF`; the screen closes once the send has completed. On failure it stays open with the error and restores the previous state, unless a newer state arrived via SSE meanwhile
-- Live updates via SSE while visible
+- Live updates via SSE only while the activity is started and not ambient (`ControlLiveGate`)
 
 ## Settings
 

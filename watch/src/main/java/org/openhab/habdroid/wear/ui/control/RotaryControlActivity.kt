@@ -3,6 +3,7 @@ package org.openhab.habdroid.wear.ui.control
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +29,11 @@ import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 
 /**
@@ -40,11 +43,19 @@ import org.openhab.habdroid.wear.ui.theme.WearOHTheme
  */
 @AndroidEntryPoint
 class RotaryControlActivity : ComponentActivity() {
+    private val viewModel: RotaryControlViewModel by viewModels()
+    private lateinit var liveGate: ControlLiveGate
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        liveGate = ControlLiveGate(this)
+        // SSE only while STARTED and not ambient (H25 B2)
+        lifecycleScope.launch {
+            liveGate.active.collect { viewModel.setLiveUpdates(it) }
+        }
         setContent {
             WearOHTheme {
-                RotaryControlScreen()
+                RotaryControlScreen(viewModel)
             }
         }
     }

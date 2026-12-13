@@ -30,6 +30,8 @@ import androidx.wear.compose.material3.IconToggleButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.complication.ComplicationRefresher
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
@@ -54,8 +56,11 @@ class ToggleControlActivity : ComponentActivity() {
     @Inject
     lateinit var themeStore: ThemeStore
 
+    private lateinit var liveGate: ControlLiveGate
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        liveGate = ControlLiveGate(this)
 
         val itemName = intent.getStringExtra("item_name") ?: run {
             finish()
@@ -70,6 +75,7 @@ class ToggleControlActivity : ComponentActivity() {
                     passedLabel = label,
                     repository = repository,
                     themeStore = themeStore,
+                    liveActive = liveGate.active,
                     onCommandSent = {
                         complicationRefresher.requestUpdate()
                         finish()
@@ -86,6 +92,7 @@ private fun ToggleControlScreen(
     passedLabel: String,
     repository: OpenHabRepository,
     themeStore: ThemeStore,
+    liveActive: StateFlow<Boolean>,
     onCommandSent: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -126,11 +133,15 @@ private fun ToggleControlScreen(
     }
 
     // Subscribe to SSE events for real-time state updates while visible
+    // Only while the activity is STARTED and not ambient (H25 B2)
     LaunchedEffect(itemName) {
-        repository.observeItemState(itemName).collect { newState ->
-            isOn = newState == "ON" || newState == "OPEN"
-            valueText = formatStateDisplay(newState)
-            stateRevision++
+        liveActive.collectLatest { active ->
+            if (!active) return@collectLatest
+            repository.observeItemState(itemName).collect { newState ->
+                isOn = newState == "ON" || newState == "OPEN"
+                valueText = formatStateDisplay(newState)
+                stateRevision++
+            }
         }
     }
 

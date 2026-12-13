@@ -145,8 +145,6 @@ class RotaryControlViewModel @Inject constructor(
                         unit = resolveUnit(item.type, stateDesc?.pattern).ifEmpty { current.unit },
                         isLoading = false
                     )
-                    // Start SSE for live updates
-                    startSseUpdates()
                 }
                 .onFailure { error ->
                     // Only show error if we have nothing cached
@@ -201,10 +199,16 @@ class RotaryControlViewModel @Inject constructor(
     }
 
     /**
-     * Subscribe to SSE events for this specific item.
-     * Updates the current value in real-time while the activity is visible.
+     * Turns the item's SSE subscription on or off. The activity calls this with
+     * [ControlLiveGate.active], so the connection only exists while the screen is
+     * started and not ambient (see H25 B2).
      */
-    private fun startSseUpdates() {
+    fun setLiveUpdates(active: Boolean) {
+        if (!active) {
+            sseJob?.cancel()
+            sseJob = null
+            return
+        }
         if (sseJob?.isActive == true) return
         sseJob = viewModelScope.launch {
             repository.observeItemState(itemName).collect { newState ->

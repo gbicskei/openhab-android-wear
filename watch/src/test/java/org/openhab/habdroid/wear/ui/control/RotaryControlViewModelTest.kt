@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.channels.awaitClose
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -215,5 +216,26 @@ class RotaryControlViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Timeout", vm.state.value.error)
+    }
+
+    @Test
+    fun `item SSE runs only while live updates are enabled`() = runTest {
+        coEvery { repository.getAvailableTileItems() } returns Result.success(emptyList())
+        coEvery { repository.getItem(any()) } returns Result.failure(Exception("offline"))
+        val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+        every { repository.observeItemState("Dimmer1") } returns kotlinx.coroutines.flow.callbackFlow {
+            awaitClose { closed.set(true) }
+        }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        io.mockk.verify(exactly = 0) { repository.observeItemState(any()) }
+
+        viewModel.setLiveUpdates(true)
+        advanceUntilIdle()
+        io.mockk.verify(exactly = 1) { repository.observeItemState("Dimmer1") }
+
+        viewModel.setLiveUpdates(false)
+        advanceUntilIdle()
+        org.junit.Assert.assertTrue(closed.get())
     }
 }

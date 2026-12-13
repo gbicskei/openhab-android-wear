@@ -122,6 +122,7 @@ dependencies {
     // Wear Phone Interactions & Data Layer
     implementation(libs.wear.phone.interactions)
     implementation(libs.wear.input)
+    implementation(libs.wear.ambient)
     implementation(libs.play.services.wearable)
 
     // Wear Complications
