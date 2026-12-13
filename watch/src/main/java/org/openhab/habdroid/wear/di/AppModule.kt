@@ -10,6 +10,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -42,6 +45,12 @@ private val Context.notificationDataStore: DataStore<Preferences> by preferences
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+
+    /** Process-lifetime scope for work that must outlive a screen or ViewModel. */
+    @Provides
+    @Singleton
+    @Named("appScope")
+    fun provideAppScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Provides
     @Singleton

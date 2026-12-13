@@ -119,3 +119,9 @@ Fix:
 1. M2–M6 and the steering include paths, on `fix/handoff-fixes`, as commits prefixed `R02:`. Optionally the nits and `GridPreviewActivity`.
 2. Add M1's points 1–4 to H24 (handoff only, no code).
 3. Build + tests as before; set R02 to `done` with an item → commit table.
+
+## Resolution (branch `fix/bundle-p`)
+
+| Item | Status | Summary |
+|------|--------|---------|
+| M2 | done | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
