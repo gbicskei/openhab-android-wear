@@ -246,7 +246,10 @@ Note: settings sync does NOT require the watch to be actively connected — the 
 
 ## Watch-Side Setup
 
-The watch is set up through phone sync: credentials are synced from the phone companion via Data Layer. This is the standard flow for paired watches. (The watch has no manual entry screen.)
+The watch supports two setup paths:
+
+1. **Phone sync (primary)** — credentials synced from the phone companion via Data Layer. This is the standard flow for paired watches.
+2. **Manual entry** — the watch's own Setup screen (`SetupViewModel`) allows entering server URL, username, and password directly. After saving, it resets `ServerSelector` and verifies connectivity before confirming success.
 
 The watch app's launcher menu provides:
 - **Setup** — opens manual credential entry (or sends a Data Layer message to open the phone companion)
