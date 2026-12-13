@@ -7,7 +7,9 @@
 #
 # Prerequisites:
 #   - Google Play service account JSON key (see Setup below)
-#   - Python 3.8+ with pip
+#   - Python 3.8+ (with the venv module on Debian/Ubuntu: python3-venv). The Google API
+#     libraries are installed into a private virtual environment on first run
+#     (~/.cache/wearoh-play-upload-venv, override with PLAY_UPLOAD_VENV).
 #   - AABs built by build-release.sh
 #
 # Setup:
@@ -53,7 +55,7 @@ for arg in "$@"; do
         --dry-run)    DRY_RUN=true ;;
         --key=*)      KEY_FILE="${arg#*=}" ;;
         --help|-h)
-            head -35 "$0" | tail -33
+            head -37 "$0" | tail -35
             exit 0
             ;;
         *)
@@ -152,17 +154,36 @@ echo ""
 
 # ─── Ensure Python deps ───
 
+# Python used for the upload. System Pythons managed by the OS (PEP 668, e.g. Debian/Ubuntu)
+# refuse "pip install --user", so the dependencies go into a private virtual environment.
+PYTHON=python3
+DEPS_CHECK="import google.oauth2.service_account; from googleapiclient.discovery import build"
+VENV_DIR="${PLAY_UPLOAD_VENV:-${XDG_CACHE_HOME:-$HOME/.cache}/wearoh-play-upload-venv}"
+
 ensure_python_deps() {
-    python3 -c "import google.oauth2.service_account; from googleapiclient.discovery import build" 2>/dev/null && return 0
-    echo "Installing Google API Python dependencies..."
-    pip3 install --quiet --user google-api-python-client google-auth-httplib2 google-auth-oauthlib
+    if python3 -c "$DEPS_CHECK" 2>/dev/null; then
+        return 0
+    fi
+    if [ ! -x "$VENV_DIR/bin/python" ]; then
+        echo "Creating virtual environment for the Google API dependencies: $VENV_DIR"
+        if ! python3 -m venv "$VENV_DIR"; then
+            echo "ERROR: could not create a virtual environment."
+            echo "Install the venv module (Debian/Ubuntu: sudo apt install python3-venv) and retry."
+            exit 1
+        fi
+    fi
+    if ! "$VENV_DIR/bin/python" -c "$DEPS_CHECK" 2>/dev/null; then
+        echo "Installing Google API Python dependencies into the virtual environment..."
+        "$VENV_DIR/bin/pip" install --quiet google-api-python-client google-auth-httplib2 google-auth-oauthlib
+    fi
+    PYTHON="$VENV_DIR/bin/python"
 }
 
 ensure_python_deps
 
 # ─── Upload via Python ───
 
-python3 - "$KEY_FILE" "$PACKAGE_NAME" "$PHONE_TRACK" "$WATCH_TRACK" "$STATUS" "$DRY_RUN" "$WATCH_AAB" "$PHONE_AAB" "$VERSION_NAME" "$WATCH_CODE" "$PHONE_CODE" "$RELEASE_NOTES" <<'PYEOF'
+"$PYTHON" - "$KEY_FILE" "$PACKAGE_NAME" "$PHONE_TRACK" "$WATCH_TRACK" "$STATUS" "$DRY_RUN" "$WATCH_AAB" "$PHONE_AAB" "$VERSION_NAME" "$WATCH_CODE" "$PHONE_CODE" "$RELEASE_NOTES" <<'PYEOF'
 import sys
 import os
 
