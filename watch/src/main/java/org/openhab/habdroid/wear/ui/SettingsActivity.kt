@@ -747,7 +747,8 @@ class WatchSettingsViewModel @Inject constructor(
     fun setTtsSpeechRate(rate: Float) {
         viewModelScope.launch {
             voicePrefs.setTtsSpeechRate(rate)
-            watchSettingsDataStore.updateSettings { it.copy(speechRate = rate) }
+            // Publish the value the store keeps (it coerces), not the raw slider value
+            watchSettingsDataStore.updateSettings { it.copy(speechRate = rate.coerceIn(0.25f, 3.0f)) }
         }
     }
 
@@ -794,6 +795,9 @@ class WatchSettingsViewModel @Inject constructor(
 
     fun toggleDebugMode(enabled: Boolean) {
         AppLog.debugMode = enabled
-        viewModelScope.launch { credentialStore.setDebugMode(enabled) }
+        viewModelScope.launch {
+            credentialStore.setDebugMode(enabled)
+            watchSettingsDataStore.writeDebugMode(enabled)
+        }
     }
 }

@@ -149,6 +149,8 @@ class WatchSettingsDataStore @Inject constructor(
         cachedLocalNodeId?.let { return it }
         return try {
             Wearable.getNodeClient(context).localNode.await().id.also { cachedLocalNodeId = it }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to read local node id", e)
             null
@@ -242,6 +244,8 @@ class WatchSettingsDataStore @Inject constructor(
                 credentialStore.setDebugMode(next.debugMode)
                 AppLog.debugMode = next.debugMode
             }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to restore settings from the DataItem into the preference stores", e)
         }
@@ -252,6 +256,8 @@ class WatchSettingsDataStore @Inject constructor(
         voicePreferenceStore.storedSettings()
             .plus(notificationPreferenceStore.storedSettings())
             .copy(theme = themeStore.storedThemeName(), debugMode = credentialStore.getStoredDebugMode())
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLog.w(TAG, "Failed to read preference stores, keeping DataItem settings", e)
         null
@@ -274,6 +280,8 @@ class WatchSettingsDataStore @Inject constructor(
             if (deleted > 0) {
                 AppLog.d(TAG, "Deleted $deleted legacy DataItem(s) at $LEGACY_STATUS_PATH")
             }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to delete legacy DataItem", e)
         }
@@ -361,6 +369,8 @@ class WatchSettingsDataStore @Inject constructor(
             }.asPutDataRequest().setUrgent()
             dataClient.putDataItem(request).await()
             AppLog.d(TAG, "DataItem written: configTs=${snapshot.configTimestamp}, theme=${snapshot.theme}")
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to write DataItem", e)
         }
@@ -392,6 +402,8 @@ class WatchSettingsDataStore @Inject constructor(
                 dataItems.release()
             }
             result
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to read DataItem", e)
             null
