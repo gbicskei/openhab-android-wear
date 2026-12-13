@@ -86,6 +86,9 @@ class WatchSettingsDataStore @Inject constructor(
 
         /**
          * Decide how to handle a change event for the settings DataItem.
+         * - Local node id unknown: ignore. Without it the watch's own echo can't be told from a
+         *   phone write and would revert the watch to an older value; [localNodeId] is asked again
+         *   on the next event.
          * - Our own write: ignore (the state is already applied).
          * - A phone write with different settings: apply it, whatever the watch changed meanwhile.
          * - A phone write with the same settings but stale watch-owned status fields (the phone
@@ -97,6 +100,7 @@ class WatchSettingsDataStore @Inject constructor(
             incoming: WatchSettingsPayload,
             current: WatchSettingsPayload
         ): IncomingAction = when {
+            localNodeId == null -> IncomingAction.IGNORE
             isOwnWrite(sourceHost, localNodeId) -> IncomingAction.IGNORE
             !incoming.settingsEqual(current) -> IncomingAction.APPLY_SETTINGS
             incoming.appVersion != current.appVersion ||

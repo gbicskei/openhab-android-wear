@@ -92,9 +92,8 @@ class WearDataLayerListenerService : WearableListenerService() {
                         WatchSettingsDataStore.Companion.IncomingAction.APPLY_SETTINGS -> Unit
                     }
                     AppLog.d(TAG, "Phone wrote settings — applying: theme=${incoming.theme}, debug=${incoming.debugMode}")
-                    watchSettingsDataStore.applySettingsFromPhone(incoming)
-
-                    // Apply to preference stores
+                    // Preference stores first: initialize() prefers them over the DataItem, so a
+                    // process death before the publish below must not lose the phone's change.
                     voicePreferenceStore.setVoiceCommandsEnabled(incoming.voiceCommandsEnabled)
                     voicePreferenceStore.setVoiceResponseSpoken(incoming.readAloudEnabled)
                     voicePreferenceStore.setServerTtsEnabled(incoming.useServerTts)
@@ -115,6 +114,7 @@ class WearDataLayerListenerService : WearableListenerService() {
 
                     AppLog.debugMode = incoming.debugMode
                     credentialStore.setDebugMode(incoming.debugMode)
+                    watchSettingsDataStore.applySettingsFromPhone(incoming)
 
                     // Refresh tile
                     TileService.getUpdater(this@WearDataLayerListenerService)

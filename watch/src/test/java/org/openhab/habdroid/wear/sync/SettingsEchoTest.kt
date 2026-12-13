@@ -59,9 +59,11 @@ class SettingsEchoTest {
     }
 
     @Test
-    fun unknownLocalNodeFallsBackToContentComparison() {
+    fun unknownLocalNodeIgnoresEverything() {
+        // Without the local node id the watch's own echo can't be recognised, so it must never apply
         val a = withRate(0.8f)
-        assertEquals(IncomingAction.APPLY_SETTINGS, WatchSettingsDataStore.classifyIncoming(phoneId, null, a, base))
+        assertEquals(IncomingAction.IGNORE, WatchSettingsDataStore.classifyIncoming(phoneId, null, a, base))
+        assertEquals(IncomingAction.IGNORE, WatchSettingsDataStore.classifyIncoming(watchId, null, a, base))
         assertEquals(IncomingAction.IGNORE, WatchSettingsDataStore.classifyIncoming(phoneId, null, base, base))
     }
 }
