@@ -1,0 +1,121 @@
+---
+title: "R02 Re-review fix/handoff-fixes"
+id: R02
+status: open
+priority: P1
+area: review
+tags: [handoff, review]
+branch: fix/handoff-fixes
+reviewed: 2026-12-12 (12 commits, 1cf4894..483cccd)
+---
+# R02 Re-review: fix/handoff-fixes
+
+Re-review of the 12 `R01:` commits made in response to R01 (first review, done).
+
+**Verdict: approve with fixes.** All four R01 must-fix items are fixed at code level, and none of the new commits is a regression against `master`. Before 1.9.12 ships, fix the items in [[#Fix before release]].
+
+## Verification
+
+- Clean worktree: assembleDebug + assembleRelease (both apps), watch + phone unit tests: **BUILD SUCCESSFUL, 503 tests, 0 failures** (was 487).
+- `bash -n` passes on both deploy scripts.
+- CHANGELOG vault mirror diff is empty; the legacy-doc revert is clean (`git diff master -- docs/complications.md docs/connection.md` is empty).
+- Vault link check: OK.
+- Not done: device tests, the CI run on GitHub.
+
+## R01 items
+
+| Item | Result |
+|------|--------|
+| Must-fix 1 (H13 echo detection) | **Partial.** Classification by source node (`uri.host == localNodeId`) is correct and unit-tested. End to end it still depends on the two-DataItem problem below |
+| Must-fix 2 (H23 capability cache) | Fixed. Cache is reset at flow start, the listener only invalidates, and Guava was replaced by `concurrent-futures-ktx` 1.1.0 |
+| Must-fix 3 (H22 crash) | Fixed. One minor regression: the timeout no longer covers the send (see M3) |
+| Must-fix 4 (H15 CHANGELOG) | Fixed |
+| F1 lock, F2 init gate, F6, F7, F8 | Fixed |
+| F3 seeding | Fixed. Prefs win over the DataItem, which fits "watch is source of truth" |
+| F5 theme debounce | **Partial.** The flush on close is dead code (see M2) |
+| F9, F10, F13, F14, F15, F16, F17, F18, F20 | Fixed |
+| F11 | Fixed |
+| F12 | Guard fixed; the Connection screen gives misleading feedback (see M4) |
+| F19 | **Partial.** Phone `ConnectionTester.fetchGoogleVoices` still leaves its response unclosed (see M5) |
+
+## Fix before release
+
+### M1. Two settings DataItems (major, already existed on master, tracked in H24)
+
+A DataItem URI host is the node that wrote it. The phone and the watch therefore each own a separate `/openhab/watch-settings` item. All readers take a host-less URI and `firstOrNull()`, so which item they get is undefined:
+
+- phone `WatchSettingsDataItemClient.read()`, which `writeSettings` also uses for read-modify-write
+- phone `WatchStatusReader`
+- watch `readFromDataItem()`
+
+Effects:
+
+- **Watch edits may not show on the phone.** H13 acceptance #1 depends on which item `firstOrNull` returns.
+- **A→B→A still fails in practice.** The phone rewrites its own unchanged item, so no `onDataChanged` fires on the watch.
+- **Re-asserts don't fix the phone's copy.** The watch's stale-status re-assert and its 3s re-write only rewrite the watch's own item.
+
+Fix (in [[H24 Phone Watch Settings live refresh]]). Add this to H24's required changes:
+
+1. **Read by node.** The phone reads `wear://<watchNodeId>/openhab/watch-settings` for status and settings. The watch reads `wear://<localNodeId>/…` for its own state and treats the phone's item only as incoming changes.
+2. **Make every phone write a change.** Each phone write carries a `writeNonce` (or `writtenAt`) field, so repeating a value still fires `onDataChanged`.
+3. **Optional:** the phone deletes its own item after the watch has applied it.
+4. Verify A→B→A and "watch edit is visible on the phone" on a device.
+
+Because this was already broken on master, it doesn't block merging the branch. H13 is only complete in practice once H24 lands.
+
+### M2. ThemePicker flush never runs (major, small fix)
+
+`watch/.../ui/tile/ThemePickerActivity.kt` → `onCleared()`. `viewModelScope` is cancelled before `onCleared()` runs, so `publishJob?.isActive` is always false. If the picker is closed within 300ms of the last crown step, the theme reaches ThemeStore but isn't published until the next process start.
+
+Fix: keep a `pendingTheme: TileTheme?` that `save()` sets and the debounced job clears. In `onCleared()`, publish `pendingTheme` if it's set, using an application-scoped coroutine scope (injected) instead of an ad-hoc `CoroutineScope(Dispatchers.IO)`.
+
+### M3. Assistant check can spin forever (minor)
+
+`phone/.../ui/settings/AssistantSetupViewModel.kt` → `test()`. The 5s timeout now wraps only `response.await()`. If `addListener` or `sendMessage` stalls, `isTesting` stays true, and the job guard then ignores every later check. Fix: wrap listener registration, send and await in one `withTimeoutOrNull(5000)`. Also rethrow `CancellationException` in `register()`.
+
+### M4. Connection screen shows "Synced" when the sync was blocked or failed (minor)
+
+`phone/.../ui/setup/SetupScreen.kt` (~l.240–275). The screen never renders `SyncResult.Error`, and it shows "Synced" whenever `saveStatus == Success`. So with a version mismatch (F12), a failed force save (F11) or an ordinary send error, the user sees "✓ Synced" or nothing.
+
+Fix:
+- Show "Synced" only when `syncResult == Success`.
+- Render `SyncResult.Error` as the home screen does (`HomeScreen.kt` ~l.470).
+- Disable the button when `watchVersionMismatch`.
+
+### M5. Unclosed responses in the phone `ConnectionTester` (minor)
+
+`fetchGoogleVoices` (~l.221) is still unclosed and has no try/catch; the phone's `WatchSettingsViewModel` uses it. These are also unclosed: `testConnection`, `testConfigConnection`, `testGoogleTts`, `fetchOpenHabVersion`, `checkFcmReady`. Wrap each `execute()` in `.use { }`.
+
+### M6. Startup race (minor; first bullet fixed by `b5c8e11`)
+
+- `OpenHabWearApp.kt` (~l.80): the extra `writeTheme(themeStore.getTheme())` launch reads the theme before init and can overwrite a phone theme applied in between. `initialize()` already seeds the theme, so remove this block.
+- `classifyIncoming`: when the local node ID is unknown (`localNode` failed), the watch's own echo is compared by content and can revert the watch to an older value. Return IGNORE (or retry) when the ID is null, and add a test.
+- The listener calls `applySettingsFromPhone` (which publishes) before writing the preference stores. If the process dies in between, the phone change is lost at the next `initialize()`. Write the stores first, or do both under the lock.
+
+## Nits (optional)
+
+- `SettingsActivity.toggleDebugMode` doesn't call `writeDebugMode` (debug toggled on the watch isn't published). `setTtsSpeechRate` publishes the raw value instead of the coerced one.
+- `WatchSettingsPayload` KDoc: "The phone NEVER writes status fields" and "Last writer wins" are wrong.
+- `QuickActionActivity`:
+  - `fetchAndOpenControl` doesn't get `tileOrder` (cold cache + complement Dimmer with options → ChoicePicker).
+  - Two stacked KDoc blocks on `performTarget`.
+- `PhoneDataLayerSender`: a listener invalidation that arrives during a running capability query is overwritten by that query's result (use a generation counter).
+- `HomeScreen.kt` ~l.536 and catch blocks in `WatchSettingsDataStore`: they catch `CancellationException`; rethrow it.
+- `deploy-emulator.sh`:
+  - ~l.25: with no emulator, `set -e` + `pipefail` aborts before the "No emulator found" message. Add `|| true`.
+  - `grep -q server_url` also matches `local_server_url`.
+- `deploy-watch.sh` l.49: `tee | grep -q` can SIGPIPE under `pipefail`. Use `grep Success >/dev/null`.
+- `ci.yml`: the comment "every master push is built" isn't strictly true (queued runs in a group are replaced).
+- CHANGELOG 1.9.2: `### Changed` comes after `### Fixed`.
+- `ToggleControlActivity`: `mutableIntStateOf`.
+
+## Not code, but needed
+
+- **Steering still loads the legacy docs.** `.kiro/steering/project-context.md` l.60–65 includes `#[[file:docs/architecture.md]]`, `docs/features.md`, `docs/connection.md`, `docs/configuration-schema.md`, `docs/tile-pages.md` and `docs/development.md`. These are the stale flat files, injected into every agent session. Point them at the vault notes (`docs/concepts/Architecture.md`, `docs/concepts/Features.md`, `docs/concepts/Connection.md`, `docs/reference/Configuration Schema.md`, `docs/reference/Tile Pages.md`, `docs/development/Development.md`) now; don't wait for H21.
+- **New known issue:** `GridPreviewActivity` ships in release builds (recorded in [[Feature Inventory#Known Issues]]). Moving it to `src/debug` like H02 is a two-line change; do it with M2–M6.
+
+## Next steps for the implementation agent
+
+1. M2–M6 and the steering include paths, on `fix/handoff-fixes`, as commits prefixed `R02:`. Optionally the nits and `GridPreviewActivity`.
+2. Add M1's points 1–4 to H24 (handoff only, no code).
+3. Build + tests as before; set R02 to `done` with an item → commit table.
