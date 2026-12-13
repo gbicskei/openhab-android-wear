@@ -72,7 +72,7 @@ Notes:
 - `action: "toggle"` / `"command"` do not override Color and Rollershutter routing; `"command"` does not override command options. `"toggle"` does bypass the rotary and choice picker.
 - `stateDescription.readOnly` doesn't block taps; only `Contact` is display-only.
 - `actionConfirmation` shows a Yes/No dialog before toggle/command and double-tap actions. Control screens open without confirmation.
-- While the tile is offline (no SSE event or successful poll within 60s) all slot taps do nothing. Mic and back still work.
+- Slot taps never wait for liveness. The red/green dot is information only; fixed commands and toggles are sent as soon as a network is available (retried for up to 15s).
 
 ![confirmation](../attachments/confirmation.png)
 
@@ -262,7 +262,7 @@ The phone blocks **Sync to Watch** when phone and watch differ in major.minor ve
 | Watch is source of truth for settings | Settings belong to the device that uses them; phone is a remote editor, server backup is optional |
 | Concentric layout computed from screen size | Works on all round screen sizes |
 | Absolute overlay positioning in ProtoLayout | ProtoLayout has no grid/relative positioning |
-| Offline gating (taps disabled without an event in 60s) | Avoids commands against stale state; red dot shows it |
+| Taps are never gated on liveness; the dot is information only | A cold tile must send a command as soon as the network allows ([H28](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) |
 | SSE for the current page only | Push updates while the tile is visible, minimal traffic |
 | `LoadAction` for page navigation | Re-render without launching an Activity |
 | Disk cache + explicit reload | Instant warm start; config changes arrive on Sync / Reload |

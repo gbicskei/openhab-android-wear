@@ -631,7 +631,7 @@ class OpenHabTileService : TileService() {
                             )
                             .build()
                     )
-                    .addContent(buildItemButton(tileItem, iconSize, btnSize, isLive))
+                    .addContent(buildItemButton(tileItem, iconSize, btnSize))
                     .build()
             )
         }
@@ -992,9 +992,9 @@ class OpenHabTileService : TileService() {
             .build()
     }
 
-    private fun buildItemButton(tileItem: TileItem, iconSize: Float = 48f, boxSize: Float = iconSize + 4f, isLive: Boolean = true): LayoutElementBuilders.LayoutElement {
+    private fun buildItemButton(tileItem: TileItem, iconSize: Float = 48f, boxSize: Float = iconSize + 4f): LayoutElementBuilders.LayoutElement {
         val item = tileItem.item
-        val clickable = buildItemClickable(tileItem, isLive)
+        val clickable = buildItemClickable(tileItem)
 
         return LayoutElementBuilders.Box.Builder()
             .setWidth(dp(boxSize))
@@ -1040,11 +1040,11 @@ class OpenHabTileService : TileService() {
      * Items with commandOptions → launch ChoicePickerActivity.
      * Switch/toggle items → launch TileActionReceiver (toggle/command).
      */
-    private fun buildItemClickable(tileItem: TileItem, isLive: Boolean): ModifiersBuilders.Clickable {
+    private fun buildItemClickable(tileItem: TileItem): ModifiersBuilders.Clickable {
         val item = tileItem.item
 
         // Routing decision lives in TapRouting.kt; this only maps the target to a Clickable.
-        return when (val target = routeTileTap(tileItem, isLive)) {
+        return when (val target = routeTileTap(tileItem)) {
             is TapTarget.Navigate -> {
                 if (target.confirm) {
                     // Needs confirmation → launch Activity for dialog
@@ -1082,9 +1082,9 @@ class OpenHabTileService : TileService() {
                 }
             }
             is TapTarget.None -> {
-                // Offline or Contact item — display only, no action
+                // Contact item — display only, no action
                 ModifiersBuilders.Clickable.Builder()
-                    .setId(if (!isLive) "disabled_${item.name}" else "contact_${item.name}")
+                    .setId("contact_${item.name}")
                     .build()
             }
             is TapTarget.QuickAction -> {

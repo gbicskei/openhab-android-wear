@@ -115,7 +115,7 @@ Nav slots don't need a backing item. If you want a state source, a `WT_` (Wear T
 
 ### Live vs. offline
 
-The tile is "live" when `TileStateEventSource.isConnected` is true: an SSE event, SSE open, or successful poll/refresh within the last 60s. When not live, all slot buttons (including nav buttons) get a no-op clickable and the dot is red. Mic and back still work.
+The tile is "live" when `TileStateEventSource.isConnected` is true: an SSE event, SSE open, or successful poll/refresh within the last 60s. The dot is information only (green live, red otherwise): it never gates taps. Command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
 
 Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), every item icon renders INACTIVE (dimmed).
 
@@ -159,6 +159,8 @@ See [Configuration Schema: Tap action routing (watch-side)](Configuration%20Sche
 - Everything else → `TileActionReceiver` (toggle or fixed command, optional Yes/No confirmation)
 
 ![confirmation](../attachments/confirmation.png)
+
+`TileActionReceiver` shows a "Sending…" toast, then "Sent" or "Failed". A command that fails with a connectivity error (`IOException`) is retried after 1s, 2s, 4s, 8s and abandoned once the next retry would start more than 15s after the first attempt (`CommandRetryPolicy`); HTTP errors aren't retried. A toggle on a stale tile (states invalidated by the last enter) fetches the item first with a 3s timeout and falls back to the cached state, then to `ON`.
 
 After a command from `TileActionReceiver`, the cache is updated optimistically (Dimmer `ON`/`OFF` stored as `100`/`0`), then after 500ms all states are refreshed and the tile is updated.
 

@@ -158,11 +158,10 @@ The new-slot defaults in the phone editor are `action: "toggle"` and `stateDispl
 
 ### Tap action routing (watch-side)
 
-`routeTileTap` (`watch/.../tile/TapRouting.kt`, pure and unit-tested in `TapRoutingTest`) checks in this order; the first match wins. `OpenHabTileService.buildItemClickable` only maps the result to a Clickable:
+`routeTileTap` (`watch/.../tile/TapRouting.kt`, pure and unit-tested in `TapRoutingTest`) checks in this order; the first match wins. Tile liveness (the dot) is not an input: the red/green dot never disables a tap. `OpenHabTileService.buildItemClickable` only maps the result to a Clickable:
 
 | # | Condition | Action |
 |---|-----------|--------|
-| 0 | Tile not live (no SSE/poll success within 60s) | No action |
 | 1 | `action = "page:{uid}"` | Switch page (`LoadAction`); with `actionConfirmation` → `PageNavigationActivity` (device credential) |
 | 2 | Item type `Contact` | No action (display only) |
 | 3 | `doubleTapItem` set, or valid `complementAction` | `QuickActionActivity` (see below) |
@@ -172,7 +171,7 @@ The new-slot defaults in the phone editor are `action: "toggle"` and `stateDispl
 | 7 | `commandDescription.commandOptions` not empty and `action ≠ "toggle"` | `ChoicePickerActivity` |
 | 8 | `actionConfirmation` | `TileActionReceiver` Yes/No dialog, command baked at render time: `actionCommand` for `"command"`, else `OFF` if display item active, else `ON` |
 | 9 | `action = "command"` with `actionCommand` | `TileActionReceiver` sends the fixed command |
-| 10 | default | `TileActionReceiver` toggle: reads the cached display state at tap time (`ON` or numeric > 0 → `OFF`, else `ON`); fetches the item if not cached |
+| 10 | default | `TileActionReceiver` toggle: reads the cached display state at tap time (`ON` or numeric > 0 → `OFF`, else `ON`); fetches the item (3s timeout) when the state is stale or not cached, then falls back to the cached state |
 
 Notes from the order above:
 

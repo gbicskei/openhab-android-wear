@@ -41,15 +41,16 @@ class TapRoutingTest {
         complementAction = complementAction, valueItem = valueItem
     )
 
-    private fun route(t: TileItem, live: Boolean = true) = routeTileTap(t, live)
+    private fun route(t: TileItem) = routeTileTap(t)
 
     // ---- Tile table ----
 
-    @Test fun tile0_offline_none() =
-        assertEquals(TapTarget.None, route(tile(), live = false))
+    // Liveness is no longer an input: command and toggle slots are always clickable (H28)
+    @Test fun tile0_commandAlwaysClickable() =
+        assertEquals(TapTarget.Command("OPEN", false), route(tile(action = "command", commandValue = "OPEN")))
 
-    @Test fun tile0_offline_beatsNavigation() =
-        assertEquals(TapTarget.None, route(tile(action = "page:x"), live = false))
+    @Test fun tile0_toggleAlwaysClickable() =
+        assertEquals(TapTarget.Toggle(false), route(tile()))
 
     @Test fun tile1_navigate() =
         assertEquals(TapTarget.Navigate("x", false), route(tile(action = "page:x")))

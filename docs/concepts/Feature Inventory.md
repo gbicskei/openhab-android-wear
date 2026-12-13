@@ -37,7 +37,7 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | Rollershutter toggle UP/DOWN at 50% | `QuickActionActivity.executeToggle` |
 | Range state formatting with pattern and unit conversion | `formatRangeState`, `QuantityFormatter` |
 | Group state derived from members | `Item.isActive` |
-| Taps disabled while offline (60s) | `TileStateEventSource.isConnected` |
+| Command/toggle taps never gated on liveness; retry with backoff and Sending/Sent/Failed toast | `routeTileTap`, `CommandRetryPolicy`, `TileActionReceiver` |
 | Dimmed icons until states load | `ItemCache.statesLoaded` |
 | SSE for the current page only, polling fallback | `TileStateEventSource` |
 | Inline state refresh scoped to the current page | `OpenHabRepository.refreshStates` |
