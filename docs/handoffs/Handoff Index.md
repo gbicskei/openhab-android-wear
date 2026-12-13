@@ -12,7 +12,6 @@ Self-contained work packages for implementation agents. Each handoff came out of
 |----|-------|----------|--------|-------|
 | [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md) | Remaining fixes from the re-review | P1 | open | M2–M5, steering include paths, `GridPreviewActivity`; M6 partly done by `b5c8e11`; M1 moved to H24 |
 | [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | open | B1–B9 |
-| [H28 Cold tile open and command latency](H28%20Cold%20tile%20open%20and%20command%20latency.md) | Gate scenario: ~10s until a command can be sent | P1 | open | Overlaps H25 B3/B7; same agent, same bundle |
 | [H26 Forum bug reports 1.9.10](H26%20Forum%20bug%20reports%201.9.10.md) | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | open | Forum #124 |
 | [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md) | Settings sync: live refresh, read by node, write nonce | P1 | open | Includes R02 M1; H13 complete end to end only after this |
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
@@ -68,6 +67,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H11 | Notification read-aloud defaults to off; `serverTtsVoice` defaults to `en-US-Wavenet-D` everywhere |
 | H13 | Watch-side settings changes are written back to `/openhab/watch-settings` |
 | H16 | Delete the listed code; wire in the assistant status (H22) and app-installed detection (H23); drop the `open-tile-editor` deep link |
+| H28 | `d171cbe`, `9dd1b1f`, `501226b`, `ec2d6f6`, `f79758f`, `36aa67e` | Cold tile open and command latency (branch `fix/bundle-t`, steps 2–7; step 1 timeline and device checks pending on the watch) |
 
 ## Release
 
