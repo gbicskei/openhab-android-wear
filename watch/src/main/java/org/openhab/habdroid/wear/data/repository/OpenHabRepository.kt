@@ -25,6 +25,9 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** No server credentials are stored; requests would only reach the placeholder host. */
+class NotConfiguredException : Exception("Not set up")
+
 /**
  * Repository that coordinates between the API service and local storage.
  * Single source of truth for openHAB item data on the watch.
@@ -53,6 +56,10 @@ class OpenHabRepository @Inject constructor(
 
         /** Max concurrent API requests (cloud relay throttle protection) */
         private const val MAX_CONCURRENT_REQUESTS = 3
+    }
+
+    private suspend fun requireConfigured() {
+        if (credentialStore.credentials.first() == null) throw NotConfiguredException()
     }
 
     /** Latest config version from server (set during cold load) */
@@ -200,6 +207,7 @@ class OpenHabRepository @Inject constructor(
         val _traceStart = System.currentTimeMillis()
         AppLog.d(TAG, "→ coldLoad()")
         try {
+        requireConfigured()
         // 1. Fetch tile config from user's namespace
         val namespace = credentialStore.credentials.first()?.tileNamespace
             ?: SyncConstants.DEFAULT_TILE_NAMESPACE
@@ -561,6 +569,7 @@ class OpenHabRepository @Inject constructor(
         val _traceStart = System.currentTimeMillis()
         AppLog.d(TAG, "→ ping()")
         try {
+            requireConfigured()
             apiService.getItems(fields = "name", recursive = false)
             Unit
         } finally {

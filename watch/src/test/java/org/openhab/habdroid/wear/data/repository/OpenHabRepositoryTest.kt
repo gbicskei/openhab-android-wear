@@ -89,6 +89,17 @@ class OpenHabRepositoryTest {
     // --- coldLoad: configVersion gating ---
 
     @Test
+    fun `ping and coldLoad fail with NotConfigured and make no request when no credentials`() = runTest {
+        every { credentialStore.credentials } returns flowOf(null)
+
+        assertTrue(repository.ping().exceptionOrNull() is NotConfiguredException)
+        assertTrue(repository.getAvailableTileItems().exceptionOrNull() is NotConfiguredException)
+
+        coVerify(exactly = 0) { apiService.getItems(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { apiService.getTileComponents(any()) }
+    }
+
+    @Test
     fun `coldLoad uses disk cache when configVersion matches`() = runTest {
         val cachedItems = listOf(
             TileItem(item = makeItem("CachedItem"), page = "main", slot = 1)

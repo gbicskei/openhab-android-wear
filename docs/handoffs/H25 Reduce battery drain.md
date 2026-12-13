@@ -159,3 +159,4 @@ The code review below (against `fix/handoff-fixes` @ `90a4830`) found six paths 
 Bundle T (branch `fix/bundle-t`), in progress; commit hashes are in the [Handoff Index](Handoff%20Index.md) once accepted.
 
 - **B1 done.** `IconRetryPolicy` (5s, 30s, 120s, then stop), `IconNegativeCache` in `IconResolver` (404 permanent until reload, other errors 2 min), retries only while the tile is visible, budget reset on enter, page change and reload. Tests: `IconFailurePolicyTest`.
+- **B8 done.** `OpenHabRepository.ping()` and `coldLoad()` fail with `NotConfiguredException` before any request when no credentials are stored; `MainViewModel.notConfigured` shows "Not set up" on the main screen instead of an offline dot. Test: `OpenHabRepositoryTest`.
