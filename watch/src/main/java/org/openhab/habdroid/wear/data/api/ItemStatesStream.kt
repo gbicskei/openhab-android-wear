@@ -76,9 +76,22 @@ class ItemStatesStream @Inject constructor(
         private const val PATH = "/rest/events/states"
         /** After the first states arrive, stop when nothing more comes within this time. */
         private const val QUIET_MS = 800L
-        /** After a failure (e.g. unsupported, 404) skip the stream for this long. */
-        private const val RETRY_AFTER_FAILURE_MS = 10 * 60_000L
+        /** The server doesn't offer the endpoint (404/405/501, or no ready event): skip it this long. */
+        internal const val RETRY_AFTER_UNSUPPORTED_MS = 10 * 60_000L
+        /** A timeout or network error says nothing about server support: skip it only briefly. */
+        internal const val RETRY_AFTER_TRANSIENT_MS = 30_000L
+
+        /** HTTP codes that mean the server has no `/rest/events/states`. */
+        internal fun isUnsupportedStatus(code: Int?): Boolean = code == 404 || code == 405 || code == 501
+
+        /** How long to skip the stream after a failed attempt. */
+        internal fun backoffFor(unsupported: Boolean): Long =
+            if (unsupported) RETRY_AFTER_UNSUPPORTED_MS else RETRY_AFTER_TRANSIENT_MS
     }
+
+    /** Set by [collect] when the failure shows the server doesn't support the stream. */
+    @Volatile
+    private var lastFailureUnsupported = false
 
     @Volatile
     private var disabledUntilMillis = 0L
@@ -98,6 +111,7 @@ class ItemStatesStream @Inject constructor(
         if (names.isEmpty()) return emptyMap()
         if (System.currentTimeMillis() < disabledUntilMillis) return null
         val start = System.currentTimeMillis()
+        lastFailureUnsupported = false
         val result = try {
             withTimeoutOrNull(timeoutMs) { collect(names) }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -107,8 +121,10 @@ class ItemStatesStream @Inject constructor(
             null
         }
         if (result == null) {
-            disabledUntilMillis = System.currentTimeMillis() + RETRY_AFTER_FAILURE_MS
-            AppLog.d(TAG, "stream unavailable after ${System.currentTimeMillis() - start}ms, per-item fetch will be used")
+            val backoff = backoffFor(lastFailureUnsupported)
+            disabledUntilMillis = System.currentTimeMillis() + backoff
+            AppLog.d(TAG, "stream unavailable after ${System.currentTimeMillis() - start}ms " +
+                "(${if (lastFailureUnsupported) "unsupported" else "transient"}), per-item fetch for ${backoff / 1000}s")
         } else {
             AppLog.d(TAG, "stream: ${result.size}/${names.size} states in ${System.currentTimeMillis() - start}ms")
         }
@@ -142,6 +158,7 @@ class ItemStatesStream @Inject constructor(
             }
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
+                if (isUnsupportedStatus(response?.code)) lastFailureUnsupported = true
                 channel.trySend(Msg.Failed(t?.message ?: "status ${response?.code}"))
             }
 
@@ -152,7 +169,11 @@ class ItemStatesStream @Inject constructor(
         try {
             val first = channel.receive()
             val connectionId = (first as? Msg.Ready)?.connectionId?.takeIf { it.isNotEmpty() }
-                ?: return null.also { AppLog.w(TAG, "no ready event: $first") }
+                ?: return null.also {
+                    // A stream that speaks SSE but starts without a ready event is an older server
+                    if (first is Msg.Data) lastFailureUnsupported = true
+                    AppLog.w(TAG, "no ready event: $first")
+                }
 
             val body = buildJsonArray { names.forEach { add(JsonPrimitive(it)) } }.toString()
             val posted = withContext(Dispatchers.IO) {
@@ -161,7 +182,10 @@ class ItemStatesStream @Inject constructor(
                         .url("$baseUrl$PATH/$connectionId")
                         .post(body.toRequestBody("application/json".toMediaType()))
                         .build()
-                ).execute().use { it.isSuccessful }
+                ).execute().use { response ->
+                    if (isUnsupportedStatus(response.code)) lastFailureUnsupported = true
+                    response.isSuccessful
+                }
             }
             if (!posted) return null
 

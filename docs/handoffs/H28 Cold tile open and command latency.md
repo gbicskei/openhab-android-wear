@@ -78,6 +78,9 @@ Branch `fix/bundle-t`. Steps 2–7 implemented; step 1 (measure) is deferred to 
 - **Tests added:** `TapRoutingTest` (always clickable), `CommandRetryPolicyTest`, `IconDiskCacheTest` (put/get, eviction, clear, oversized), `IconResolverTest` (disk hit without network), `ItemStatesParserTest`, `OpenHabRepositoryTest` (stream path, partial fallback), `NetworkChangeTrackerTest`, `ConnectionHintsTest`. Ran `./gradlew --no-daemon :watch:testDebugUnitTest :watch:assembleDebug :phone:testDebugUnitTest :phone:assembleDebug`: pass.
 - **No new dependencies.**
 
+
+- **Device follow-up:** `ItemStatesStream` disabled the batch path for 10 minutes after any failure; on the watch one transient 5.7s timeout switched it off and every refresh fell back to 31 single fetches. Now only "unsupported" (404/405/501, no `ready` event) backs off 10 min; timeouts and network errors 30s (`ItemStatesStreamBackoffTest`). The post-command refresh is scoped to the tile's watched set (current page), and navigation placeholders (`unknown`) are no longer watched or subscribed.
+
 ### Manual device checks (deferred, not skipped)
 
 Step 1 (gate-open timeline, before and after) is deferred to a device run and doesn't block the implementation: `adb logcat -v time` from before reaching the gate until the gate opens, filtered on `TileNav`, `OpenHabRepo` and `TileStateSSE`; cold start with `adb shell am force-stop org.openhab.habdroid.wear`. Also: airplane mode on, tap a command, airplane mode off, confirm delivery. See [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md#manual-device-checks-deferred-not-skipped) for the shared battery checks.
