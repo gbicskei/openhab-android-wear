@@ -81,3 +81,5 @@ Branch `fix/bundle-t`. Steps 2–7 implemented; step 1 (measure) is deferred to 
 ### Manual device checks (deferred, not skipped)
 
 Step 1 (gate-open timeline, before and after) is deferred to a device run and doesn't block the implementation: `adb logcat -v time` from before reaching the gate until the gate opens, filtered on `TileNav`, `OpenHabRepo` and `TileStateSSE`; cold start with `adb shell am force-stop org.openhab.habdroid.wear`. Also: airplane mode on, tap a command, airplane mode off, confirm delivery. See [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md#manual-device-checks-deferred-not-skipped) for the shared battery checks.
+
+In the same log, confirm two things no unit test covers: the command request starts before the state refresh finishes (a send line precedes the refresh-complete line), and `ItemStatesStream: stream: N/M` appears, which proves `/rest/events/states` parses on the user's server (otherwise the per-item fallback is used).

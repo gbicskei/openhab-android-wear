@@ -58,6 +58,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H23 | `2817747`, `97ee9e0` | "wearOH not installed" detection; capability cache fixed |
 | H21 | `38f7bdb` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); index renamed to `docs/README.md`; README and steering point at the vault |
 | R01 | `1cf4894..483cccd` | First review: must-fix 1–4 and follow-ups F1–F20 done; F4 → H24 |
+| H28 | `d171cbe`, `9dd1b1f`, `501226b`, `ec2d6f6`, `f79758f`, `36aa67e` | Cold tile open and command latency (branch `fix/bundle-t`, steps 2–7; step 1 timeline and device checks pending on the watch) |
 
 ## Decisions (agreed 2026-12-12)
 
@@ -67,7 +68,6 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H11 | Notification read-aloud defaults to off; `serverTtsVoice` defaults to `en-US-Wavenet-D` everywhere |
 | H13 | Watch-side settings changes are written back to `/openhab/watch-settings` |
 | H16 | Delete the listed code; wire in the assistant status (H22) and app-installed detection (H23); drop the `open-tile-editor` deep link |
-| H28 | `d171cbe`, `9dd1b1f`, `501226b`, `ec2d6f6`, `f79758f`, `36aa67e` | Cold tile open and command latency (branch `fix/bundle-t`, steps 2–7; step 1 timeline and device checks pending on the watch) |
 
 ## Release
 
