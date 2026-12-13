@@ -1,7 +1,7 @@
 ---
 title: Voice Assistant Setup
 tags: [feature, setup]
-source: docs/voice-assistant-setup.md
+migrated-from: docs/voice-assistant-setup.md
 ---
 # Voice Assistant Setup
 
@@ -17,7 +17,7 @@ When the assistant is triggered:
 2. `onShow()` launches `VoiceCommandActivity` (new task) and finishes the session
 3. `VoiceCommandActivity` listens, sends the text to `POST /rest/voice/interpreters`, shows the response and optionally reads it aloud
 
-`VoiceCommandActivity` also handles `android.intent.action.ASSIST` directly. See [[Voice Commands]] for the full flow and settings.
+`VoiceCommandActivity` also handles `android.intent.action.ASSIST` directly. See [Voice Commands](Voice%20Commands.md) for the full flow and settings.
 
 ## Setup (One-Time)
 
@@ -77,7 +77,7 @@ Note: registration overwrites whatever assistant was selected before. To go back
 
 The watch answers a status query over the Data Layer: `PATH_ASSISTANT_STATUS_REQUEST` → `PATH_ASSISTANT_STATUS_RESPONSE` with `"<hasPermission>|<isRegistered>"`. A `PATH_ASSISTANT_REGISTER` message makes the watch call `register()`.
 
-The phone shows the result in **Watch Settings › Misc › Watch Voice Assistant** (`AssistantSetupSection`): the check runs when the section appears (5 s timeout, **Check watch status** re-runs it). It shows "configured", "Permission granted but not registered" with a **Register** button (sends `PATH_ASSISTANT_REGISTER`, then re-checks), or "Setup needed" with the adb grant command and a **Copy command** button. See [[Phone Companion#Assistant Setup]].
+The phone shows the result in **Watch Settings › Misc › Watch Voice Assistant** (`AssistantSetupSection`): the check runs when the section appears (5 s timeout, **Check watch status** re-runs it). It shows "configured", "Permission granted but not registered" with a **Register** button (sends `PATH_ASSISTANT_REGISTER`, then re-checks), or "Setup needed" with the adb grant command and a **Copy command** button. See [Phone Companion: Assistant Setup](Phone%20Companion.md#assistant-setup).
 
 On the watch you can also verify by long-pressing the Home button, or with:
 

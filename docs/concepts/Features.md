@@ -1,22 +1,22 @@
 ---
 title: Features
 tags: [concept]
-source: docs/features.md
+migrated-from: docs/features.md
 ---
 # Features
 
-Overview of what wearOH does, with links to the detailed notes. A flat checklist of every feature with its implementing class is in [[Feature Inventory]].
+Overview of what wearOH does, with links to the detailed notes. A flat checklist of every feature with its implementing class is in [Feature Inventory](Feature%20Inventory.md).
 
 | Area | Summary | Details |
 |------|---------|---------|
-| Tile | 1–7 buttons per page, multi-page, live state | [[Tile Pages]], [[Configuration Schema]], [[Icons]] |
-| Control screens | Rotary, color, roller shutter, choice, toggle | [[Watch App#Item Control Screens]] |
-| Voice | Speech → openHAB interpreter, optional read-aloud | [[Voice Commands]], [[Voice Assistant Setup]] |
-| Complications | Item values on the watch face | [[Complications]] |
-| Notifications | FCM push from the MobileAudio binding, TTS, audio sink | [[Notifications]], [[MobileAudio Binding]] |
-| Watch app | Launcher menu, settings, theme picker, about | [[Watch App]] |
-| Phone companion | Connection, tile designer, complication editor, watch settings, debug log | [[Phone Companion]] |
-| Sync | Credentials, settings DataItem, version gating | [[Connection]], [[Version Sync]] |
+| Tile | 1–7 buttons per page, multi-page, live state | [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../reference/Configuration%20Schema.md), [Icons](../reference/Icons.md) |
+| Control screens | Rotary, color, roller shutter, choice, toggle | [Watch App: Item Control Screens](../features/Watch%20App.md#item-control-screens) |
+| Voice | Speech → openHAB interpreter, optional read-aloud | [Voice Commands](../features/Voice%20Commands.md), [Voice Assistant Setup](../features/Voice%20Assistant%20Setup.md) |
+| Complications | Item values on the watch face | [Complications](../features/Complications.md) |
+| Notifications | FCM push from the MobileAudio binding, TTS, audio sink | [Notifications](../features/Notifications.md), [MobileAudio Binding](../project/MobileAudio%20Binding.md) |
+| Watch app | Launcher menu, settings, theme picker, about | [Watch App](../features/Watch%20App.md) |
+| Phone companion | Connection, tile designer, complication editor, watch settings, debug log | [Phone Companion](../features/Phone%20Companion.md) |
+| Sync | Credentials, settings DataItem, version gating | [Connection](Connection.md), [Version Sync](../development/Version%20Sync.md) |
 
 ---
 
@@ -24,7 +24,7 @@ Overview of what wearOH does, with links to the detailed notes. A flat checklist
 
 The primary interface: a system tile ("wearOH Items", `OpenHabTileService`) reached by swiping from the watch face.
 
-![[main_labeled.png]]
+![main labeled](../attachments/main_labeled.png)
 
 ### What it shows
 
@@ -41,19 +41,19 @@ Fixed overlays (don't move the buttons):
 - Bottom: mic pill on the main page (only when voice commands are enabled), back pill on every sub-page.
 - Empty main page: "No items configured. Use the phone companion app to set up your tile."
 
-Layout geometry (74dp buttons for layouts 1–4, 64dp for 5–7) is in [[Tile Pages#Slot geometry]].
+Layout geometry (74dp buttons for layouts 1–4, 64dp for 5–7) is in [Tile Pages: Slot geometry](../reference/Tile%20Pages.md#slot-geometry).
 
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
-| ![[layout_1.png]] | ![[layout_2.png]] | ![[layout_3.png]] | ![[layout_4.png]] |
+| ![layout 1](../attachments/layout_1.png) | ![layout 2](../attachments/layout_2.png) | ![layout 3](../attachments/layout_3.png) | ![layout 4](../attachments/layout_4.png) |
 
 | 5 | 6 | 7 |
 |---|---|---|
-| ![[layout_5.png]] | ![[layout_6.png]] | ![[layout_7.png]] |
+| ![layout 5](../attachments/layout_5.png) | ![layout 6](../attachments/layout_6.png) | ![layout 7](../attachments/layout_7.png) |
 
 ### Interaction model
 
-What a tap does depends on the slot config and item type. Full ordered routing: [[Configuration Schema#Tap action routing (watch-side)]].
+What a tap does depends on the slot config and item type. Full ordered routing: [Configuration Schema: Tap action routing (watch-side)](../reference/Configuration%20Schema.md#tap-action-routing-watch-side).
 
 | Slot / item | Tap |
 |-------------|-----|
@@ -74,7 +74,7 @@ Notes:
 - `actionConfirmation` shows a Yes/No dialog before toggle/command and double-tap actions. Control screens open without confirmation.
 - While the tile is offline (no SSE event or successful poll within 60s) all slot taps do nothing. Mic and back still work.
 
-![[confirmation.png]]
+![confirmation](../attachments/confirmation.png)
 
 #### Toggle and fixed command
 
@@ -92,7 +92,7 @@ With `doubleTapItem` set:
 
 Typical use: AC button. Single tap toggles power, double tap opens the setpoint rotary, the ring shows power and the text shows the setpoint.
 
-`complementAction` gives Dimmer/Color/Rollershutter slots a double tap on the same item without a second item: with an auto primary action, single tap opens the control and double tap toggles. See [[Configuration Schema#Complement action]].
+`complementAction` gives Dimmer/Color/Rollershutter slots a double tap on the same item without a second item: with an auto primary action, single tap opens the control and double tap toggles. See [Configuration Schema: Complement action](../reference/Configuration%20Schema.md#complement-action).
 
 ### State display
 
@@ -106,14 +106,14 @@ Until fresh states arrive after the tile becomes visible, every icon renders dim
 
 ### Pages
 
-![[main_page.png]]
+![main page](../attachments/main_page.png)
 
 - Navigation buttons occupy a regular slot. Forward is a `LoadAction` (no Activity), optionally credential-gated.
 - Back always returns to `main`. Sub-page to sub-page links are possible; there's no deeper hierarchy.
 - Nav button state: `stateItem` > own item state > aggregate (with `aggregateState: true`, which the editor enables for new nav buttons) > neutral.
 - The current page is persisted and resets to `main` when you leave the tile.
 
-Details: [[Tile Pages#Navigation Model]].
+Details: [Tile Pages: Navigation Model](../reference/Tile%20Pages.md#navigation-model).
 
 ### Live updates and caching
 
@@ -123,11 +123,11 @@ Details: [[Tile Pages#Navigation Model]].
 - A cold load fetches only the items the pages reference, max 3 requests at a time.
 - Icon bytes: LRU 100 entries. Composited images: LRU 128 entries. A failed icon shows "?" and retries after 5s.
 
-Details: [[Tile Pages#Live updates and refresh]], [[Tile Pages#Caching]].
+Details: [Tile Pages: Live updates and refresh](../reference/Tile%20Pages.md#live-updates-and-refresh), [Tile Pages: Caching](../reference/Tile%20Pages.md#caching).
 
 ### Themes
 
-![[theme_picker.png]]
+![theme picker](../attachments/theme_picker.png)
 
 Five accent themes: Amber (default), Blue, Green, Purple, Red. They color the ring, glow, icon tint and state text on the tile, and the accent in all watch screens and the phone app.
 
@@ -137,19 +137,19 @@ Set from any of:
 - Watch **Settings → Theme**
 - Phone **Watch Settings → Theme**
 
-The watch's `ThemeStore` is the source of truth, synced through the `/openhab/watch-settings` DataItem. The tile designer's theme selector is preview only. See [[Design System#Theme Source of Truth]].
+The watch's `ThemeStore` is the source of truth, synced through the `/openhab/watch-settings` DataItem. The tile designer's theme selector is preview only. See [Design System: Theme Source of Truth](../reference/Design%20System.md#theme-source-of-truth).
 
 ### Configuration
 
-The tile is configured in the phone's tile designer, which writes `wear:tile-page` UI components to `/rest/ui/components/{namespace}` (`wear:tile` or `wear:tile:{userKey}`). `wearTile` item metadata is not read for the tile; the designer can import it once. See [[Configuration Schema]].
+The tile is configured in the phone's tile designer, which writes `wear:tile-page` UI components to `/rest/ui/components/{namespace}` (`wear:tile` or `wear:tile:{userKey}`). `wearTile` item metadata is not read for the tile; the designer can import it once. See [Configuration Schema](../reference/Configuration%20Schema.md).
 
 ---
 
 ## 2. Item Control Screens
 
-Full-screen watch activities for single items, opened from the tile, a double tap, or a complication tap. Shared styling (logo, label, large value, edge arc in the theme color). Full specs: [[Watch App#Item Control Screens]].
+Full-screen watch activities for single items, opened from the tile, a double tap, or a complication tap. Shared styling (logo, label, large value, edge arc in the theme color). Full specs: [Watch App: Item Control Screens](../features/Watch%20App.md#item-control-screens).
 
-![[range_control.png]]
+![range control](../attachments/range_control.png)
 
 | Screen | Items | Controls |
 |--------|-------|----------|
@@ -163,22 +163,22 @@ Full-screen watch activities for single items, opened from the tile, a double ta
 
 ## 3. Voice Commands
 
-![[voice_command.png]]
+![voice command](../attachments/voice_command.png)
 
-Start from the tile mic button, or with the system assistant gesture once wearOH is registered as the watch assistant ([[Voice Assistant Setup]]).
+Start from the tile mic button, or with the system assistant gesture once wearOH is registered as the watch assistant ([Voice Assistant Setup](../features/Voice%20Assistant%20Setup.md)).
 
 1. In-app listening screen (`SpeechRecognizer`) with a level ring and live partial text
 2. Text is posted to `POST /rest/voice/interpreters` with `Accept-Language` = the device language
 3. The interpreter reply is shown and optionally read aloud: built-in TTS (≤ 200 chars) or Google Cloud TTS (≤ 300 chars, API key from the phone)
 4. The screen closes automatically (after speech, or after 2s without read-aloud)
 
-Voice settings can be changed on the phone (Watch Settings → Voice) and on the watch (Settings → Voice). Server-side you need a Human Language Interpreter and a default interpreter. See [[Voice Commands]].
+Voice settings can be changed on the phone (Watch Settings → Voice) and on the watch (Settings → Voice). Server-side you need a Human Language Interpreter and a default interpreter. See [Voice Commands](../features/Voice%20Commands.md).
 
 ---
 
 ## 4. Watch Face Complications
 
-![[complication.png]]
+![complication](../attachments/complication.png)
 
 One data source, **wearOH Item** (`OpenHabComplicationService`), answers SHORT_TEXT, LONG_TEXT, RANGED_VALUE and MONOCHROMATIC_IMAGE for any item.
 
@@ -189,13 +189,13 @@ One data source, **wearOH Item** (`OpenHabComplicationService`), answers SHORT_T
 - Tap opens the matching control screen, or a detail screen for read-only or unsupported items
 - Errors show as short text (`Auth err`, `Not found`, `Timeout`, `No conn`)
 
-See [[Complications]].
+See [Complications](../features/Complications.md).
 
 ---
 
 ## 5. Push Notifications
 
-The [[MobileAudio Binding]] sends FCM data messages straight to the watch; openHAB Cloud isn't in the path. The watch ships no Firebase config: `FcmConfigWorker` fetches the client config from `/mobileaudio/fcm-config`, initializes Firebase at runtime, then `FcmRegistrationWorker` registers the token at `/mobileaudio/register`.
+The [MobileAudio Binding](../project/MobileAudio%20Binding.md) sends FCM data messages straight to the watch; openHAB Cloud isn't in the path. The watch ships no Firebase config: `FcmConfigWorker` fetches the client config from `/mobileaudio/fcm-config`, initializes Firebase at runtime, then `FcmRegistrationWorker` registers the token at `/mobileaudio/register`.
 
 | Tag | Behavior |
 |-----|----------|
@@ -209,7 +209,7 @@ The [[MobileAudio Binding]] sends FCM data messages straight to the watch; openH
 - Speakerless watches get visual notifications only
 - Push is enabled only after the phone's readiness check against the local server succeeds
 
-See [[Notifications]].
+See [Notifications](../features/Notifications.md).
 
 ---
 
@@ -221,7 +221,7 @@ Opening wearOH from the app list shows the launcher menu: status dot, **Setup on
 - **About**: version (code), user key, loaded config version
 - **Debug**: `DebugSetupActivity` (ADB credential injection), `GridPreviewActivity`
 
-See [[Watch App]].
+See [Watch App](../features/Watch%20App.md).
 
 ---
 
@@ -236,7 +236,7 @@ A configurator app for the watch; not needed for day-to-day use.
 - **Watch Settings**: Voice, Notifications, Theme, Misc (debug mode, server backup/restore). Every change is written straight to the settings DataItem.
 - **Debug Log**: merged phone + watch log, 24h persisted, filter, pause, export, clear. Visible when debug mode is on.
 
-See [[Phone Companion]].
+See [Phone Companion](../features/Phone%20Companion.md).
 
 ---
 
@@ -247,10 +247,10 @@ See [[Phone Companion]].
 | MessageClient | `/openhab/connection` | `ConnectionPayload`: credentials, local server, user key, device name, push readiness, TTS key, DNS seed, reload flag |
 | DataItem | `/openhab/watch-settings` | `WatchSettingsPayload`: voice/notification/theme/debug settings (phone) + status: config version, screen width, app version, speaker (watch) |
 | DataItem | `/openhab/debug_log` | Watch debug log entries (only while debug mode is on) |
-| MessageClient | `/openhab/version-request` / `-response` | Live watch version for [[Version Sync]] |
+| MessageClient | `/openhab/version-request` / `-response` | Live watch version for [Version Sync](../development/Version%20Sync.md) |
 | MessageClient | `/openhab/tts-test`, `/openhab/reload`, `/openhab/open-app`, assistant status | One-shot commands |
 
-The phone blocks **Sync to Watch** when phone and watch differ in major.minor version (`.dev` builds exempt). See [[Connection]] and [[Version Sync]].
+The phone blocks **Sync to Watch** when phone and watch differ in major.minor version (`.dev` builds exempt). See [Connection](Connection.md) and [Version Sync](../development/Version%20Sync.md).
 
 ---
 

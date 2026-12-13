@@ -1,7 +1,7 @@
 ---
 title: Development
 tags: [development]
-source: docs/development.md
+migrated-from: docs/development.md
 ---
 # Development Guide
 
@@ -13,7 +13,7 @@ source: docs/development.md
 - Gradle 8.13 (via the included wrapper, `./gradlew`)
 - A Wear OS device or emulator with API 34+ (Wear OS 5) and an Android phone with API 30+
 
-No `google-services.json` is needed. The watch initializes Firebase at runtime from the config the MobileAudio binding supplies (`FirebaseInitializer`), and the phone has no Firebase dependency. See [[Notifications]] and [[MobileAudio Binding]].
+No `google-services.json` is needed. The watch initializes Firebase at runtime from the config the MobileAudio binding supplies (`FirebaseInitializer`), and the phone has no Firebase dependency. See [Notifications](../features/Notifications.md) and [MobileAudio Binding](../project/MobileAudio%20Binding.md).
 
 ## Project Structure
 
@@ -25,9 +25,9 @@ Gradle root project `openhab-wear` with three modules (`settings.gradle.kts`):
 | `:phone` | Android app (companion) | `org.openhab.habdroid.wear.phone` | `org.openhab.habdroid.wear` | 30 | 36 |
 | `:shared` | Android library | `org.openhab.habdroid.wear.shared` | — | 30 | — |
 
-Phone and watch share the same applicationId so they live under one Play listing and can talk over the Wear Data Layer. Both apps also pull the root `assets/` folder into their APK assets. The full source tree is in [[wearOH README#Project Structure|wearOH README]].
+Phone and watch share the same applicationId so they live under one Play listing and can talk over the Wear Data Layer. Both apps also pull the root `assets/` folder into their APK assets. The full source tree is in [wearOH README](../project/wearOH%20README.md#project-structure).
 
-All dependency versions live in `gradle/libs.versions.toml` (a few are inline in module build files: `okhttp-sse`, `androidsvg-aar`, `robolectric`, `wear-input`, `google-services` plugin). See [[#Tech Stack Versions]].
+All dependency versions live in `gradle/libs.versions.toml` (a few are inline in module build files: `okhttp-sse`, `androidsvg-aar`, `robolectric`, `wear-input`, `google-services` plugin). See [Tech Stack Versions](#tech-stack-versions).
 
 ## Build
 
@@ -52,7 +52,7 @@ Build types (identical for watch and phone):
 - `release`: `isMinifyEnabled` + `isShrinkResources`, `proguard-rules.pro`, full native debug symbols.
 - If `keystore.properties` exists in the repo root, both debug and release are signed with the release key, so a debug build can be installed over a Play build without uninstalling.
 
-Versions come from `gradle.properties` (`appVersionName`, `appVersionCodeWatch`, `appVersionCodePhone`). See [[Distribution#Version Management]].
+Versions come from `gradle.properties` (`appVersionName`, `appVersionCodeWatch`, `appVersionCodePhone`). See [Distribution: Version Management](Distribution.md#version-management).
 
 Debug APKs are large (roughly 77 MB per the deployment notes) because nothing is minified; release builds are much smaller.
 
@@ -131,7 +131,7 @@ adb -t <watch_transport_id> shell am start \
   --es pass "your-password"
 ```
 
-Writes the credentials to the watch `CredentialStore` and finishes. Useful when Bluetooth is off and Data Layer sync is unavailable. Debug builds only: the activity lives in the `debug` source set (`watch/src/debug/`), so release builds don't contain it. See [[Connection]] for the normal credential flow.
+Writes the credentials to the watch `CredentialStore` and finishes. Useful when Bluetooth is off and Data Layer sync is unavailable. Debug builds only: the activity lives in the `debug` source set (`watch/src/debug/`), so release builds don't contain it. See [Connection](../concepts/Connection.md) for the normal credential flow.
 
 ### Launch activities via ADB
 

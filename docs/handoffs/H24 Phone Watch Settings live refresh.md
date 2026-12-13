@@ -14,7 +14,7 @@ The phone's Watch Settings screen always shows the watch's current settings, inc
 
 ## Context
 
-Since H13 (done, `1217b80`) the watch publishes its own settings changes to `/openhab/watch-settings` (see [[Connection#Watch Settings DataItem]]). The phone side still reads that DataItem only once, when the screen opens. Each phone setter then writes its in-memory snapshot (all 13 settings fields), so a value the user changed on the watch meanwhile is overwritten. Raised as follow-up F4 in R01 (first review, done).
+Since H13 (done, `1217b80`) the watch publishes its own settings changes to `/openhab/watch-settings` (see [Connection: Watch Settings DataItem](../concepts/Connection.md#watch-settings-dataitem)). The phone side still reads that DataItem only once, when the screen opens. Each phone setter then writes its in-memory snapshot (all 13 settings fields), so a value the user changed on the watch meanwhile is overwritten. Raised as follow-up F4 in R01 (first review, done).
 
 A second, related problem: a DataItem URI host is the node that wrote it, so the phone's writes and the watch's writes are **two separate DataItems** with the same path (`wear://<phoneNode>/openhab/watch-settings` and `wear://<watchNode>/openhab/watch-settings`). Both sides read with a host-less URI and take `firstOrNull()`, so which of the two items is returned is not defined.
 
@@ -64,6 +64,6 @@ Checked on `fix/handoff-fixes` at `483cccd`.
 
 ## Docs to update
 
-- [[Phone Companion#Watch Settings]], [[Watch App#What Syncs From the Phone]], [[Voice Commands#Sync Behavior]], [[Architecture#5. Watch as Source of Truth for Settings]]: remove the "doesn't refresh while open" notes
-- [[Connection#Watch Settings DataItem]]: document which item is authoritative
-- [[Feature Inventory#Known Issues]]: remove the Watch Settings refresh row
+- [Phone Companion: Watch Settings](../features/Phone%20Companion.md#watch-settings), [Watch App: What Syncs From the Phone](../features/Watch%20App.md#what-syncs-from-the-phone), [Voice Commands: Sync Behavior](../features/Voice%20Commands.md#sync-behavior), [Architecture: 5. Watch as Source of Truth for Settings](../concepts/Architecture.md#5-watch-as-source-of-truth-for-settings): remove the "doesn't refresh while open" notes
+- [Connection: Watch Settings DataItem](../concepts/Connection.md#watch-settings-dataitem): document which item is authoritative
+- [Feature Inventory: Known Issues](../concepts/Feature%20Inventory.md#known-issues): remove the Watch Settings refresh row

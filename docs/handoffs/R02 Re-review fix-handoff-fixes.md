@@ -12,7 +12,7 @@ reviewed: 2026-12-12 (12 commits, 1cf4894..483cccd)
 
 Re-review of the 12 `R01:` commits made in response to R01 (first review, done).
 
-**Verdict: approve with fixes.** All four R01 must-fix items are fixed at code level, and none of the new commits is a regression against `master`. Before 1.9.12 ships, fix the items in [[#Fix before release]].
+**Verdict: approve with fixes.** All four R01 must-fix items are fixed at code level, and none of the new commits is a regression against `master`. Before 1.9.12 ships, fix the items in [Fix before release](#fix-before-release).
 
 ## Verification
 
@@ -54,7 +54,7 @@ Effects:
 - **A→B→A still fails in practice.** The phone rewrites its own unchanged item, so no `onDataChanged` fires on the watch.
 - **Re-asserts don't fix the phone's copy.** The watch's stale-status re-assert and its 3s re-write only rewrite the watch's own item.
 
-Fix (in [[H24 Phone Watch Settings live refresh]]). Add this to H24's required changes:
+Fix (in [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md)). Add this to H24's required changes:
 
 1. **Read by node.** The phone reads `wear://<watchNodeId>/openhab/watch-settings` for status and settings. The watch reads `wear://<localNodeId>/…` for its own state and treats the phone's item only as incoming changes.
 2. **Make every phone write a change.** Each phone write carries a `writeNonce` (or `writtenAt`) field, so repeating a value still fires `onDataChanged`.
@@ -111,8 +111,8 @@ Fix:
 
 ## Not code, but needed
 
-- **Steering still loads the legacy docs.** `.kiro/steering/project-context.md` l.60–65 includes `#[[file:docs/architecture.md]]`, `docs/features.md`, `docs/connection.md`, `docs/configuration-schema.md`, `docs/tile-pages.md` and `docs/development.md`. These are the stale flat files, injected into every agent session. Point them at the vault notes (`docs/concepts/Architecture.md`, `docs/concepts/Features.md`, `docs/concepts/Connection.md`, `docs/reference/Configuration Schema.md`, `docs/reference/Tile Pages.md`, `docs/development/Development.md`) now; don't wait for H21.
-- **New known issue:** `GridPreviewActivity` ships in release builds (recorded in [[Feature Inventory#Known Issues]]). Moving it to `src/debug` like H02 is a two-line change; do it with M2–M6.
+- **Steering still loads the legacy docs.** *(Done in H21: the include paths now point at the vault.)* `.kiro/steering/project-context.md` l.60–65 includes `#[[file:docs/architecture.md]]`, `docs/features.md`, `docs/connection.md`, `docs/configuration-schema.md`, `docs/tile-pages.md` and `docs/development.md`. These are the stale flat files, injected into every agent session. Point them at the vault notes (`docs/concepts/Architecture.md`, `docs/concepts/Features.md`, `docs/concepts/Connection.md`, `docs/reference/Configuration Schema.md`, `docs/reference/Tile Pages.md`, `docs/development/Development.md`) now; don't wait for H21.
+- **New known issue:** `GridPreviewActivity` ships in release builds (recorded in [Feature Inventory: Known Issues](../concepts/Feature%20Inventory.md#known-issues)). Moving it to `src/debug` like H02 is a two-line change; do it with M2–M6.
 
 ## Next steps for the implementation agent
 

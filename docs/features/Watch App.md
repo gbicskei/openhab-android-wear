@@ -5,7 +5,7 @@ source: watch/
 ---
 # Watch App
 
-The watch app's own screens, outside the tile, complications and notifications: launcher menu, item control screens, settings, theme picker, about, and debug setup. For the tile itself see [[Features]] and [[Tile Pages]]; for voice see [[Voice Commands]].
+The watch app's own screens, outside the tile, complications and notifications: launcher menu, item control screens, settings, theme picker, about, and debug setup. For the tile itself see [Features](../concepts/Features.md) and [Tile Pages](../reference/Tile%20Pages.md); for voice see [Voice Commands](Voice%20Commands.md).
 
 All screens use Compose for Wear OS Material 3 (`WearOHTheme`) and most show the wearOH logo at the top.
 
@@ -27,10 +27,10 @@ Also on launch:
 
 - The server check is a lightweight `ping()` (`GET /rest/items?fields=name&recursive=false`)
 - `POST_NOTIFICATIONS` permission is requested if not granted
-- `FcmRegistrationWorker.scheduleIfNeeded()` runs on every resume, so a rejected FCM token re-registers (see [[Notifications]])
+- `FcmRegistrationWorker.scheduleIfNeeded()` runs on every resume, so a rejected FCM token re-registers (see [Notifications](Notifications.md))
 - The menu uses the selected theme's accent color
 
-Credentials are never entered on the watch. They come from the phone (see [[Connection]]).
+Credentials are never entered on the watch. They come from the phone (see [Connection](../concepts/Connection.md)).
 
 ## Item Control Screens
 
@@ -38,7 +38,7 @@ Credentials are never entered on the watch. They come from the phone (see [[Conn
 
 Five full-screen activities control a single item. They share `ControlScreenComponents.kt`: gray wearOH logo (32dp), label (14sp, 1 line), large value (32sp bold), and an 8dp edge arc on a dark track. The highlight color comes from the selected theme (Amber `0xFFFFB950` until it loads). While loading they show "Loading..."; on failure "Error: …".
 
-None of the control screens ask for confirmation or vibrate. Confirmation (`needsConfirmation`) and double-tap haptics happen before a screen opens, in the tile's `TileActionReceiver` / `QuickActionActivity` / `PageNavigationActivity` (see [[Tile Pages]]).
+None of the control screens ask for confirmation or vibrate. Confirmation (`needsConfirmation`) and double-tap haptics happen before a screen opens, in the tile's `TileActionReceiver` / `QuickActionActivity` / `PageNavigationActivity` (see [Tile Pages](../reference/Tile%20Pages.md)).
 
 ### Routing
 
@@ -57,7 +57,7 @@ Tile tap (`routeTileTap` in `tile/TapRouting.kt`, mapped to a Clickable by `Open
 
 `QuickActionActivity` auto-detect (double-tap or primary action without `action`) checks `Color` → `Rollershutter` → commandOptions → range/`Dimmer` → toggle (`routeAutoControl`). The single tap of a complement slot resolves in tile order instead (range first), so it opens the same control as the slot would without a double tap. If a double-tap item cannot be fetched or has an unknown type, it opens RotaryControl. With a confirmation, the action is routed when **Yes** is tapped.
 
-Complication tap (`ComplicationTapActivity`): read-only complications open the detail screen. Otherwise `Color` → ColorPicker, `Rollershutter` → RollerShutter, commandOptions → ChoicePicker, range or `Dimmer` → RotaryControl, `Switch`/`Group` (or `Dimmer` without range) → **ToggleControl**, else the detail screen (see [[Complications]]).
+Complication tap (`ComplicationTapActivity`): read-only complications open the detail screen. Otherwise `Color` → ColorPicker, `Rollershutter` → RollerShutter, commandOptions → ChoicePicker, range or `Dimmer` → RotaryControl, `Switch`/`Group` (or `Dimmer` without range) → **ToggleControl**, else the detail screen (see [Complications](Complications.md)).
 
 After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
@@ -65,7 +65,7 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
 `RotaryControlActivity`, `RotaryControlViewModel`
 
-![[range_control.png]]
+![range control](../attachments/range_control.png)
 
 - Shows logo, label and the current value in the theme color
 - Edge arc shows `(value − min) / (max − min)`, starting at the bottom and filling clockwise
@@ -144,7 +144,7 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 | Speed | 1.0x | Slider 0.5–2.0x in 0.25 steps, shown only when Google TTS is off |
 | Test Voice | — | Plays "This is a voice test." with the current engine. Enabled when Read Aloud is on |
 
-Without a speaker the screen shows "Audio response unavailable — no speaker detected". Pitch can only be changed on the phone. See [[Voice Commands]].
+Without a speaker the screen shows "Audio response unavailable — no speaker detected". Pitch can only be changed on the phone. See [Voice Commands](Voice%20Commands.md).
 
 ### Notifications
 
@@ -155,7 +155,7 @@ Without a speaker the screen shows "Audio response unavailable — no speaker de
 | Alert Sound | On | Chime before speech; enabled when Read Aloud is on |
 | Min Priority | normal | Tap cycles low → normal → high |
 
-The watch store and the synced `WatchSettingsPayload` share the same defaults. See [[Notifications]].
+The watch store and the synced `WatchSettingsPayload` share the same defaults. See [Notifications](Notifications.md).
 
 ### Theme
 
@@ -173,13 +173,13 @@ The watch writes status fields back to the same DataItem: `configTimestamp`, `sc
 
 Sent separately in the connection payload (`PATH_CONNECTION`): credentials, local server, device name, `bindingInstalled`, and the Google TTS API key.
 
-Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores. Note: the phone's Watch Settings screen reads the DataItem when it opens and doesn't refresh while open ([[H24 Phone Watch Settings live refresh]]).
+Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores. Note: the phone's Watch Settings screen reads the DataItem when it opens and doesn't refresh while open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)).
 
 ## Theme Picker (Tile Long-Press)
 
 `ui/tile/ThemePickerActivity.kt`, launched by the system pencil when editing the tile.
 
-![[theme_picker.png]]
+![theme picker](../attachments/theme_picker.png)
 
 - Black screen with a preview of the tile layout in the current theme
 - Each bezel/crown event moves to the next or previous theme (wraps around)
@@ -199,7 +199,7 @@ Watch-side changes (Settings › Voice / Notifications, theme, debug) are writte
 
 ### Phone setup
 
-Setup is done on the phone. "Setup on Phone" in the launcher opens the companion app. See [[Connection]].
+Setup is done on the phone. "Setup on Phone" in the launcher opens the companion app. See [Connection](../concepts/Connection.md).
 
 ### DebugSetupActivity
 

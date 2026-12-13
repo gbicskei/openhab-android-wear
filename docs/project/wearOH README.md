@@ -16,7 +16,7 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 - **Watch Face Complications** — Display item values on the watch face (4 types: SHORT_TEXT, LONG_TEXT, RANGED_VALUE, MONOCHROMATIC_IMAGE)
 - **Themes** — 5 color themes (amber, blue, green, purple, red) with radial glow
 - **Voice Commands** — Natural language commands processed by openHAB's interpreter, with optional TTS read-aloud (built-in or Google WaveNet)
-- **Push Notifications** — FCM notifications sent directly by the [[MobileAudio Binding]] (not via openHAB Cloud), with audio-sink playback and TTS speak display
+- **Push Notifications** — FCM notifications sent directly by the [MobileAudio Binding](MobileAudio%20Binding.md) (not via openHAB Cloud), with audio-sink playback and TTS speak display
 - **Watch Settings** — Voice, Notifications, and Debug settings owned by watch, phone as remote editor
 - **Standalone Operation** — Connects directly to any openHAB server over WiFi/LTE (cloud relay, local, or VPN)
 - **Real-time Updates** — SSE with automatic reconnection + polling fallback
@@ -45,15 +45,15 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 
 - **Current release:** 1.9.10 (watch versionCode 131, phone 132)
 - **Tested on:** Samsung Galaxy Watch Ultra 2025 (Wear OS 6), Samsung Galaxy phone
-- Users install both apps from Google Play (same applicationId `org.openhab.habdroid.wear`, separate phone and Wear OS tracks). See [[Distribution]].
+- Users install both apps from Google Play (same applicationId `org.openhab.habdroid.wear`, separate phone and Wear OS tracks). See [Distribution](../development/Distribution.md).
 
 ## Quick Start
 
-For development builds see [[Development]]. Short version:
+For development builds see [Development](../development/Development.md). Short version:
 
 ### Watch (standalone)
 1. Build and install: `./scripts/deploy-watch.sh` (or `./gradlew :watch:assembleDebug` + `adb install`)
-2. Install the phone companion and sync credentials (see [[Connection|Connection]])
+2. Install the phone companion and sync credentials (see [Connection](../concepts/Connection.md))
 3. Swipe to your new tile
 
 ### Phone Companion (recommended)
@@ -72,23 +72,23 @@ Items with `wearTile` metadata are supported as a fallback for complication disc
 
 | Document | Description |
 |----------|-------------|
-| [[Architecture|Architecture]] | System design, connectivity model, tech stack decisions |
-| [[Features|Features]] | Detailed feature descriptions and UX flows |
-| [[Connection|Connection]] | Server setup, credential sync, auth model, multi-user namespaces |
-| [[Configuration Schema|Configuration Schema]] | Server-side config format: wear:tile namespace, JSON schema, sync |
-| [[Tile Pages|Tile Pages]] | Multi-page tile navigation design (sub-pages, back button) |
-| [[Complications|Complications]] | Watch face complications setup and usage |
-| [[Voice Commands|Voice Commands]] | Voice command feature, TTS engines, settings sync, configuration |
-| [[Voice Assistant Setup|Voice Assistant Setup]] | Digital assistant registration, ADB permissions, phone-triggered setup |
-| [[Version Sync|Version Sync]] | Version enforcement, Play Core update, sync blocking between phone and watch |
-| [[Icons|Icons]] | Custom icon system — design spec, theming, creating new icons |
-| [[Development|Development]] | Build, deploy, debug, project structure |
-| [[Distribution|Distribution]] | Signing, Play Store, testing tracks, version management |
-| [[Notifications]] | FCM push notifications and audio sink |
-| [[MobileAudio Binding]] | openHAB binding that sends FCM/audio to the watch |
-| [[Design System]] | Visual design rules for watch and phone |
-| [[Migration to Foundation]] | Plan and status for handing the project to the openHAB Foundation |
-| [[Changelog]] | Release history |
+| [Architecture](../concepts/Architecture.md) | System design, connectivity model, tech stack decisions |
+| [Features](../concepts/Features.md) | Detailed feature descriptions and UX flows |
+| [Connection](../concepts/Connection.md) | Server setup, credential sync, auth model, multi-user namespaces |
+| [Configuration Schema](../reference/Configuration%20Schema.md) | Server-side config format: wear:tile namespace, JSON schema, sync |
+| [Tile Pages](../reference/Tile%20Pages.md) | Multi-page tile navigation design (sub-pages, back button) |
+| [Complications](../features/Complications.md) | Watch face complications setup and usage |
+| [Voice Commands](../features/Voice%20Commands.md) | Voice command feature, TTS engines, settings sync, configuration |
+| [Voice Assistant Setup](../features/Voice%20Assistant%20Setup.md) | Digital assistant registration, ADB permissions, phone-triggered setup |
+| [Version Sync](../development/Version%20Sync.md) | Version enforcement, Play Core update, sync blocking between phone and watch |
+| [Icons](../reference/Icons.md) | Custom icon system — design spec, theming, creating new icons |
+| [Development](../development/Development.md) | Build, deploy, debug, project structure |
+| [Distribution](../development/Distribution.md) | Signing, Play Store, testing tracks, version management |
+| [Notifications](../features/Notifications.md) | FCM push notifications and audio sink |
+| [MobileAudio Binding](MobileAudio%20Binding.md) | openHAB binding that sends FCM/audio to the watch |
+| [Design System](../reference/Design%20System.md) | Visual design rules for watch and phone |
+| [Migration to Foundation](../development/Migration%20to%20Foundation.md) | Plan and status for handing the project to the openHAB Foundation |
+| [Changelog](Changelog.md) | Release history |
 
 ## Tech Stack
 
@@ -109,7 +109,7 @@ Items with `wearTile` metadata are supported as a fallback for complication disc
 | Updates | Play In-App Update 2.1.0 (phone) |
 | Tests | JUnit 4, MockK, coroutines-test, Robolectric (watch) |
 
-Full version list: [[Development#Tech Stack Versions]].
+Full version list: [Development: Tech Stack Versions](../development/Development.md#tech-stack-versions).
 
 ## Project Structure
 
@@ -174,11 +174,11 @@ openhab-android-wear/
 └── docs/                            # Documentation (this Obsidian vault)
 ```
 
-Unit tests live in `watch/src/test` and `phone/src/test`; see [[Development#Tests]].
+Unit tests live in `watch/src/test` and `phone/src/test`; see [Development: Tests](../development/Development.md#tests).
 
 ## License
 
-Licensed under the [Business Source License 1.1](LICENSE).
+Licensed under the [Business Source License 1.1](../../LICENSE).
 
 - **Change License:** Eclipse Public License 2.0
 - **Change Date:** Upon transfer to the openHAB Foundation, or 4 years from first public distribution (whichever is earlier)

@@ -1,13 +1,13 @@
 ---
 title: Voice Commands
 tags: [feature]
-source: docs/voice-commands.md
+migrated-from: docs/voice-commands.md
 ---
 # Voice Commands
 
 Voice commands send spoken text to the openHAB voice interpreter directly from the watch. The watch recognizes speech on-device via Android `SpeechRecognizer`, posts the text to the server, shows the interpreter's reply and optionally reads it aloud.
 
-![[voice_command.png]]
+![voice command](../attachments/voice_command.png)
 
 ## Requirements
 
@@ -20,8 +20,8 @@ Voice commands send spoken text to the openHAB voice interpreter directly from t
 
 `VoiceCommandActivity` is started from:
 
-1. The **mic button** on the tile's main page (see [[Features]])
-2. The **system assistant** gesture (long-press Home), once wearOH is registered as the default assistant. See [[Voice Assistant Setup]].
+1. The **mic button** on the tile's main page (see [Features](../concepts/Features.md))
+2. The **system assistant** gesture (long-press Home), once wearOH is registered as the default assistant. See [Voice Assistant Setup](Voice%20Assistant%20Setup.md).
    - `OpenHabVoiceInteractionSession.onShow()` launches the activity and finishes the session immediately
    - The activity also handles `android.intent.action.ASSIST` directly
 
@@ -57,7 +57,7 @@ Recognition uses `LANGUAGE_MODEL_FREE_FORM`, the device locale (`Locale.getDefau
 Voice settings live on the watch (`VoicePreferenceStore`) and can be edited in two places:
 
 - **Phone**: Home → **Watch Settings** → **Voice**. Each change is written immediately to the `/openhab/watch-settings` DataItem (no Save button).
-- **Watch**: app menu → **Settings** → **Voice** (see [[Watch App]])
+- **Watch**: app menu → **Settings** → **Voice** (see [Watch App](Watch%20App.md))
 
 ### Settings
 
@@ -109,7 +109,7 @@ Voice settings are part of `WatchSettingsPayload`, stored in the DataItem `/open
 2. Phone writes the full payload to the DataItem
 3. Watch `onDataChanged` ignores its own writes (DataItem source node = watch); a phone write with changed settings is applied to `VoicePreferenceStore` and the tile is refreshed
 
-Changes made on the watch's own Settings screen are written back to the DataItem, so the phone shows them the next time its Watch Settings screen opens (the open screen doesn't refresh live, see [[H24 Phone Watch Settings live refresh]]).
+Changes made on the watch's own Settings screen are written back to the DataItem, so the phone shows them the next time its Watch Settings screen opens (the open screen doesn't refresh live, see [H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)).
 
 When server backup is enabled on the phone, settings are saved as `wearConfig` item metadata (debounced 2s after a change made on the phone).
 

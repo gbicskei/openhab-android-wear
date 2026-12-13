@@ -1,7 +1,7 @@
 ---
 title: Configuration Schema
 tags: [reference]
-source: docs/configuration-schema.md
+migrated-from: docs/configuration-schema.md
 ---
 # Configuration Schema
 
@@ -16,7 +16,7 @@ Tile and complication configuration is stored server-side in openHAB's JsonDB as
 - **Managed by:** Phone companion tile editor (`TileApiService`: POST to create, PUT `/{uid}` to update, DELETE `/{uid}` to remove)
 - **Read by:** Watch app (read-only, `OpenHabApiService.getTileComponents`, on cold load only)
 
-The phone editor writes through the "Config Server" (local REST access, Bearer token preferred over Basic Auth) in [[Connection|connection settings]]. The watch can read from any server, including the cloud relay. An empty response body for a namespace is treated as "no components".
+The phone editor writes through the "Config Server" (local REST access, Bearer token preferred over Basic Auth) in [connection settings](../concepts/Connection.md). The watch can read from any server, including the cloud relay. An empty response body for a namespace is treated as "no components".
 
 ## Multi-User Configuration
 
@@ -108,7 +108,7 @@ The `main` page is required by the editor (created if missing) and can't be dele
 | Field | Type | Default | Used by watch | Description |
 |-------|------|---------|---------------|-------------|
 | `label` | String | `""` | No (stored in `pageLabels` only) | Page display name in the phone editor and default nav button label. |
-| `layout` | Double | 6.0 | Yes | Number of button slots, clamped 1–7. Selects the layout geometry (see [[Tile Pages#Slot geometry]]). |
+| `layout` | Double | 6.0 | Yes | Number of button slots, clamped 1–7. Selects the layout geometry (see [Tile Pages: Slot geometry](Tile%20Pages.md#slot-geometry)). |
 | `configVersion` | Double | 0.0 | Yes (main page only) | Integer counter. The phone increments the main page's value on every save of any page. |
 | `theme` | String | `""` | No | Written by the phone, ignored by the watch. Theme lives in the watch's `ThemeStore`. |
 | `pageOrder` | String | `""` | No | Comma-separated page uids, main page only. Phone editor carousel order. Not part of the watch model. |
@@ -119,7 +119,7 @@ The `main` page is required by the editor (created if missing) and can't be dele
 |-------|------|---------|-------------|
 | `position` | Double | 1.0 | Slot number, clamped 1–7. Only slots with `position ≤ layout` are rendered. |
 | `item` | String? | null | Primary openHAB item. Null for navigation buttons. |
-| `icon` | String? | null | Icon reference (see [[Icons#Icon Resolution]]). Falls back to the item's `category`, then `"none"`. |
+| `icon` | String? | null | Icon reference (see [Icons: Icon Resolution](Icons.md#icon-resolution)). Falls back to the item's `category`, then `"none"`. |
 | `label` | String? | null | Label override. Falls back to item label, then item name. |
 | `stateDisplay` | String? | null | `"value"`, `"color"`, or `"none"`. Null or unknown = `"value"`. Ignored on nav buttons. |
 | `action` | String? | null | `"toggle"`, `"command"`, `"page:{uid}"`. Null or any other value = auto-detect from item type. |
@@ -134,7 +134,7 @@ The `main` page is required by the editor (created if missing) and can't be dele
 | `doubleTapCommand` | String? | null | Command for `doubleTapAction = "command"`. Without it the double tap toggles. |
 | `doubleTapConfirmation` | Boolean | false | Yes/No dialog before the double-tap action. |
 | `doubleTapStateDisplay` | String? | null | How the double-tap item's state shows on the button: `"value"`, `"color"`, `"none"`. Null = `"none"`. The editor only writes it when `doubleTapItem` is set, and doesn't offer the mode already used by `stateDisplay`. |
-| `complementAction` | Boolean | false | Double-tap on the same item without a `doubleTapItem`. Only effective for Dimmer, Color, Rollershutter items and ignored when `doubleTapItem` is set (the editor clears it). See [[#Complement action]]. |
+| `complementAction` | Boolean | false | Double-tap on the same item without a `doubleTapItem`. Only effective for Dimmer, Color, Rollershutter items and ignored when `doubleTapItem` is set (the editor clears it). See [Complement action](#complement-action). |
 
 ### State display
 
@@ -326,7 +326,7 @@ Single document at `/rest/ui/components/{namespace}/complications`:
 | `rangedValue` | Object | Config for RANGED_VALUE complication type (progress arc). |
 | `monochromaticImage` | Object | Config for MONOCHROMATIC_IMAGE complication type (icon-only). |
 
-See [[Complications]] for complication behavior.
+See [Complications](../features/Complications.md) for complication behavior.
 
 ### Per-type config objects
 
@@ -359,7 +359,7 @@ The `configVersion` field of the `main` page is the sync signal:
 2. After a cold load the watch writes it as `configTimestamp` (string) to the DataItem `/openhab/watch-settings`, together with `theme`.
 3. The phone compares it with the server's version and shows "out of sync" on the home screen when they differ.
 
-The watch does not poll for config changes. New config is picked up only on an explicit reload (phone "Sync to Watch", watch "Reload Items", or a `/openhab/reload` message), which clears the memory and disk cache. See [[Tile Pages#Caching]].
+The watch does not poll for config changes. New config is picked up only on an explicit reload (phone "Sync to Watch", watch "Reload Items", or a `/openhab/reload` message), which clears the memory and disk cache. See [Tile Pages: Caching](Tile%20Pages.md#caching).
 
 ## Watch status DataItem (watch → phone)
 

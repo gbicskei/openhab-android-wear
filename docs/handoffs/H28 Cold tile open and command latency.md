@@ -14,7 +14,7 @@ After hours of not using the watch, opening the tile and tapping a command butto
 ## Context
 User report, 2026-12-13: arriving home and opening the tile after several hours unused, it takes about 10s before the dot turns green and the gate command can be sent.
 
-The tile renders every slot with a no-op clickable until `TileStateEventSource.isConnected` is true. That requires an SSE `onOpen` or a successful state refresh within 60s ([[Tile Pages#Live vs. offline]]). A cold open stacks several slow steps before that happens. This handoff overlaps with [[H25 Reduce battery drain]] B3/B7 (tile SSE lifecycle) and must be done by the same agent, in the same branch, after or together with H25.
+The tile renders every slot with a no-op clickable until `TileStateEventSource.isConnected` is true. That requires an SSE `onOpen` or a successful state refresh within 60s ([Tile Pages: Live vs. offline](../reference/Tile%20Pages.md#live-vs-offline)). A cold open stacks several slow steps before that happens. This handoff overlaps with [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) B3/B7 (tile SSE lifecycle) and must be done by the same agent, in the same branch, after or together with H25.
 
 ## Evidence (code, `fix/handoff-fixes` @ `b5c8e11`)
 
@@ -32,7 +32,7 @@ The tile renders every slot with a no-op clickable until `TileStateEventSource.i
    - **Fixed command** slots (`action: "command"`) are always clickable. When the command fails because there's no network, retry in `TileActionReceiver` with backoff (e.g. 1s, 2s, 4s; give up after 15s). Show "Sending…" then "Sent" / "Failed" feedback (toast or a short confirmation activity; reuse the existing confirmation UI style).
    - **Toggle** slots are clickable too. `TileActionReceiver` already fetches the item when it isn't cached; when the cached state is older than the last tile enter, fetch it first (short timeout), then toggle.
    - **Control screens and navigation:** unchanged, they open regardless.
-   - Keep the red/green dot as information only. Remove "Taps disabled while offline" from [[Tile Pages#Live vs. offline]] and the [[Features]] decisions table.
+   - Keep the red/green dot as information only. Remove "Taps disabled while offline" from [Tile Pages: Live vs. offline](../reference/Tile%20Pages.md#live-vs-offline) and the [Features](../concepts/Features.md) decisions table.
 3. **Render first, refresh after.** `onTileRequest` returns at once with the cached (disk) states, drawn dimmed as today when `!statesLoaded`. The page refresh runs in the background and calls `requestUpdate` when it's done. The inline refresh is removed.
 4. **Persistent icon cache.**
    - Store composited WebP icons on disk (`cacheDir/tile_icons/`). Key: the existing `CompositeKey` hash. Cap: ~2 MB, LRU eviction by file mtime.
@@ -42,7 +42,7 @@ The tile renders every slot with a no-op clickable until `TileStateEventSource.i
    - Preferred: openHAB's `/rest/events/states`. Open an SSE connection, then `POST /rest/events/states/{connectionId}` with the page's item names. The server sends their current states right away and pushes changes afterwards. One connection replaces N requests and the separate SSE. Verify it on the user's openHAB 5.x server, keep the per-item fetch as the fallback, and coordinate with H25 B7, since this becomes the bounded live window.
    - Fallback improvements: concurrency 6 for the visible page, and a 5s per-call timeout for state fetches (a dedicated client built from the main client with shorter timeouts) plus one retry.
 6. **React to network changes.** Register a default `NetworkCallback` while the tile is in its live window. On `onLost` or a change of the default network, cancel in-flight state calls and retry them on the new network right away, instead of waiting for timeouts. Share this with H25 B7 (`onBlockedStatusChanged`).
-7. **Hint for single-URL setups.** On the phone, when the Main Server URL is a public hostname and no Config Server is allowed for the watch, add a one-line hint to the Connection screen: "Tip: allow the watch to use your local server for faster access at home." Docs: [[Connection#ServerSelector (Happy Eyeballs)]].
+7. **Hint for single-URL setups.** On the phone, when the Main Server URL is a public hostname and no Config Server is allowed for the watch, add a one-line hint to the Connection screen: "Tip: allow the watch to use your local server for faster access at home." Docs: [Connection: ServerSelector (Happy Eyeballs)](../concepts/Connection.md#serverselector-happy-eyeballs).
 
 ## Acceptance criteria
 - [ ] Cold open (process killed: `adb shell am force-stop org.openhab.habdroid.wear`, then wait or turn the screen off and on): the tile layout appears from cache in < 1s on a typical watch. No icon downloads in the log.
@@ -64,4 +64,4 @@ The tile renders every slot with a no-op clickable until `TileStateEventSource.i
 - Background prefetch while the tile isn't visible (contradicts H25)
 
 ## Docs to update
-- [[Tile Pages#Live updates and refresh]], [[Tile Pages#Live vs. offline]], [[Icons#Caching]], [[Features#Interaction model]], [[Configuration Schema#Tap action routing (watch-side)]] (row 0), [[Feature Inventory]]
+- [Tile Pages: Live updates and refresh](../reference/Tile%20Pages.md#live-updates-and-refresh), [Tile Pages: Live vs. offline](../reference/Tile%20Pages.md#live-vs-offline), [Icons: Caching](../reference/Icons.md#caching), [Features: Interaction model](../concepts/Features.md#interaction-model), [Configuration Schema: Tap action routing (watch-side)](../reference/Configuration%20Schema.md#tap-action-routing-watch-side) (row 0), [Feature Inventory](../concepts/Feature%20Inventory.md)

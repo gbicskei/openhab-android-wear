@@ -1,15 +1,15 @@
 ---
 title: Tile Pages
 tags: [reference]
-source: docs/tile-pages.md
+migrated-from: docs/tile-pages.md
 ---
 # Tile Pages Design
 
 ## Overview
 
-The wearOH tile (`OpenHabTileService`, label "wearOH Items") shows one page at a time: the `main` page plus any number of named sub-pages reached via navigation buttons. Each page has its own layout (1–7 button slots). Pages are `wear:tile-page` documents on the server; see [[Configuration Schema]] for the format.
+The wearOH tile (`OpenHabTileService`, label "wearOH Items") shows one page at a time: the `main` page plus any number of named sub-pages reached via navigation buttons. Each page has its own layout (1–7 button slots). Pages are `wear:tile-page` documents on the server; see [Configuration Schema](Configuration%20Schema.md) for the format.
 
-![[main_page.png]]
+![main page](../attachments/main_page.png)
 
 ## Layout
 
@@ -39,7 +39,7 @@ The wearOH tile (`OpenHabTileService`, label "wearOH Items") shows one page at a
 └──────────────────────────┘
 ```
 
-![[control_page.png]]
+![control page](../attachments/control_page.png)
 
 ### Fixed overlays
 
@@ -48,7 +48,7 @@ All elements are absolutely positioned overlays inside one full-screen `Box`; ti
 | Element | Details |
 |---------|---------|
 | Logo | `app_logo_gray.svg`, 36×36dp, centered at y=22dp. Page labels are not rendered on the watch. |
-| Connection dot | 5dp, at the logo's lower-right. Green `#4CAF50` when live, red `#F44336` otherwise (see [[#Live vs. offline]]). |
+| Connection dot | 5dp, at the logo's lower-right. Green `#4CAF50` when live, red `#F44336` otherwise (see [Live vs. offline](#live-vs-offline)). |
 | Title hiding | Logo and dot are hidden when screen width < 225dp and layout ≥ 5 (keeps tap targets large). |
 | Mic button | Main page only, and only when voice commands are enabled. 48×28dp pill, `#333333`, 16px mic icon (`ic_mic.svg`). Launches `VoiceCommandActivity`. When hidden, main-page buttons shift 10dp down. |
 | Back button | Every sub-page. Same pill with a white "←" (16sp). Returns to `main`. |
@@ -72,13 +72,13 @@ For layouts 6 and 7 the middle row uses edge ratio 0.6; top/bottom rows sit betw
 
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
-| ![[layout_1.png]] | ![[layout_2.png]] | ![[layout_3.png]] | ![[layout_4.png]] |
+| ![layout 1](../attachments/layout_1.png) | ![layout 2](../attachments/layout_2.png) | ![layout 3](../attachments/layout_3.png) | ![layout 4](../attachments/layout_4.png) |
 
 | 5 | 6 | 7 |
 |---|---|---|
-| ![[layout_5.png]] | ![[layout_6.png]] | ![[layout_7.png]] |
+| ![layout 5](../attachments/layout_5.png) | ![layout 6](../attachments/layout_6.png) | ![layout 7](../attachments/layout_7.png) |
 
-Each button is a circular `Box` of the button size with an M3 Surface-Container background (`#2C2C2C`) and the composited icon image at button size − 4dp. See [[Icons]] for the image itself.
+Each button is a circular `Box` of the button size with an M3 Surface-Container background (`#2C2C2C`) and the composited icon image at button size − 4dp. See [Icons](Icons.md) for the image itself.
 
 ### Layout limits and hidden slots
 
@@ -145,7 +145,7 @@ After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched ind
 
 ## Tap behavior
 
-See [[Configuration Schema#Tap action routing (watch-side)]] for the full routing table. Summary:
+See [Configuration Schema: Tap action routing (watch-side)](Configuration%20Schema.md#tap-action-routing-watch-side) for the full routing table. Summary:
 
 - Navigation → page switch (optionally credential-gated)
 - Contact → display only
@@ -153,7 +153,7 @@ See [[Configuration Schema#Tap action routing (watch-side)]] for the full routin
 - Range, Color, Rollershutter, command-option items → dedicated control activities
 - Everything else → `TileActionReceiver` (toggle or fixed command, optional Yes/No confirmation)
 
-![[confirmation.png]]
+![confirmation](../attachments/confirmation.png)
 
 After a command from `TileActionReceiver`, the cache is updated optimistically (Dimmer `ON`/`OFF` stored as `100`/`0`), then after 500ms all states are refreshed and the tile is updated.
 
@@ -175,11 +175,11 @@ A cold load fetches the namespace's components, then each referenced item (`item
 
 ## Theme
 
-The accent color comes from `ThemeStore.cachedTheme` (watch-local). See [[Design System#Theme Presets (shared between watch and phone)]].
+The accent color comes from `ThemeStore.cachedTheme` (watch-local). See [Design System: Theme Presets (shared between watch and phone)](Design%20System.md#theme-presets-shared-between-watch-and-phone).
 
 Long-press the tile → pencil opens `ThemePickerActivity` (registered as the tile's `PROVIDER_CONFIG_ACTION`). It draws a generic 7-button preview in the selected color with dot indicators at the top. Rotating the bezel/crown cycles themes and saves each step locally; the settings DataItem is written once the selection settles (300 ms) or the picker closes; swipe back to exit.
 
-![[theme_picker.png]]
+![theme picker](../attachments/theme_picker.png)
 
 ## Example
 

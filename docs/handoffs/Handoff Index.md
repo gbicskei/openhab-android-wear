@@ -4,24 +4,23 @@ tags: [handoff, index]
 ---
 # Implementation Handoffs
 
-Self-contained work packages for implementation agents. Each handoff came out of the 1.9.10 code audit (see [[Feature Inventory#Known Issues]] and [[Feature Inventory#Inactive Code]]). Evidence was checked against the code on `master` at `d1a2f48` (release 1.9.10). Line numbers are approximate; use the symbol names.
+Self-contained work packages for implementation agents. Each handoff came out of the 1.9.10 code audit (see [Feature Inventory: Known Issues](../concepts/Feature%20Inventory.md#known-issues) and [Feature Inventory: Inactive Code](../concepts/Feature%20Inventory.md#inactive-code)). Evidence was checked against the code on `master` at `d1a2f48` (release 1.9.10). Line numbers are approximate; use the symbol names.
 
 ## Open
 
 | ID | Title | Priority | Status | Notes |
 |----|-------|----------|--------|-------|
-| [[R02 Re-review fix-handoff-fixes]] | Remaining fixes from the re-review | P1 | open | M2–M5, steering include paths, `GridPreviewActivity`; M6 partly done by `b5c8e11`; M1 moved to H24 |
-| [[H25 Reduce battery drain]] | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | open | B1–B9 |
-| [[H28 Cold tile open and command latency]] | Gate scenario: ~10s until a command can be sent | P1 | open | Overlaps H25 B3/B7; same agent, same bundle |
-| [[H26 Forum bug reports 1.9.10]] | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | open | Forum #124 |
-| [[H24 Phone Watch Settings live refresh]] | Settings sync: live refresh, read by node, write nonce | P1 | open | Includes R02 M1; H13 complete end to end only after this |
-| [[H20 Verify remote push registration]] | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
-| [[H27 Multiple tiles]] | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
-| [[H21 Retire legacy flat docs]] | One doc copy, GitHub-renderable links | P2 | open | Do last |
+| [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md) | Remaining fixes from the re-review | P1 | open | M2–M5, steering include paths, `GridPreviewActivity`; M6 partly done by `b5c8e11`; M1 moved to H24 |
+| [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md) | Battery drain (forum #125, #126) and tile SSE in a blocked background process | P1 | open | B1–B9 |
+| [H28 Cold tile open and command latency](H28%20Cold%20tile%20open%20and%20command%20latency.md) | Gate scenario: ~10s until a command can be sent | P1 | open | Overlaps H25 B3/B7; same agent, same bundle |
+| [H26 Forum bug reports 1.9.10](H26%20Forum%20bug%20reports%201.9.10.md) | Rotary crown + command locale, `%%`, Material icons, icon search, Sync to Watch without password, label | P1 | open | Forum #124 |
+| [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md) | Settings sync: live refresh, read by node, write nonce | P1 | open | Includes R02 M1; H13 complete end to end only after this |
+| [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
+| [H27 Multiple tiles](H27%20Multiple%20tiles.md) | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
 
 ## Bundles
 
-Several handoffs touch the same files. Run them as these bundles, one branch each, based on `fix/handoff-fixes` (or `master` once it's merged):
+Several handoffs touch the same files. Run them as these bundles, one branch each, based on `master` (`fix/handoff-fixes` was merged in #4, `c55291a`):
 
 | Bundle | Handoffs | Main files | Run in parallel with |
 |--------|----------|------------|----------------------|
@@ -29,11 +28,11 @@ Several handoffs touch the same files. Run them as these bundles, one branch eac
 | C Controls & complications | H25 (B2, B5, B6) → H26 A, B, F | `ui/control/*`, `complication/*`, `QuantityFormatter`, `CachingDns`, `TileItem` (`hideLabel`) | S, P; H26 F touches `IconCompositor` → after T's icon-cache change |
 | S Settings sync | H24 | `WatchSettingsDataStore`, `WearDataLayerListenerService`, phone `WatchSettingsDataItemClient`/`ViewModel`, `WatchSettingsPayload` | T, C, P |
 | P Phone fixes | R02 (M2–M5, steering, GridPreview) → H26 C, D, E | `ThemePickerActivity`, `AssistantSetupViewModel`, `SetupScreen`/`SetupViewModel`, `ConnectionTester`, `IconPickerDialog`, `WatchPreview` | T, C, S; H26 C also touches watch `IconResolver` → rebase on T |
-| later | H20 (after the curl result), H27 (after the decision), H21 (last) | | |
+| later | H20 (after the curl result), H27 (after the decision) | | |
 
 ## Accepted
 
-Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after it and re-reviewed in [[R02 Re-review fix-handoff-fixes]]). The handoff files and R01 were removed.
+Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after it and re-reviewed in [R02 Re-review fix-handoff-fixes](R02%20Re-review%20fix-handoff-fixes.md)). The handoff files and R01 were removed.
 
 | ID | Commit | Summary |
 |----|--------|---------|
@@ -58,6 +57,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H17 | — (untracked `.kiro/`) | Steering facts corrected (include paths still stale, R02) |
 | H22 | `a6700a7`, `adc4074` | Assistant status in phone Misc; request failures handled |
 | H23 | `2817747`, `97ee9e0` | "wearOH not installed" detection; capability cache fixed |
+| H21 | `38f7bdb` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); index renamed to `docs/README.md`; README and steering point at the vault |
 | R01 | `1cf4894..483cccd` | First review: must-fix 1–4 and follow-ups F1–F20 done; F4 → H24 |
 
 ## Decisions (agreed 2026-12-12)
@@ -71,7 +71,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 
 ## Release
 
-The security fixes (H01–H03) are on the shared branch. Either cherry-pick `f8a3958 9dbe322 2428edd` onto `release/1.9.11`, or ship the whole branch once the R02 items M2–M6 are done (the branch is no regression against `master`; the two-DataItem problem existed before and is H24). Release mechanics: [[Distribution]]. The user bumps `appVersionName` and `releaseNotes`; agents don't.
+`fix/handoff-fixes` is merged into `master` (#4, `c55291a`, version 1.10.0). Before cutting the Play release, fix R02 M2 and M4 and reword the two over-claiming release-note sentences (see R02). Release mechanics: [Distribution](../development/Distribution.md). The user bumps `appVersionName` and `releaseNotes`; agents don't.
 
 ## Rules for implementation agents
 
@@ -83,11 +83,11 @@ The security fixes (H01–H03) are on the shared branch. Either cherry-pick `f8a
   ./gradlew :watch:assembleDebug :phone:assembleDebug
   ./gradlew :watch:testDebugUnitTest :phone:testDebugUnitTest
   ```
-  Add or extend unit tests where the handoff asks. Existing tests: [[Development#Tests]]. Once H18 lands, CI must be green too.
+  Add or extend unit tests where the handoff asks. Existing tests: [Development: Tests](../development/Development.md#tests). Once H18 lands, CI must be green too.
 - **Device testing.** Don't run deploy scripts or touch devices unless the user asks. List the manual checks you couldn't run.
 - **Secrets.** Never read or print `keystore.properties`, `local.properties`, `play-service-account.json` or `*.jks`.
 - **Version.** Don't bump versions or edit `gradle.properties`.
-- **Docs.** When you're done, update the vault notes listed under "Docs to update". In [[Feature Inventory]], remove the fixed row from Known Issues / Inactive Code. Set the handoff's frontmatter `status: done` and add a short "Resolution" section (branch, summary, tests run, manual checks pending).
+- **Docs.** When you're done, update the vault notes listed under "Docs to update". In [Feature Inventory](../concepts/Feature%20Inventory.md), remove the fixed row from Known Issues / Inactive Code. Set the handoff's frontmatter `status: done` and add a short "Resolution" section (branch, summary, tests run, manual checks pending).
 - **Review.** Before handing back, check the diff against the handoff's acceptance criteria. The user may run the `semantic_reviewer` agent on the branch with the handoff as context.
 
 ## Handoff format
@@ -103,4 +103,4 @@ Each handoff has frontmatter `id`, `status` (`open` / `in-progress` / `blocked` 
 - Out of scope
 - Docs to update
 
-Copy [[_Handoff Template]] for new ones.
+Copy [_Handoff Template](_Handoff%20Template.md) for new ones.

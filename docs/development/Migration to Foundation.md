@@ -1,11 +1,11 @@
 ---
 title: Migration to Foundation
 tags: [development, wip]
-source: docs/migration-to-foundation.md
+migrated-from: docs/migration-to-foundation.md
 ---
 # Migration Plan — Wear OS App to openHAB Foundation
 
-This is a plan for handing the project over to the openHAB Foundation. It is not a UI library migration (see [[#Not to be confused with]]). The legacy source file `docs/migration-to-foundation.md` is gitignored as WIP.
+This is a plan for handing the project over to the openHAB Foundation. It is not a UI library migration (see [Not to be confused with](#not-to-be-confused-with)).
 
 ## Status (as of 1.9.10)
 
@@ -24,7 +24,7 @@ Move code to a foundation-owned repo (openhab org on GitHub). A fresh repo also 
 
 ## Phase 2: CI/CD + Play Store
 
-Set up a build pipeline and Play Store listing under the foundation (internal or closed testing track). Wear OS apps cannot be sideloaded, so even early testers need a Play Store track. The existing `build-release.sh` / `upload-to-play.sh` flow ([[Distribution]]) is a starting point for the pipeline.
+Set up a build pipeline and Play Store listing under the foundation (internal or closed testing track). Wear OS apps cannot be sideloaded, so even early testers need a Play Store track. The existing `build-release.sh` / `upload-to-play.sh` flow ([Distribution](Distribution.md)) is a starting point for the pipeline.
 
 ## Phase 3: Package Merge
 

@@ -1,13 +1,13 @@
 ---
 title: Complications
 tags: [feature]
-source: docs/complications.md
+migrated-from: docs/complications.md
 ---
 # Watch Face Complications
 
 Display openHAB item values directly on your watch face (temperature, switch state, energy readings, door status) without opening the app.
 
-![[complication.png]]
+![complication](../attachments/complication.png)
 
 ## How It Works
 
@@ -162,7 +162,7 @@ The tap action opens `ComplicationTapActivity`. It resolves the item (stored map
 
 The label passed to the control is `item.label` → config `label` (ignored if it equals the item type) → `item.name`. If the item can't be resolved or fetched, the activity just closes.
 
-Control activities share `ControlScreenComponents` (32 dp logo, 14 sp label, 32 sp value in the theme color), observe the item via SSE while visible, and call `ComplicationRefresher.requestUpdate()` after sending a command. See [[Design System]] for theme colors.
+Control activities share `ControlScreenComponents` (32 dp logo, 14 sp label, 32 sp value in the theme color), observe the item via SSE while visible, and call `ComplicationRefresher.requestUpdate()` after sending a command. See [Design System](../reference/Design%20System.md) for theme colors.
 
 ### Detail screen
 
