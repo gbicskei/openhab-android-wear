@@ -23,6 +23,7 @@ import org.openhab.habdroid.wear.shared.model.ServerCredentials
 
 class OpenHabRepositoryTest {
 
+    private lateinit var itemStatesStream: org.openhab.habdroid.wear.data.api.ItemStatesStream
     private lateinit var apiService: OpenHabApiService
     private lateinit var credentialStore: CredentialStore
     private lateinit var serverSelector: org.openhab.habdroid.wear.data.api.ServerSelector
@@ -55,6 +56,9 @@ class OpenHabRepositoryTest {
         every { diskCache.load() } returns null
         coEvery { themeStore.getTheme() } returns TileTheme.AMBER
 
+        // Stream unavailable → the per-item fetch path is exercised
+        itemStatesStream = mockk()
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns null
         repository = OpenHabRepository(
             apiService = apiService,
             credentialStore = credentialStore,
@@ -62,7 +66,9 @@ class OpenHabRepositoryTest {
             itemCache = itemCache,
             diskCache = diskCache,
             watchStatusWriter = watchStatusWriter,
-            themeStore = themeStore
+            themeStore = themeStore,
+            iconDiskCache = mockk(relaxed = true),
+            itemStatesStream = itemStatesStream
         )
     }
 
@@ -87,6 +93,17 @@ class OpenHabRepositoryTest {
     )
 
     // --- coldLoad: configVersion gating ---
+
+    @Test
+    fun `ping and coldLoad fail with NotConfigured and make no request when no credentials`() = runTest {
+        every { credentialStore.credentials } returns flowOf(null)
+
+        assertTrue(repository.ping().exceptionOrNull() is NotConfiguredException)
+        assertTrue(repository.getAvailableTileItems().exceptionOrNull() is NotConfiguredException)
+
+        coVerify(exactly = 0) { apiService.getItems(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { apiService.getTileComponents(any()) }
+    }
 
     @Test
     fun `coldLoad uses disk cache when configVersion matches`() = runTest {
@@ -192,6 +209,31 @@ class OpenHabRepositoryTest {
         coVerify { apiService.getItem("Setpoint1") }
     }
 
+    @Test
+    fun `refreshStates uses the states stream and skips per-item fetches`() = runTest {
+        itemCache.put(listOf(
+            TileItem(item = makeItem("Light1", "OFF"), page = "main", slot = 1),
+            TileItem(item = makeItem("Light2", "OFF"), page = "main", slot = 2)
+        ))
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns mapOf("Light1" to "ON", "Light2" to "ON")
+        assertTrue(repository.refreshStates().isSuccess)
+        coVerify(exactly = 0) { apiService.getItem(any(), any()) }
+        assertEquals("ON", itemCache.get()!![0].item.state)
+        assertEquals("ON", itemCache.get()!![1].item.state)
+    }
+    @Test
+    fun `refreshStates fetches only the items the stream missed`() = runTest {
+        itemCache.put(listOf(
+            TileItem(item = makeItem("Light1", "OFF"), page = "main", slot = 1),
+            TileItem(item = makeItem("Light2", "OFF"), page = "main", slot = 2)
+        ))
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns mapOf("Light1" to "ON")
+        coEvery { apiService.getItem("Light2") } returns makeItem("Light2", "ON")
+        assertTrue(repository.refreshStates().isSuccess)
+        coVerify(exactly = 0) { apiService.getItem("Light1") }
+        coVerify { apiService.getItem("Light2") }
+        assertEquals("ON", itemCache.get()!![1].item.state)
+    }
     @Test
     fun `refreshStates filters out unknown from neededNames`() = runTest {
         // A nav-only TileItem has item.name = "unknown"

@@ -45,7 +45,7 @@ Rules:
    d. Icon graphic, tinted, shifted for label/state
    e. State text at the bottom
 5. Compressed as WebP lossless → inline ProtoLayout image resource (96×96px)
-6. On fetch or render failure: fallback image with "?" instead of the graphic, retry in 5s
+6. On fetch or render failure: fallback image with "?" instead of the graphic. Failures are cached negatively in `IconResolver` (HTTP 404: until reload; other errors: 2 min), so a retry makes no network call while cached. The tile retries after 5s, 30s and 120s, only while it is visible, then stops until the next tile enter, page change or reload
 ```
 
 Resource IDs are `icon_{page}_{slot}` for regular slots and `icon_nav_{page}_{slot}` for nav buttons (`iconResourceId` in `TapRouting.kt`, used for both registration and layout). Only the current page's icons are composited per resources request.
@@ -103,6 +103,9 @@ All states use the theme color; they differ in glow and opacity.
 |-------|------|-----|
 | Raw bytes (`IconResolver`) | LRU, 100 entries | openHAB: `{iconRef}_{state}`; Iconify/Material: `iconRef` |
 | Composited images (`IconCompositor`) | LRU, 128 entries | icon content hash, format, icon state, theme color, label, state text |
+| Disk (`IconDiskCache`, `cacheDir/tile_icons/`) | ~2 MB for raw and composited together, LRU eviction by file mtime (a read refreshes it) | SHA-256 of the memory key, prefixed `raw_` or `comp_` |
+
+Both memory caches fall through to the disk cache, so after the process dies a cold tile open makes no icon network calls, and a theme change re-composites from the stored raw bytes. The disk cache is cleared by `clearAndReload` (Sync to Watch, Reload Items, `/openhab/reload`). Disk errors are treated as cache misses.
 
 If an openHAB icon fetch fails, any cached entry for the same `iconRef` with a different state is reused. The fallback "?" image is cached under its own key.
 

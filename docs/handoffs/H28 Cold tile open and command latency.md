@@ -1,7 +1,7 @@
 ---
 title: "H28 Cold tile open and command latency"
 id: H28
-status: open
+status: done
 priority: P1
 area: watch / tile
 tags: [handoff, performance, ux]
@@ -65,3 +65,26 @@ The tile renders every slot with a no-op clickable until `TileStateEventSource.i
 
 ## Docs to update
 - [Tile Pages: Live updates and refresh](../reference/Tile%20Pages.md#live-updates-and-refresh), [Tile Pages: Live vs. offline](../reference/Tile%20Pages.md#live-vs-offline), [Icons: Caching](../reference/Icons.md#caching), [Features: Interaction model](../concepts/Features.md#interaction-model), [Configuration Schema: Tap action routing (watch-side)](../reference/Configuration%20Schema.md#tap-action-routing-watch-side) (row 0), [Feature Inventory](../concepts/Feature%20Inventory.md)
+
+## Resolution
+Branch `fix/bundle-t`. Steps 2–7 implemented; step 1 (measure) is deferred to a device run, so the before/after gate-open timeline is still missing.
+
+- **Step 2** `d171cbe`: `routeTileTap` no longer takes liveness; command and toggle slots are always clickable, the dot is information only. `CommandRetryPolicy` (1s, 2s, 4s, 8s; give up once the next retry would start >15s after the first attempt; only `IOException` is retried). `TileActionReceiver` shows "Sending…" then "Sent"/"Failed" toasts. A toggle with stale states (`!statesLoaded`, i.e. after a tile enter) fetches the item first with a 3s timeout, then falls back to the cached state, then to `ON`. Navigation and control screens also open regardless of liveness (the old "offline → no action" row was dropped, not only for commands).
+- **Step 3** `9dd1b1f`: `onTileRequest` renders from cache at once; one background job refreshes the page's states and calls `requestUpdate`.
+- **Step 4** `501226b`: `IconDiskCache` (`cacheDir/tile_icons/`, ~2 MB for raw and composited together, LRU by mtime), used by `IconResolver` and `IconCompositor`, cleared in `clearAndReload`.
+- **Step 5** `ec2d6f6`: `ItemStatesStream` (`/rest/events/states` + POST of names, done on the first answer or 0.8s of silence, 4s budget, skipped for 10 min after a failure); per-item fetch stays as the fallback with concurrency 6 for a page refresh, a 5s per-call timeout (`withTimeoutOrNull` around the existing Retrofit call, not a separately built client) and one retry. The tile's live SSE (`/rest/events`) is unchanged, so the stream is not yet "the bounded live window"; it only replaces the N initial/refresh requests. The `/rest/events/states` payload format is parsed leniently from documentation, not yet verified against the user's openHAB 5.x server.
+- **Step 6** `f79758f`: `NetworkChangeTracker`; on a default-network change while live: evict pooled connections, restart SSE, cancel and retry the in-flight state refresh. Preceded by `6c6fc08`: `startWatchdog()` and `registerNetworkCallback()` from H25 B3/B7 were never called; they are now armed in `startConnection()`.
+- **Step 7** `36aa67e`: tip on the phone Connection screen (`shouldShowLocalServerTip`).
+- **Tests added:** `TapRoutingTest` (always clickable), `CommandRetryPolicyTest`, `IconDiskCacheTest` (put/get, eviction, clear, oversized), `IconResolverTest` (disk hit without network), `ItemStatesParserTest`, `OpenHabRepositoryTest` (stream path, partial fallback), `NetworkChangeTrackerTest`, `ConnectionHintsTest`. Ran `./gradlew --no-daemon :watch:testDebugUnitTest :watch:assembleDebug :phone:testDebugUnitTest :phone:assembleDebug`: pass.
+- **No new dependencies.**
+
+
+- **Device follow-up:** `ItemStatesStream` disabled the batch path for 10 minutes after any failure; on the watch one transient 5.7s timeout switched it off and every refresh fell back to 31 single fetches. Now only "unsupported" (404/405/501, no `ready` event) backs off 10 min; timeouts and network errors 30s (`ItemStatesStreamBackoffTest`). The post-command refresh is scoped to the tile's watched set (current page), and navigation placeholders (`unknown`) are no longer watched or subscribed.
+
+- **Device follow-up, feedback:** the "Sending…"/"Sent" toasts are replaced by the tile's status dot, as decided on the device: green/red = SSE stream open or not, blinking = a server request is running (at least 1s; `ServerActivityTracker`, `StatusDot`). "Failed" stays a toast. The dot is redrawn on every change, so it no longer shows red after a tap that connected the stream. Tests: `BusyWindowTest`, `StatusDotTest`.
+
+### Manual device checks (deferred, not skipped)
+
+Step 1 (gate-open timeline, before and after) is deferred to a device run and doesn't block the implementation: `adb logcat -v time` from before reaching the gate until the gate opens, filtered on `TileNav`, `OpenHabRepo` and `TileStateSSE`; cold start with `adb shell am force-stop org.openhab.habdroid.wear`. Also: airplane mode on, tap a command, airplane mode off, confirm delivery. See [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md#manual-device-checks-deferred-not-skipped) for the shared battery checks.
+
+In the same log, confirm two things no unit test covers: the command request starts before the state refresh finishes (a send line precedes the refresh-complete line), and `ItemStatesStream: stream: N/M` appears, which proves `/rest/events/states` parses on the user's server (otherwise the per-item fallback is used).

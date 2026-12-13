@@ -1,5 +1,10 @@
 package org.openhab.habdroid.wear.data.api
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.PowerManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import org.openhab.habdroid.wear.util.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -25,28 +30,26 @@ import org.openhab.habdroid.wear.data.repository.CredentialStore
 import org.openhab.habdroid.wear.data.repository.ItemCache
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.Channel
 
 /**
- * Shared SSE client for real-time item state updates.
+ * Bounded live updates for the tile.
  *
- * This is the **single source** of server-sent events for the entire watch app.
- * All components (tile, complications, control activities) subscribe via [stateChanges].
+ * Runs only while the tile is visible (enter signal or implicit enter, see [tileVisible]) and inside the live
+ * window enforced by [LiveWindowPolicy] (screen off, 60s idle or 10 min max end it).
+ * Paused while the platform blocks the app's network (cached process, [NetworkCallback]).
  *
  * Strategy:
  * 1. Connect to SSE stream filtered to [watchedItems] state changes
  * 2. Use ALIVE heartbeat (every ~10s from server) as liveness signal
  * 3. If no event within 30s → assume dead, reconnect
- * 4. After 3 consecutive quick failures → fall back to polling (15s interval)
- * 5. Polling continues until all subscribers leave (ref count → 0)
+ * 4. After 3 consecutive quick failures → fall back to polling the watched set
+ *    (15s, 30s, then 60s between attempts)
  *
- * Lifecycle is reference-counted:
- * - [subscribe] increments the ref count and starts SSE if it was stopped
- * - [unsubscribe] decrements the ref count and stops SSE when it reaches 0
- * - Tile enter/leave and control activity start/finish use subscribe/unsubscribe
+ * Control screens use their own SSE ([OpenHabRepository.observeItemState]); this class is the
+ * tile's only. [start] and [stop] are called by the tile service and the data-layer listener.
  */
 @Singleton
 class TileStateEventSource @Inject constructor(
@@ -55,7 +58,9 @@ class TileStateEventSource @Inject constructor(
     private val repository: OpenHabRepository,
     private val itemCache: ItemCache,
     private val serverSelector: ServerSelector,
-    private val cachingDns: CachingDns
+    private val cachingDns: CachingDns,
+    @ApplicationContext private val context: Context,
+    private val serverActivityTracker: ServerActivityTracker
 ) {
     companion object {
         private const val TAG = "TileStateSSE"
@@ -74,11 +79,11 @@ class TileStateEventSource @Inject constructor(
         /** After this many consecutive quick failures, fall back to polling */
         private const val MAX_QUICK_FAILURES = 3
 
-        /** Polling interval when SSE is unavailable */
-        private const val POLL_INTERVAL_MS = 15_000L
 
         /** Connection is considered "live" if an event was received within this window */
         private const val CONNECTION_ALIVE_THRESHOLD_MS = 60_000L
+        /** How often the safety watchdog evaluates [LiveWindowPolicy] */
+        private const val WATCHDOG_INTERVAL_MS = 5_000L
     }
 
     /** Item names to watch for changes. Updated when tile items are loaded.
@@ -104,13 +109,15 @@ class TileStateEventSource @Inject constructor(
     /** Flow of item state changes from the SSE connection. Collect this from any component. */
     val stateChanges: SharedFlow<Pair<String, String>> = _stateChanges.asSharedFlow()
 
-    /** Reference count of active subscribers. SSE runs while > 0. */
-    private val subscriberCount = AtomicInteger(0)
-
     /** Callback for tile refresh (set by tile service). */
     private var tileChangedCallback: (() -> Unit)? = null
 
-    /** Timestamp of the last successful SSE event or poll. Used by the tile to show connection status. */
+    private val _sseConnected = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** Whether the tile's SSE stream is open right now (the tile's status dot: green/red). */
+    val sseConnected: kotlinx.coroutines.flow.StateFlow<Boolean> = _sseConnected
+
+    /** Timestamp of the last successful SSE event or poll. */
     @Volatile
     var lastSuccessMillis: Long = 0L
 
@@ -120,11 +127,11 @@ class TileStateEventSource @Inject constructor(
             (System.currentTimeMillis() - lastSuccessMillis) < CONNECTION_ALIVE_THRESHOLD_MS
 
     /** Whether the tile is currently visible. Survives TileService instance recreation.
-     *  Set to true by onTileEnterEvent, false by onTileLeaveEvent.
-     *  On a fresh process (no enter/leave yet), defaults to true so that the first
-     *  onTileRequest can start SSE. onTileLeaveEvent will clear it. */
+     *  Defaults to false. Set by the legacy enter or a batched ENTER interaction event, and by an
+     *  implicit enter: a platform tile request or tap while the screen is on and no session runs
+     *  (some devices never deliver enter/leave events). The tile's own updates never set it. */
     @Volatile
-    var tileVisible: Boolean = true
+    var tileVisible: Boolean = false
 
     /**
      * Timestamp of the last onTileRequest start. Used to detect if a new onTileRequest
@@ -134,34 +141,152 @@ class TileStateEventSource @Inject constructor(
     @Volatile
     var lastTileRequestMillis: Long = 0L
 
-    private var connectionJob: Job? = null
-    private val scope = CoroutineScope(Dispatchers.IO)
-
-    /**
-     * Subscribe to the shared SSE connection. Increments the ref count and starts SSE if needed.
-     * Call from tile enter, control activity start, etc.
-     *
-     * @param onChanged optional callback for tile refresh (only the tile service sets this)
-     */
-    fun subscribe(onChanged: (() -> Unit)? = null) {
-        if (onChanged != null) tileChangedCallback = onChanged
-        val count = subscriberCount.incrementAndGet()
-        AppLog.d(TAG, "subscribe() → refCount=$count")
-        startIfNeeded()
+    /** One client for all SSE sessions (own connection pool and dispatcher); auth is added per request. */
+    private val sseClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .dns(cachingDns)
+            .readTimeout(0, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
     }
 
+    private var connectionJob: Job? = null
+    private var watchdogJob: Job? = null
+
+    @Volatile
+    private var sessionStartMillis: Long = 0L
+
+    @Volatile
+    private var lastActivityMillis: Long = 0L
+
+    /** True after a safety rule ended the session; cleared by [beginSession] (next tile enter). */
+    @Volatile
+    var sessionExpired: Boolean = false
+        private set
+
+    /** Start a new live session (tile enter). Re-arms the safety rules. */
+    fun beginSession() {
+        val now = System.currentTimeMillis()
+        sessionStartMillis = now
+        lastActivityMillis = now
+        sessionExpired = false
+    }
+
+    /** Record a tile request or interaction; keeps the session from idling out. */
+    fun noteActivity() {
+        lastActivityMillis = System.currentTimeMillis()
+    }
+
+    /** Whether live updates may run now: tile visible and no safety rule has ended the session. */
+    val isLiveAllowed: Boolean
+        get() = tileVisible && !sessionExpired
+
+    private fun isScreenInteractive(): Boolean =
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
+
+    private val networkTracker = NetworkChangeTracker()
+
+    /** Emits when the default network changed (not for the initial callback), see [NetworkChangeTracker]. */
+    private val _networkChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val networkChanges: SharedFlow<Unit> = _networkChanges.asSharedFlow()
+
     /**
-     * Unsubscribe from the shared SSE connection. Decrements the ref count and stops SSE when 0.
-     * Call from tile leave, control activity finish, etc.
+     * Calls started on the old network would otherwise wait for their timeout: drop pooled
+     * connections, restart the live connection, and let subscribers retry their in-flight work.
      */
-    fun unsubscribe() {
-        val count = subscriberCount.decrementAndGet()
-        AppLog.d(TAG, "unsubscribe() → refCount=$count")
-        if (count <= 0) {
-            subscriberCount.set(0) // floor at 0
-            stopInternal()
+    private fun onDefaultNetworkChanged() {
+        AppLog.d(TAG, "default network changed — dropping connections, restarting")
+        okHttpClient.connectionPool.evictAll()
+        if (isLiveAllowed && connectionJob?.isActive == true) {
+            connectionJob?.cancel()
+            startConnection()
+        }
+        _networkChanges.tryEmit(Unit)
+    }
+
+    @Volatile
+    private var networkBlocked = false
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    /**
+     * While the platform blocks the app's network (cached process: sockets are destroyed and DNS is
+     * rejected), reconnecting only burns CPU and radio. Pause on block and resume when unblocked.
+     */
+    private fun registerNetworkCallback() {
+        if (networkCallback != null) return
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        networkBlocked = cm.getNetworkCapabilities(cm.activeNetwork) == null
+        networkTracker.reset()
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+                setNetworkBlocked(blocked)
+            }
+
+            override fun onAvailable(network: Network) {
+                val changed = networkTracker.onAvailable(network)
+                setNetworkBlocked(false)
+                if (changed) onDefaultNetworkChanged()
+            }
+
+            override fun onLost(network: Network) {
+                networkTracker.onLost(network)
+                setNetworkBlocked(true)
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(callback)
+            networkCallback = callback
+        } catch (e: Exception) {
+            AppLog.w(TAG, "registerDefaultNetworkCallback failed: ${e.message}")
+            networkBlocked = false
         }
     }
+
+    private fun unregisterNetworkCallback() {
+        val callback = networkCallback ?: return
+        networkCallback = null
+        try {
+            (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)
+                ?.unregisterNetworkCallback(callback)
+        } catch (e: Exception) {
+            AppLog.w(TAG, "unregisterNetworkCallback failed: ${e.message}")
+        }
+    }
+
+    private fun setNetworkBlocked(blocked: Boolean) {
+        if (networkBlocked == blocked) return
+        networkBlocked = blocked
+        if (blocked) {
+            AppLog.d(TAG, "network blocked — paused")
+            connectionJob?.cancel()
+        } else if (networkCallback != null && isLiveAllowed && connectionJob?.isActive != true) {
+            AppLog.d(TAG, "network available — resuming")
+            tileChangedCallback?.let { startConnection() }
+        }
+    }
+
+    private fun startWatchdog() {
+        watchdogJob?.cancel()
+        watchdogJob = scope.launch {
+            while (isActive) {
+                delay(WATCHDOG_INTERVAL_MS)
+                val reason = LiveWindowPolicy.stopReason(
+                    now = System.currentTimeMillis(),
+                    sessionStart = sessionStartMillis,
+                    lastActivity = lastActivityMillis,
+                    screenInteractive = isScreenInteractive()
+                )
+                if (reason != null) {
+                    AppLog.d(TAG, "Live window ended: $reason — stopping SSE/polling")
+                    sessionExpired = true
+                    stopInternal()
+                    return@launch
+                }
+            }
+        }
+    }
+    private val scope = CoroutineScope(Dispatchers.IO)
 
     /**
      * Start the SSE connection loop. Handles reconnection and fallback to polling.
@@ -193,12 +318,23 @@ class TileStateEventSource @Inject constructor(
     }
 
     private fun stopInternal() {
+        _sseConnected.value = false
+        unregisterNetworkCallback()
+        watchdogJob?.cancel()
+        watchdogJob = null
         connectionJob?.cancel()
         connectionJob = null
     }
 
     private fun startConnection() {
-
+        // Safety rules and network awareness must be armed whenever a connection runs; both are
+        // idempotent and torn down by stopInternal().
+        registerNetworkCallback()
+        startWatchdog()
+        if (networkBlocked) {
+            AppLog.d(TAG, "network blocked — paused (will start when available)")
+            return
+        }
         connectionJob = scope.launch {
             var consecutiveQuickFailures = 0
 
@@ -306,11 +442,15 @@ class TileStateEventSource @Inject constructor(
 
         val channel = Channel<SseEvent>(Channel.BUFFERED)
 
+        // The connect attempt counts as server communication until the first answer arrives
+        var connecting = true
+        serverActivityTracker.begin()
         val factory = EventSources.createFactory(sseClient)
         val eventSource = factory.newEventSource(request, object : EventSourceListener() {
             override fun onOpen(eventSource: EventSource, response: Response) {
                 AppLog.d(TAG, "SSE connected")
                 lastSuccessMillis = System.currentTimeMillis()
+                _sseConnected.value = true
                 channel.trySend(SseEvent.Connected)
             }
 
@@ -350,6 +490,8 @@ class TileStateEventSource @Inject constructor(
                 }
                 else -> { /* Connected or Data — continue */ }
             }
+            connecting = false
+            serverActivityTracker.end()
 
             // Main event loop
             while (true) {
@@ -381,6 +523,8 @@ class TileStateEventSource @Inject constructor(
             eventSource.cancel()
             return SseResult.CANCELLED
         } finally {
+            if (connecting) serverActivityTracker.end()
+            _sseConnected.value = false
             channel.close()
             AppLog.d(TAG, "← runSseSession() ${System.currentTimeMillis() - _traceStart}ms")
         }
@@ -436,16 +580,15 @@ class TileStateEventSource @Inject constructor(
      */
     private suspend fun pollLoop(): SseResult {
         AppLog.d(TAG, "→ pollLoop()")
-        AppLog.d(TAG, "Starting poll loop (${POLL_INTERVAL_MS}ms interval)")
-        var firstAttempt = true
+        AppLog.d(TAG, "Starting poll loop (backoff 15s, 30s, 60s)")
+        var attempt = 0
         while (true) {
-            if (firstAttempt) {
-                firstAttempt = false
-            } else {
-                delay(POLL_INTERVAL_MS)
+            if (attempt > 0) {
+                delay(PollBackoff.delayMillis(attempt - 1))
             }
+            attempt++
             try {
-                repository.refreshStates()
+                repository.refreshStates(watchedItems.ifEmpty { null })
                     .onSuccess {
                         AppLog.d(TAG, "Poll: states refreshed — promoting back to SSE")
                         lastSuccessMillis = System.currentTimeMillis()
@@ -486,13 +629,12 @@ class TileStateEventSource @Inject constructor(
             if (topicEnd < 0) return
             val topic = data.substring(topicStart, topicEnd)
 
-            // Topic format: openhab/items/{itemName}/statechanged
-            val parts = topic.split("/")
-            if (parts.size < 4 || parts[3] != "statechanged") {
+            // openhab/items/{item}/statechanged, or openhab/items/{group}/{member}/statechanged for a
+            // group's own state (then the item is the group)
+            val itemName = ItemTopics.changedItem(topic) ?: run {
                 AppLog.d(TAG, "Non-statechanged topic: $topic")
                 return
             }
-            val itemName = parts[2]
 
             // Extract new state from payload
             val newState = extractNewState(data)
@@ -568,7 +710,10 @@ class TileStateEventSource @Inject constructor(
     private fun buildTopicFilter(): String {
         val items = watchedItems
         if (items.isEmpty()) return TOPIC_WILDCARD_FILTER
-        return items.joinToString(",") { "openhab/items/$it/statechanged" }
+        val groups = itemCache.get().orEmpty()
+            .flatMap { listOfNotNull(it.item.takeIf { i -> i.isGroup }?.name, it.valueItem?.takeIf { v -> v.isGroup }?.name) }
+            .toSet()
+        return ItemTopics.filterFor(items, groups)
     }
 
     private sealed interface SseEvent {

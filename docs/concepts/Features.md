@@ -72,7 +72,7 @@ Notes:
 - `action: "toggle"` / `"command"` do not override Color and Rollershutter routing; `"command"` does not override command options. `"toggle"` does bypass the rotary and choice picker.
 - `stateDescription.readOnly` doesn't block taps; only `Contact` is display-only.
 - `actionConfirmation` shows a Yes/No dialog before toggle/command and double-tap actions. Control screens open without confirmation.
-- While the tile is offline (no SSE event or successful poll within 60s) all slot taps do nothing. Mic and back still work.
+- Slot taps never wait for liveness. The dot is information only (green/red: SSE stream open or not; blinking: talking to the server); fixed commands and toggles are sent as soon as a network is available (retried for up to 15s).
 
 ![confirmation](../attachments/confirmation.png)
 
@@ -118,7 +118,7 @@ Details: [Tile Pages: Navigation Model](../reference/Tile%20Pages.md#navigation-
 ### Live updates and caching
 
 - SSE (`TileStateEventSource`) watches only the current page's items; changing page restarts SSE with the new filter. 30s event timeout, 1s reconnect, polling fallback every 15s after 3 quick failures.
-- On tile enter, states are refreshed inline for the current page only.
+- On tile enter, states are refreshed in the background for the current page only; the tile renders the cache first.
 - Tile config and item definitions are cached in memory (`ItemCache`) and on disk (`TileConfigDiskCache`) for warm starts. Config is re-fetched only on an explicit reload: phone **Sync to Watch**, watch **Reload Items**, or a `/openhab/reload` message. The watch doesn't poll for config changes.
 - A cold load fetches only the items the pages reference, max 3 requests at a time.
 - Icon bytes: LRU 100 entries. Composited images: LRU 128 entries. A failed icon shows "?" and retries after 5s.
@@ -262,7 +262,7 @@ The phone blocks **Sync to Watch** when phone and watch differ in major.minor ve
 | Watch is source of truth for settings | Settings belong to the device that uses them; phone is a remote editor, server backup is optional |
 | Concentric layout computed from screen size | Works on all round screen sizes |
 | Absolute overlay positioning in ProtoLayout | ProtoLayout has no grid/relative positioning |
-| Offline gating (taps disabled without an event in 60s) | Avoids commands against stale state; red dot shows it |
+| Taps are never gated on liveness; the dot is information only | A cold tile must send a command as soon as the network allows ([H28](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) |
 | SSE for the current page only | Push updates while the tile is visible, minimal traffic |
 | `LoadAction` for page navigation | Re-render without launching an Activity |
 | Disk cache + explicit reload | Instant warm start; config changes arrive on Sync / Reload |

@@ -12,7 +12,7 @@ import org.openhab.habdroid.wear.data.model.WearComplicationConfig
  * "Double-tap action routing" and Complications "Tap Behavior".
  */
 sealed interface TapTarget {
-    /** Nothing happens (offline, Contact display-only). */
+    /** Nothing happens (Contact display-only). */
     data object None : TapTarget
 
     /** Switch tile page; [confirm] routes through PageNavigationActivity. */
@@ -38,11 +38,13 @@ sealed interface TapTarget {
     data class Command(val cmd: String, val confirm: Boolean) : TapTarget
 }
 
-/** Routing for a tile slot tap. Mirrors the ordered rows of the tile routing table. */
-fun routeTileTap(tileItem: TileItem, isLive: Boolean): TapTarget {
+/**
+ * Routing for a tile slot tap. Mirrors the ordered rows of the tile routing table.
+ * Liveness (the red/green dot) deliberately plays no part: commands must not wait for a state refresh.
+ */
+fun routeTileTap(tileItem: TileItem): TapTarget {
     val item = tileItem.item
     return when {
-        !isLive -> TapTarget.None
         tileItem.isPageNavigation ->
             TapTarget.Navigate(tileItem.targetPage ?: TileItem.PAGE_MAIN, tileItem.needsConfirmation)
         item.isContact -> TapTarget.None
@@ -170,3 +172,26 @@ fun toggleCommand(itemType: String?, state: String?): String = when {
 fun iconResourceId(tileItem: TileItem): String =
     if (tileItem.isPageNavigation) "icon_nav_${tileItem.page}_${tileItem.slot}"
     else "icon_${tileItem.page}_${tileItem.slot}"
+
+/**
+ * Retry schedule for a fixed command or toggle that fails because there is no network yet
+ * (cold tile open, Wi-Fi/Bluetooth handover). Delays 1s, 2s, 4s, ...; gives up once the next
+ * attempt would start later than [GIVE_UP_AFTER_MS] after the first one.
+ */
+object CommandRetryPolicy {
+    const val GIVE_UP_AFTER_MS = 15_000L
+    private const val FIRST_DELAY_MS = 1_000L
+
+    /**
+     * @param retryIndex 0 for the first retry
+     * @param elapsedMs time since the first attempt started
+     * @return delay before the next attempt, or null to give up
+     */
+    fun delayMillis(retryIndex: Int, elapsedMs: Long): Long? {
+        val delay = FIRST_DELAY_MS shl retryIndex.coerceIn(0, 10)
+        return if (elapsedMs + delay > GIVE_UP_AFTER_MS) null else delay
+    }
+
+    /** Only connectivity failures are retried; HTTP errors (4xx/5xx) are final. */
+    fun isRetryable(error: Throwable): Boolean = error is java.io.IOException
+}

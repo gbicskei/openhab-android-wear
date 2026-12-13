@@ -20,6 +20,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -28,6 +31,7 @@ import org.openhab.habdroid.wear.data.api.TileStateEventSource
 import org.openhab.habdroid.wear.util.AppLog
 import org.openhab.habdroid.wear.data.icon.IconCompositor
 import org.openhab.habdroid.wear.data.icon.IconResolver
+import org.openhab.habdroid.wear.data.icon.IconRetryPolicy
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.model.TileItem
 import org.openhab.habdroid.wear.data.repository.CredentialStore
@@ -66,6 +70,8 @@ class OpenHabTileService : TileService() {
 
     @Inject
     lateinit var tileStateEventSource: TileStateEventSource
+    @Inject
+    lateinit var serverActivityTracker: org.openhab.habdroid.wear.data.api.ServerActivityTracker
 
     @Inject
     lateinit var themeStore: org.openhab.habdroid.wear.data.repository.ThemeStore
@@ -85,6 +91,17 @@ class OpenHabTileService : TileService() {
     private var allTileItems: List<TileItem> = emptyList()
     /** Cache items for current page only (used for resource generation) */
     private var currentPageItems: List<TileItem> = emptyList()
+    /** Icon retries used in this tile visit / page (see [IconRetryPolicy]) */
+    private var iconRetryAttempt = 0
+    private var iconRetryJob: Job? = null
+    private var iconRetryPage: String? = null
+    @Volatile
+    private var selfUpdateRequested = false
+
+    /** Coalesces SSE-triggered tile updates to at most one per 2s */
+    private val sseUpdateCoalescer by lazy {
+        UpdateCoalescer(serviceScope, 2_000L, System::currentTimeMillis) { requestSelfUpdate() }
+    }
     /** Shared resource version */
     private var resourceVersion: String = "0"
 
@@ -102,6 +119,11 @@ class OpenHabTileService : TileService() {
             val now = System.currentTimeMillis()
             val sinceLastRequest = now - tileStateEventSource.lastTileRequestMillis
             tileStateEventSource.lastTileRequestMillis = now
+            // Our own updates (SSE, icon retry, enter refresh) must not extend the live window;
+            // only requests from the platform/user do.
+            val ownUpdate = selfUpdateRequested
+            selfUpdateRequested = false
+            if (!ownUpdate) tileStateEventSource.noteActivity()
             AppLog.d("TileNav", "currentPage=$currentPage lastClickableId=${requestParams.currentState.lastClickableId} sinceLastRequest=${sinceLastRequest}ms")
 
             // Determine which page to show.
@@ -126,6 +148,26 @@ class OpenHabTileService : TileService() {
                 currentPage
             }
             tilePreferenceStore.setCurrentPage(effectivePage)
+            // Some devices (seen on a Galaxy Watch, Wear OS 5) never deliver enter/leave events to
+            // this tile. A request from the platform or a tap is then the only sign that the tile is
+            // on screen: start (or re-arm) the live session from it. The live-window rules (screen
+            // off, 60s idle, 10 min max) still end it.
+            if (shouldStartImplicitSession(
+                    ownUpdate = ownUpdate,
+                    tileVisible = tileStateEventSource.tileVisible,
+                    sessionExpired = tileStateEventSource.sessionExpired,
+                    screenInteractive = isScreenInteractive()
+                )
+            ) {
+                AppLog.d("TileNav", "implicit enter (request without live session) → starting live session")
+                tileStateEventSource.tileVisible = true
+                tileStateEventSource.beginSession()
+            }
+            if (iconRetryPage != effectivePage) {
+                // Page change: fresh retry budget
+                iconRetryPage = effectivePage
+                resetIconRetries()
+            }
 
             // Load all items for resources, filter current page for layout
             val t1 = System.currentTimeMillis()
@@ -133,24 +175,14 @@ class OpenHabTileService : TileService() {
             val t2 = System.currentTimeMillis()
             AppLog.d("TileNav", "getAvailableTileItems: ${t2-t1}ms, ${allItems.size} items, cache=${allItems.isNotEmpty()}")
 
-            // If states are stale (warm start from disk or after process restart), refresh now —
-            // scoped to the current page's items so we don't fetch every item on every page.
+            // Render first, refresh after: stale states (warm start from disk or after process restart)
+            // are drawn dimmed from cache right away; the page refresh runs in the background and
+            // requests an update when done.
             if (!itemCache.statesLoaded && allItems.isNotEmpty()) {
-                AppLog.d("TileNav", "States stale — refreshing inline")
-                val pageItemNames = buildWatchedItemsSet(itemsForPage(allItems, effectivePage))
-                repository.refreshStates(pageItemNames.ifEmpty { null })
-                    .onSuccess {
-                        allItems = itemCache.get() ?: allItems
-                        tileStateEventSource.lastSuccessMillis = System.currentTimeMillis()
-                        AppLog.d("TileNav", "Inline state refresh done")
-                    }
-                    .onFailure { e ->
-                        AppLog.w("TileNav", "Inline state refresh failed: ${e.message}")
-                    }
+                refreshPageStatesInBackground(buildWatchedItemsSet(itemsForPage(allItems, effectivePage)))
             }
 
             allTileItems = allItems
-            resourceVersion = System.currentTimeMillis().toString()
 
             val pageItems = allItems
                 .filter { it.page == effectivePage }
@@ -162,6 +194,11 @@ class OpenHabTileService : TileService() {
             val pageLayout = pageItems.firstOrNull()?.pageLayout ?: 7
 
             currentPageItems = pageItems
+            // Same icons → same version → the renderer skips the resources request.
+            // iconRetryAttempt changes the version on each icon retry so failed icons are re-requested.
+            resourceVersion = TileResourceVersion.compute(
+                pageItems.map { slotRender(it) }, themeColor, itemCache.statesLoaded, iconRetryAttempt
+            )
 
             AppLog.d("TileNav", "page=$effectivePage, pageItems=${pageItems.size}, layout=$pageLayout")
             val voiceEnabled = voicePreferenceStore.voiceCommandsEnabled.first()
@@ -175,24 +212,101 @@ class OpenHabTileService : TileService() {
             val tile = buildTile(pageItems, pageLayout, effectivePage, requestParams, voiceEnabled)
             AppLog.d("TileNav", "=== onTileRequest done: ${System.currentTimeMillis()-startTime}ms ===")
 
-            // Update watched items set and start SSE if tile is (or becomes) visible.
-            // onTileEnterEvent sets tileVisible=true, but the system doesn't guarantee it fires
-            // before the first onTileRequest after a process restart — so we also treat an empty
-            // lastClickableId as an implicit "tile is on screen" signal.
+            // Update the watched set; start live updates only if the tile is visible (set by a real
+            // enter signal or implicit enter) and its live window hasn't ended. Our own updates never start SSE.
             // Only watch the items on the currently visible page — watching every item on
             // every page floods the BT link (e.g. camera image items) with SSE traffic.
             if (pageItems.isNotEmpty()) {
                 val watchSet = buildWatchedItemsSet(pageItems)
                 tileStateEventSource.watchedItems = watchSet
-                if (tileStateEventSource.tileVisible) {
-                    tileStateEventSource.start {
-                        getUpdater(this@OpenHabTileService).requestUpdate(OpenHabTileService::class.java)
-                    }
+                if (tileStateEventSource.isLiveAllowed) {
+                    tileStateEventSource.start { sseUpdateCoalescer.request() }
                 }
             }
 
             tile
         }
+
+    /** Everything that determines how a slot's icon image looks (see [TileResourceVersion]). */
+    private fun slotRender(tileItem: TileItem): SlotRender {
+        val iconRef = tileItem.effectiveIcon
+        val displayItem = tileItem.displayItem
+        val state = displayItem.state
+        val iconState = if (itemCache.statesLoaded) {
+            if (tileItem.isPageNavigation) {
+                // Priority: valueItem state > own state > aggregate (if enabled)
+                val isActive = when {
+                    tileItem.valueItemName != null -> tileItem.isDisplayActive
+                    displayItem.state !in listOf("NULL", "UNDEF") -> tileItem.isDisplayActive
+                    tileItem.aggregateState -> {
+                        val targetPage = tileItem.targetPage
+                        targetPage != null && allTileItems
+                            .filter { it.page == targetPage && !it.isPageNavigation }
+                            .any { it.isDisplayActive }
+                    }
+                    else -> false
+                }
+                AppLog.d("TileNav", "NAV ${tileItem.item.name}: state=${displayItem.state} valueItem=${tileItem.valueItemName} aggregate=${tileItem.aggregateState} isActive=$isActive")
+                if (isActive) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
+                else org.openhab.habdroid.wear.data.icon.IconState.NEUTRAL
+            } else {
+                // Determine which item provides the COLOR state (ring/glow)
+                val colorSource = when {
+                    tileItem.valueDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.COLOR -> "primary"
+                    tileItem.doubleTapStateDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.COLOR -> "doubleTap"
+                    else -> null
+                }
+                when (colorSource) {
+                    "primary" -> {
+                        val result = tileItem.isDisplayActive
+                        AppLog.d("TileNav", "ITEM ${tileItem.item.name}: color from primary, isActive=$result")
+                        if (result) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
+                        else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
+                    }
+                    "doubleTap" -> {
+                        // Get doubleTap item state from cache
+                        val dblState = itemCache.getExtraItemState(tileItem.doubleTapItem!!)
+                            ?: itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }?.displayItem?.state
+                        val dblActive = dblState != null && (dblState == "ON" || dblState == "OPEN" || (dblState.toDoubleOrNull() ?: 0.0) > 0)
+                        AppLog.d("TileNav", "ITEM ${tileItem.item.name}: color from doubleTap(${tileItem.doubleTapItem}), state=$dblState, isActive=$dblActive")
+                        if (dblActive) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
+                        else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
+                    }
+                    else -> {
+                        AppLog.d("TileNav", "ITEM ${tileItem.item.name}: NEUTRAL (no color source)")
+                        org.openhab.habdroid.wear.data.icon.IconState.NEUTRAL
+                    }
+                }
+            }
+        } else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
+        // Key the resource ID by page/slot rather than item name. Multiple slots may
+        // reference the same item with different labels/commands; keying by item name
+        // would collide and make both buttons render the same (last-registered) image.
+        val resourceId = iconResourceId(tileItem)
+        val label = tileItem.effectiveLabel
+
+        // Determine state text: from whichever source has VALUE display
+        val stateText = when {
+            tileItem.isPageNavigation -> null
+            tileItem.valueDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.VALUE -> {
+                if (tileItem.isRangeControl) formatRangeState(displayItem)
+                else formatState(state)
+            }
+            tileItem.doubleTapStateDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.VALUE && tileItem.doubleTapItem != null -> {
+                // Get doubleTap item state for value display
+                val dblState = itemCache.getExtraItemState(tileItem.doubleTapItem)
+                    ?: itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }?.displayItem?.state
+                    ?: "NULL"
+                val dblItem = itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }
+                if (dblItem != null && dblItem.item.isRange) formatRangeState(dblItem.item)
+                else formatState(dblState)
+            }
+            else -> null
+        }
+
+
+        return SlotRender(resourceId, iconRef, state, iconState, label, stateText)
+    }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         serviceScope.future {
@@ -204,80 +318,13 @@ class OpenHabTileService : TileService() {
 
             // Load icons only for current page items (max 7)
             for (tileItem in currentPageItems) {
-                val iconRef = tileItem.effectiveIcon
-                val displayItem = tileItem.displayItem
-                val state = displayItem.state
-                val iconState = if (itemCache.statesLoaded) {
-                    if (tileItem.isPageNavigation) {
-                        // Priority: valueItem state > own state > aggregate (if enabled)
-                        val isActive = when {
-                            tileItem.valueItemName != null -> tileItem.isDisplayActive
-                            displayItem.state !in listOf("NULL", "UNDEF") -> tileItem.isDisplayActive
-                            tileItem.aggregateState -> {
-                                val targetPage = tileItem.targetPage
-                                targetPage != null && allTileItems
-                                    .filter { it.page == targetPage && !it.isPageNavigation }
-                                    .any { it.isDisplayActive }
-                            }
-                            else -> false
-                        }
-                        AppLog.d("TileNav", "NAV ${tileItem.item.name}: state=${displayItem.state} valueItem=${tileItem.valueItemName} aggregate=${tileItem.aggregateState} isActive=$isActive")
-                        if (isActive) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
-                        else org.openhab.habdroid.wear.data.icon.IconState.NEUTRAL
-                    } else {
-                        // Determine which item provides the COLOR state (ring/glow)
-                        val colorSource = when {
-                            tileItem.valueDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.COLOR -> "primary"
-                            tileItem.doubleTapStateDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.COLOR -> "doubleTap"
-                            else -> null
-                        }
-                        when (colorSource) {
-                            "primary" -> {
-                                val result = tileItem.isDisplayActive
-                                AppLog.d("TileNav", "ITEM ${tileItem.item.name}: color from primary, isActive=$result")
-                                if (result) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
-                                else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
-                            }
-                            "doubleTap" -> {
-                                // Get doubleTap item state from cache
-                                val dblState = itemCache.getExtraItemState(tileItem.doubleTapItem!!)
-                                    ?: itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }?.displayItem?.state
-                                val dblActive = dblState != null && (dblState == "ON" || dblState == "OPEN" || (dblState.toDoubleOrNull() ?: 0.0) > 0)
-                                AppLog.d("TileNav", "ITEM ${tileItem.item.name}: color from doubleTap(${tileItem.doubleTapItem}), state=$dblState, isActive=$dblActive")
-                                if (dblActive) org.openhab.habdroid.wear.data.icon.IconState.ACTIVE
-                                else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
-                            }
-                            else -> {
-                                AppLog.d("TileNav", "ITEM ${tileItem.item.name}: NEUTRAL (no color source)")
-                                org.openhab.habdroid.wear.data.icon.IconState.NEUTRAL
-                            }
-                        }
-                    }
-                } else org.openhab.habdroid.wear.data.icon.IconState.INACTIVE
-                // Key the resource ID by page/slot rather than item name. Multiple slots may
-                // reference the same item with different labels/commands; keying by item name
-                // would collide and make both buttons render the same (last-registered) image.
-                val resourceId = iconResourceId(tileItem)
-                val label = tileItem.effectiveLabel
-
-                // Determine state text: from whichever source has VALUE display
-                val stateText = when {
-                    tileItem.isPageNavigation -> null
-                    tileItem.valueDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.VALUE -> {
-                        if (tileItem.isRangeControl) formatRangeState(displayItem)
-                        else formatState(state)
-                    }
-                    tileItem.doubleTapStateDisplay == org.openhab.habdroid.wear.data.model.ValueDisplay.VALUE && tileItem.doubleTapItem != null -> {
-                        // Get doubleTap item state for value display
-                        val dblState = itemCache.getExtraItemState(tileItem.doubleTapItem)
-                            ?: itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }?.displayItem?.state
-                            ?: "NULL"
-                        val dblItem = itemCache.get()?.find { it.item.name == tileItem.doubleTapItem }
-                        if (dblItem != null && dblItem.item.isRange) formatRangeState(dblItem.item)
-                        else formatState(dblState)
-                    }
-                    else -> null
-                }
+                val render = slotRender(tileItem)
+                val iconRef = render.iconRef
+                val state = render.state
+                val iconState = render.iconState
+                val resourceId = render.resourceId
+                val label = render.label
+                val stateText = render.stateText
 
                 val rawBytes = iconResolver.resolve(iconRef, state)
                 val composited = if (rawBytes != null) {
@@ -321,12 +368,22 @@ class OpenHabTileService : TileService() {
 
             AppLog.d("TileNav", "=== onTileResourcesRequest done: ${System.currentTimeMillis()-resStart}ms ===")
 
-            // If any icons failed to load (network), schedule a retry after 5s
-            if (hasFailedIcons) {
-                AppLog.d("TileNav", "Some icons failed — scheduling retry in 5s")
-                serviceScope.launch {
-                    kotlinx.coroutines.delay(5000)
-                    requestSelfUpdate()
+            // Icons failed: retry with backoff (5s, 30s, 120s), only while the tile is visible,
+            // then stop until the next enter, page change or reload.
+            if (!hasFailedIcons) {
+                iconRetryAttempt = 0
+            } else if (tileStateEventSource.tileVisible) {
+                val delayMs = IconRetryPolicy.delayMillis(iconRetryAttempt)
+                if (delayMs == null) {
+                    AppLog.d("TileNav", "Icons failed — retries exhausted, waiting for next enter/page change")
+                } else {
+                    iconRetryAttempt++
+                    AppLog.d("TileNav", "Some icons failed — retry $iconRetryAttempt in ${delayMs}ms")
+                    iconRetryJob?.cancel()
+                    iconRetryJob = serviceScope.launch {
+                        kotlinx.coroutines.delay(delayMs)
+                        if (tileStateEventSource.tileVisible) requestSelfUpdate()
+                    }
                 }
             }
 
@@ -335,19 +392,50 @@ class OpenHabTileService : TileService() {
 
     override fun onTileEnterEvent(requestParams: EventBuilders.TileEnterEvent) {
         super.onTileEnterEvent(requestParams)
+        handleTileEnter()
+    }
+
+    /**
+     * Batched replacement for the deprecated enter/leave callbacks. Whether the platform sends the
+     * legacy messages, the batched events, or both depends on the device, so both paths feed the
+     * same idempotent handlers. The latest ENTER/LEAVE event decides the visibility.
+     */
+    override fun onRecentInteractionEventsAsync(
+        events: List<EventBuilders.TileInteractionEvent>
+    ): ListenableFuture<Void> {
+        val latest = events
+            .filter { it.eventType == EventBuilders.TileInteractionEvent.ENTER || it.eventType == EventBuilders.TileInteractionEvent.LEAVE }
+            .maxByOrNull { it.timestamp }
+        AppLog.d("TileNav", "onRecentInteractionEvents: ${events.size} events, latest=${latest?.eventType}")
+        when (latest?.eventType) {
+            EventBuilders.TileInteractionEvent.ENTER -> handleTileEnter()
+            EventBuilders.TileInteractionEvent.LEAVE -> handleTileLeave()
+        }
+        return super.onRecentInteractionEventsAsync(events)
+    }
+
+    private var lastEnterHandledMillis = 0L
+
+    private fun handleTileEnter() {
+        // The legacy and batched callbacks can both fire for one enter
+        val now = System.currentTimeMillis()
+        if (tileStateEventSource.tileVisible && now - lastEnterHandledMillis < 2_000L) return
+        lastEnterHandledMillis = now
         tileStateEventSource.tileVisible = true
+        tileStateEventSource.beginSession()
         AppLog.d("TileNav", "onTileEnterEvent — invalidating states")
+        resetIconRetries()
+        iconResolver.clearNegativeCache()
 
         // Re-register the FCM token when the tile is opened, so a token the binding rejected
         // as UNREGISTERED self-heals. Skips the network call when the token is unchanged.
         org.openhab.habdroid.wear.notification.FcmRegistrationWorker.scheduleIfNeeded(this)
 
-        // Invalidate states so the next onTileRequest fetches fresh states inline.
-        // No background refresh needed — onTileRequest's inline path handles it,
-        // avoiding a duplicate set of HTTP requests.
+        // Invalidate states so the next onTileRequest renders the cache dimmed and starts the
+        // background refresh (a single set of HTTP requests, see refreshPageStatesInBackground).
         itemCache.invalidateStates()
 
-        // Trigger onTileRequest which will do the inline state refresh + render
+        // Trigger onTileRequest: renders from cache at once
         requestSelfUpdate()
 
         // Start SSE for live updates (non-blocking, runs in background).
@@ -360,9 +448,7 @@ class OpenHabTileService : TileService() {
             val watchSet = buildWatchedItemsSet(pageItems.ifEmpty { allTileItems })
             tileStateEventSource.watchedItems = watchSet
 
-            tileStateEventSource.start {
-                getUpdater(this@OpenHabTileService).requestUpdate(OpenHabTileService::class.java)
-            }
+            tileStateEventSource.start { sseUpdateCoalescer.request() }
         }
     }
 
@@ -374,7 +460,14 @@ class OpenHabTileService : TileService() {
 
     override fun onTileLeaveEvent(requestParams: EventBuilders.TileLeaveEvent) {
         super.onTileLeaveEvent(requestParams)
+        handleTileLeave()
+    }
+
+    private fun handleTileLeave() {
+        stateRefreshJob?.cancel()
+        sseUpdateCoalescer.cancel()
         tileStateEventSource.tileVisible = false
+        iconRetryJob?.cancel()
         // Stop SSE/polling when tile is no longer visible
         tileStateEventSource.stop()
         // Reset to main so next time the user swipes to the tile it opens on the main page
@@ -383,8 +476,74 @@ class OpenHabTileService : TileService() {
         }
     }
 
+    private fun resetIconRetries() {
+        iconRetryJob?.cancel()
+        iconRetryAttempt = 0
+    }
+
+    private var stateRefreshJob: Job? = null
+    private var stateRefreshNames: Set<String> = emptySet()
+    private var networkChangeJob: Job? = null
+    private var statusDotJob: Job? = null
+
+    /** Redraws for status-dot changes; short window so a blink start isn't delayed much. */
+    private val statusDotCoalescer by lazy {
+        UpdateCoalescer(serviceScope, 300L, System::currentTimeMillis) { requestSelfUpdate() }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Default network changed while the tile is live (Bluetooth proxy → Wi-Fi handover):
+        // calls started on the old network are cancelled and retried at once on the new one.
+        networkChangeJob = serviceScope.launch {
+            tileStateEventSource.networkChanges.collect {
+                if (stateRefreshJob?.isActive == true || !itemCache.statesLoaded) {
+                    AppLog.d("TileNav", "Network changed — retrying state refresh now")
+                    stateRefreshJob?.cancel()
+                    refreshPageStatesInBackground(stateRefreshNames)
+                }
+            }
+        }
+        // Status dot: colour follows the SSE state, blinking follows server communication.
+        // Redraw only while the tile is on screen, so background traffic doesn't wake the tile.
+        statusDotJob = serviceScope.launch {
+            combine(tileStateEventSource.sseConnected, serverActivityTracker.busy) { connected, busy ->
+                statusDot(connected, busy)
+            }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { if (tileStateEventSource.tileVisible) statusDotCoalescer.request() }
+        }
+    }
+
+    override fun onDestroy() {
+        statusDotJob?.cancel()
+        networkChangeJob?.cancel()
+        super.onDestroy()
+    }
+
+    /** Refreshes the visible page's states without blocking the render, then re-renders. */
+    private fun refreshPageStatesInBackground(pageItemNames: Set<String>) {
+        stateRefreshNames = pageItemNames
+        if (stateRefreshJob?.isActive == true) return
+        stateRefreshJob = serviceScope.launch {
+            val start = System.currentTimeMillis()
+            AppLog.d("TileNav", "States stale — refreshing in background")
+            repository.refreshStates(pageItemNames.ifEmpty { null })
+                .onSuccess {
+                    tileStateEventSource.lastSuccessMillis = System.currentTimeMillis()
+                    AppLog.d("TileNav", "Background state refresh done: ${System.currentTimeMillis() - start}ms")
+                    requestSelfUpdate()
+                }
+                .onFailure { e ->
+                    AppLog.w("TileNav", "Background state refresh failed: ${e.message}")
+                }
+        }
+    }
+
     /** Request a tile update for internal refreshes (SSE, state changes, icon retry). */
     private fun requestSelfUpdate() {
+        selfUpdateRequested = true
         getUpdater(this).requestUpdate(OpenHabTileService::class.java)
     }
 
@@ -392,18 +551,10 @@ class OpenHabTileService : TileService() {
      * Build the set of item names to watch for SSE state changes.
      * Includes display items, action items, and Group members.
      */
-    private fun buildWatchedItemsSet(items: List<TileItem>): Set<String> {
-        val names = mutableSetOf<String>()
-        for (item in items) {
-            names.add(item.displayItemName)
-            item.commandItemName?.let { names.add(it) }
-            item.doubleTapItem?.let { names.add(it) }
-            // Include Group members so SSE picks up their state changes
-            item.item.members?.forEach { member -> names.add(member.name) }
-            item.valueItem?.members?.forEach { member -> names.add(member.name) }
-        }
-        return names
-    }
+    private fun buildWatchedItemsSet(items: List<TileItem>): Set<String> = watchedItemNames(items)
+
+    private fun isScreenInteractive(): Boolean =
+        (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
 
     private fun buildTile(items: List<TileItem>, pageLayout: Int, currentPage: String, requestParams: RequestBuilders.TileRequest, voiceEnabled: Boolean): TileBuilders.Tile {
         // Get screen dimensions for responsive layout
@@ -415,7 +566,12 @@ class OpenHabTileService : TileService() {
         val layout = if (items.isEmpty() && currentPage == TileItem.PAGE_MAIN) {
             buildEmptyState()
         } else {
-            buildPageLayout(items, pageLayout, currentPage, screenW, screenH, tileStateEventSource.isConnected, voiceEnabled)
+            buildPageLayout(
+                items, pageLayout, currentPage, screenW, screenH,
+                statusDot(tileStateEventSource.sseConnected.value, serverActivityTracker.busy.value),
+                supportsDynamicAnimation(requestParams.deviceConfiguration.rendererSchemaVersion),
+                voiceEnabled
+            )
         }
 
         val timeline = TimelineBuilders.Timeline.Builder()
@@ -433,7 +589,7 @@ class OpenHabTileService : TileService() {
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(resourceVersion)
             .setTileTimeline(timeline)
-            .setFreshnessIntervalMillis(30_000)
+            .setFreshnessIntervalMillis(0) // no periodic refresh: SSE and enter events drive updates
             .build()
     }
 
@@ -485,7 +641,7 @@ class OpenHabTileService : TileService() {
      * Buttons are positioned at absolute screen coordinates.
      * Title and mic are overlays that don't affect button positioning.
      */
-    private fun buildPageLayout(items: List<TileItem>, pageLayout: Int, currentPage: String, screenW: Float, screenH: Float, isLive: Boolean, voiceEnabled: Boolean): LayoutElementBuilders.LayoutElement {
+    private fun buildPageLayout(items: List<TileItem>, pageLayout: Int, currentPage: String, screenW: Float, screenH: Float, dot: StatusDot, animate: Boolean, voiceEnabled: Boolean): LayoutElementBuilders.LayoutElement {
         val title = if (currentPage == TileItem.PAGE_MAIN) "openHAB"
             else repository.pageLabels[currentPage]?.takeIf { it.isNotBlank() }
                 ?: currentPage.replaceFirstChar { it.uppercase() }
@@ -545,7 +701,7 @@ class OpenHabTileService : TileService() {
                             )
                             .build()
                     )
-                    .addContent(buildItemButton(tileItem, iconSize, btnSize, isLive))
+                    .addContent(buildItemButton(tileItem, iconSize, btnSize))
                     .build()
             )
         }
@@ -606,7 +762,7 @@ class OpenHabTileService : TileService() {
         if (showTitle) {
             val titleCenterX = screenW / 2f
             val titleCenterY = 22f
-            val dotColor = if (isLive) 0xFF4CAF50.toInt() else 0xFFF44336.toInt()
+            val dotColor = dot.color
             val dotSize = 5f
             val logoDisplaySize = 36f
             val dotX = titleCenterX + (logoDisplaySize / 2f) - dotSize  // right edge of logo
@@ -633,6 +789,7 @@ class OpenHabTileService : TileService() {
                         .setHeight(dp(dotSize))
                         .setModifiers(
                             ModifiersBuilders.Modifiers.Builder()
+                                .apply { if (dot.blinking) setOpacity(blinkOpacity(animate)) }
                                 .setBackground(
                                     ModifiersBuilders.Background.Builder()
                                         .setColor(argb(dotColor))
@@ -906,9 +1063,9 @@ class OpenHabTileService : TileService() {
             .build()
     }
 
-    private fun buildItemButton(tileItem: TileItem, iconSize: Float = 48f, boxSize: Float = iconSize + 4f, isLive: Boolean = true): LayoutElementBuilders.LayoutElement {
+    private fun buildItemButton(tileItem: TileItem, iconSize: Float = 48f, boxSize: Float = iconSize + 4f): LayoutElementBuilders.LayoutElement {
         val item = tileItem.item
-        val clickable = buildItemClickable(tileItem, isLive)
+        val clickable = buildItemClickable(tileItem)
 
         return LayoutElementBuilders.Box.Builder()
             .setWidth(dp(boxSize))
@@ -954,11 +1111,11 @@ class OpenHabTileService : TileService() {
      * Items with commandOptions → launch ChoicePickerActivity.
      * Switch/toggle items → launch TileActionReceiver (toggle/command).
      */
-    private fun buildItemClickable(tileItem: TileItem, isLive: Boolean): ModifiersBuilders.Clickable {
+    private fun buildItemClickable(tileItem: TileItem): ModifiersBuilders.Clickable {
         val item = tileItem.item
 
         // Routing decision lives in TapRouting.kt; this only maps the target to a Clickable.
-        return when (val target = routeTileTap(tileItem, isLive)) {
+        return when (val target = routeTileTap(tileItem)) {
             is TapTarget.Navigate -> {
                 if (target.confirm) {
                     // Needs confirmation → launch Activity for dialog
@@ -996,9 +1153,9 @@ class OpenHabTileService : TileService() {
                 }
             }
             is TapTarget.None -> {
-                // Offline or Contact item — display only, no action
+                // Contact item — display only, no action
                 ModifiersBuilders.Clickable.Builder()
-                    .setId(if (!isLive) "disabled_${item.name}" else "contact_${item.name}")
+                    .setId("contact_${item.name}")
                     .build()
             }
             is TapTarget.QuickAction -> {

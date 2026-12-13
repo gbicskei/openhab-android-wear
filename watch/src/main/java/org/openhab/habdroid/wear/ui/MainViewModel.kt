@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.CredentialStore
+import org.openhab.habdroid.wear.data.repository.NotConfiguredException
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.tile.OpenHabTileService
 import org.openhab.habdroid.wear.util.AppLog
@@ -52,6 +53,10 @@ class MainViewModel @Inject constructor(
     private val _serverOnline = MutableStateFlow<Boolean?>(null)
     val serverOnline: StateFlow<Boolean?> = _serverOnline.asStateFlow()
 
+    /** True when no credentials are stored (checked without any network call) */
+    private val _notConfigured = MutableStateFlow(false)
+    val notConfigured: StateFlow<Boolean> = _notConfigured.asStateFlow()
+
     init {
         checkServerConnection()
     }
@@ -62,7 +67,10 @@ class MainViewModel @Inject constructor(
             _serverOnline.value = null
             AppLog.d(TAG, "→ checkServerConnection()")
             val result = repository.ping()
-            _serverOnline.value = result.isSuccess
+            val notConfigured = result.exceptionOrNull() is NotConfiguredException
+            _notConfigured.value = notConfigured
+            // Not set up is not "offline": leave the dot in its neutral state
+            _serverOnline.value = if (notConfigured) null else result.isSuccess
             AppLog.d(TAG, "← checkServerConnection() online=${result.isSuccess}")
         }
     }
