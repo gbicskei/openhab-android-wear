@@ -218,7 +218,7 @@ It saves `serverUrl`/`username`/`password` and finishes. With no `url` it logs a
 
 ### GridPreviewActivity
 
-Debug view of the concentric reference grid:
+Debug view of the concentric reference grid (`debug` source set, debug builds only):
 
 ```bash
 adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity

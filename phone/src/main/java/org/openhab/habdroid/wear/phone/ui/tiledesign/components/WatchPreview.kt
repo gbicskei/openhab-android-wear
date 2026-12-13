@@ -648,8 +648,8 @@ private fun resolveIconUrl(iconName: String, iconBaseUrl: String?): String? {
             if (parts.size == 2) "https://api.iconify.design/${parts[0]}/${parts[1]}.svg" else null
         }
         iconName.startsWith("material:") -> {
-            val name = iconName.removePrefix("material:").replace("-", "_")
-            "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/$name/default/48px.svg"
+            val name = iconName.removePrefix("material:").replace("_", "-")
+            "https://api.iconify.design/material-symbols/$name.svg"
         }
         iconBaseUrl != null -> "${iconBaseUrl.trimEnd('/')}/icon/$iconName?format=svg"
         else -> null

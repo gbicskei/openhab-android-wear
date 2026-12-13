@@ -63,6 +63,7 @@ class SetupViewModel @Inject constructor(
                         username = saved.username,
                         password = "",
                         hasStoredPassword = saved.password.isNotBlank(),
+                        hasStoredServerUrl = saved.serverUrl.isNotBlank(),
                         passwordModifiedThisSession = false
                     )
                 }
@@ -587,6 +588,7 @@ class SetupViewModel @Inject constructor(
             it.copy(
                 hasUnsavedChanges = false,
                 hasStoredPassword = effectivePassword.isNotBlank(),
+                hasStoredServerUrl = it.hasStoredServerUrl || state.serverUrl.isNotBlank(),
                 configHasStoredPassword = effectiveConfigPassword.isNotBlank(),
                 configHasStoredApiToken = state.configApiToken.trim().isNotBlank(),
                 hasStoredGoogleTtsApiKey = credentialStore.hasGoogleTtsApiKey,
@@ -733,6 +735,8 @@ data class SetupUiState(
     val username: String = "",
     val password: String = "",
     val hasStoredPassword: Boolean = false,
+    /** A Main Server URL is saved; servers without Basic auth never have a stored password. */
+    val hasStoredServerUrl: Boolean = false,
     val passwordModifiedThisSession: Boolean = false,
     val connectionStatus: ConnectionStatus = ConnectionStatus.Idle,
     val errorMessage: String? = null,
@@ -777,12 +781,16 @@ data class SetupUiState(
     val canTest: Boolean get() = serverUrl.isNotBlank() && connectionStatus != ConnectionStatus.Testing
     val canTestConfig: Boolean get() = configServerUrl.isNotBlank() && configConnectionStatus != ConnectionStatus.Testing
     val canSave: Boolean get() = hasUnsavedChanges && saveStatus != SaveStatus.Testing && saveStatus != SaveStatus.Saving
-    val canSendToWatch: Boolean get() = (connectionStatus == ConnectionStatus.Success || hasStoredPassword) &&
-        watchStatus != WatchStatus.NotFound &&
-        watchStatus != WatchStatus.AppNotInstalled &&
-        watchStatus != WatchStatus.Unknown &&
-        syncResult != SyncResult.Sending &&
-        !watchVersionMismatch
+    val canSendToWatch: Boolean get() = sendToWatchBlockedReason == null && syncResult != SyncResult.Sending
+
+    /** Why Sync to Watch is disabled, or null when only a running send (or nothing) blocks it. */
+    val sendToWatchBlockedReason: String? get() = when {
+        watchStatus == WatchStatus.NotFound || watchStatus == WatchStatus.Unknown -> "Connect a watch"
+        watchStatus == WatchStatus.AppNotInstalled -> "Install wearOH on the watch"
+        watchVersionMismatch -> "Update the watch app"
+        connectionStatus != ConnectionStatus.Success && !hasStoredServerUrl -> "Configure the server"
+        else -> null
+    }
     val connectionTypeLabel: String? get() = when {
         watchStatus == WatchStatus.NotFound || watchStatus == WatchStatus.Unknown || watchStatus == WatchStatus.AppNotInstalled -> null
         watchNearby -> "Bluetooth"

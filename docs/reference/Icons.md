@@ -22,12 +22,12 @@ The reference is parsed by `IconResolver`:
 | `"light"` | openHAB classic (default) | `{server}/icon/light?format=svg&state={state}` |
 | `"oh:light"` | openHAB classic (explicit) | `{server}/icon/light?format=svg&state={state}` |
 | `"iconify:mdi:lightbulb"` | Iconify API | `https://api.iconify.design/mdi/lightbulb.svg` |
-| `"material:lightbulb"` | Google Material Symbols | `https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/lightbulb/default/48px.svg` |
+| `"material:lightbulb"` | Iconify (`material-symbols`), gstatic fallback on the watch | `https://api.iconify.design/material-symbols/lightbulb.svg` |
 
 Rules:
 
 - `iconify:` needs both set and name (`iconify:{set}:{name}`); otherwise the whole string is treated as an openHAB icon name.
-- `material:` names have `-` replaced by `_` for the gstatic URL.
+- `material:` names use `-` for Iconify (`_` is converted). Only the watch falls back to gstatic (`-` → `_`) if Iconify has no such icon.
 - openHAB icons are requested with the display item's state (`stateItem` if set) so the server can pick state variants.
 - openHAB icon URLs use the placeholder base `https://placeholder.openhab.org`; the authenticated `OkHttpClient` (`AuthInterceptor` + `ServerSelector`) rewrites it to the active server. Iconify and Material use a plain client without auth.
 - The phone icon picker offers three sources and stores them as `iconify:mdi:{name}`, `material:{name}`, or a plain openHAB name.
@@ -143,7 +143,8 @@ iconify:tabler:fan
 
 ### Google Material Symbols (`material:`)
 
-- Google Fonts static CDN, outlined style, 48px variant
+- Resolved through Iconify (`material-symbols`), the same source the phone picker shows, so style suffixes such as `-outline`, `-rounded` and `-sharp` work. Google Fonts serves styles as separate font families, so a gstatic URL with a suffix returns 404.
+- The watch falls back to the Google Fonts static CDN (outlined, 48px) for names Iconify doesn't know; the phone preview uses Iconify only.
 - Browse: https://fonts.google.com/icons
 
 ```

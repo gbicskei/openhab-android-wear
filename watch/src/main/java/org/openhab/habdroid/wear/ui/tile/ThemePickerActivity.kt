@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +34,7 @@ import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.data.repository.TileTheme
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
+import javax.inject.Named
 import androidx.hilt.navigation.compose.hiltViewModel
 
 /**
@@ -57,7 +59,8 @@ private const val THEME_PUBLISH_DEBOUNCE_MS = 300L
 @HiltViewModel
 class ThemePickerViewModel @Inject constructor(
     private val themeStore: ThemeStore,
-    private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter
+    private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
+    @Named("appScope") private val appScope: CoroutineScope
 ) : ViewModel() {
 
     private val themes = TileTheme.entries.toList()
@@ -84,28 +87,36 @@ class ThemePickerViewModel @Inject constructor(
 
     fun currentTheme(): TileTheme = themes[_selectedIndex.value]
 
+    /** Theme saved but not yet published to the DataItem; cleared once the debounced write has run. */
+    private var pendingTheme: TileTheme? = null
     private var publishJob: kotlinx.coroutines.Job? = null
 
     private fun save() {
         val theme = themes[_selectedIndex.value]
         viewModelScope.launch { themeStore.setTheme(theme) }
         // Every crown detent calls save(); publish to the DataItem only once the selection settles.
+        pendingTheme = theme
         publishJob?.cancel()
         publishJob = viewModelScope.launch {
             kotlinx.coroutines.delay(THEME_PUBLISH_DEBOUNCE_MS)
+            pendingTheme = null
             watchStatusWriter.writeTheme(theme.name)
         }
     }
 
+    /**
+     * Publishes a theme whose debounced write has not run yet. Uses the application scope because
+     * [viewModelScope] is already cancelled when [onCleared] runs.
+     */
+    internal fun flushPendingTheme() {
+        val theme = pendingTheme ?: return
+        pendingTheme = null
+        publishJob?.cancel()
+        appScope.launch { watchStatusWriter.writeTheme(theme.name) }
+    }
+
     override fun onCleared() {
-        // The debounced write is lost when the screen closes before it fires; publish it anyway.
-        if (publishJob?.isActive == true) {
-            publishJob?.cancel()
-            val theme = themes[_selectedIndex.value]
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                watchStatusWriter.writeTheme(theme.name)
-            }
-        }
+        flushPendingTheme()
     }
 }
 

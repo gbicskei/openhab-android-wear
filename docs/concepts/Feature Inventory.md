@@ -73,7 +73,7 @@ See [Watch App](../features/Watch%20App.md).
 | Settings: Voice, Notifications, Theme, Debug Mode status; changes written back to the settings DataItem | `SettingsActivity`, `WatchSettingsDataStore.updateSettings` |
 | About: version, user key, config version | `AboutActivity` |
 | ADB credential injection (debug builds only) | `DebugSetupActivity` (`watch/src/debug`) |
-| Grid preview debug screen | `GridPreviewActivity` |
+| Grid preview debug screen (debug builds only) | `GridPreviewActivity` (`watch/src/debug`) |
 | Debug logging, published to the phone in debug mode | `AppLog`, `DebugLogWriter` |
 
 ## Voice
@@ -185,6 +185,3 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 
 | Issue | Where |
 |-------|-------|
-| `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
-| Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |
-| Sync to Watch stays disabled without a stored Main Server password ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) E) | `SetupUiState.canSendToWatch` |

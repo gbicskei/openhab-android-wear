@@ -236,4 +236,4 @@ Security page (layout: 3):
 - Mic button only on main; back button on every sub-page.
 
 ## Debug tools
-`GridPreviewActivity` is a 3×3 grid visualizer for layout work (`adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity`). It is declared in the main manifest, so it ships in release builds too.
+`GridPreviewActivity` is a 3×3 grid visualizer for layout work (`adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity`). It lives in the `debug` source set and exists only in debug builds.

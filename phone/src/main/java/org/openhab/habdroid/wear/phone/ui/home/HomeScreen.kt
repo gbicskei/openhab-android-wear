@@ -196,6 +196,7 @@ fun HomeScreen(
                 SyncToWatchButton(
                     syncResult = uiState.syncResult,
                     canSync = uiState.canSendToWatch,
+                    blockedReason = uiState.sendToWatchBlockedReason,
                     onSync = viewModel::sendToWatch
                 )
             }
@@ -436,6 +437,7 @@ private fun ExpandableNavigationCard(
 private fun SyncToWatchButton(
     syncResult: SyncResult?,
     canSync: Boolean,
+    blockedReason: String?,
     onSync: () -> Unit
 ) {
     Button(
@@ -460,7 +462,14 @@ private fun SyncToWatchButton(
         Text("Sync to Watch")
     }
 
-    if (syncResult is SyncResult.Success) {
+    if (blockedReason != null) {
+        Text(
+            text = blockedReason,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    } else if (syncResult is SyncResult.Success) {
         Text(
             text = "Credentials & tile config synced",
             style = MaterialTheme.typography.bodySmall,

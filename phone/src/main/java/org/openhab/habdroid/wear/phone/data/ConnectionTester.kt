@@ -35,12 +35,13 @@ class ConnectionTester @Inject constructor(
             if (username.isNotBlank() && password.isNotBlank()) {
                 requestBuilder.header("Authorization", Credentials.basic(username, password))
             }
-            val response = okHttpClient.newCall(requestBuilder.build()).execute()
-            when {
-                response.isSuccessful -> Unit
-                response.code == 401 -> throw InvalidCredentialsException()
-                response.code == 404 -> throw ServerNotFoundException()
-                else -> throw ConnectionException("Server returned ${response.code}")
+            okHttpClient.newCall(requestBuilder.build()).execute().use { response ->
+                when {
+                    response.isSuccessful -> Unit
+                    response.code == 401 -> throw InvalidCredentialsException()
+                    response.code == 404 -> throw ServerNotFoundException()
+                    else -> throw ConnectionException("Server returned ${response.code}")
+                }
             }
         }
     }
@@ -71,11 +72,12 @@ class ConnectionTester @Inject constructor(
                 .header("Accept", "application/json")
                 .build()
 
-            val readResponse = okHttpClient.newCall(readRequest).execute()
-            when {
-                readResponse.code == 401 -> throw InvalidCredentialsException()
-                readResponse.code == 404 -> throw ServerNotFoundException()
-                !readResponse.isSuccessful -> throw ConnectionException("Read failed: ${readResponse.code}")
+            okHttpClient.newCall(readRequest).execute().use { readResponse ->
+                when {
+                    readResponse.code == 401 -> throw InvalidCredentialsException()
+                    readResponse.code == 404 -> throw ServerNotFoundException()
+                    !readResponse.isSuccessful -> throw ConnectionException("Read failed: ${readResponse.code}")
+                }
             }
 
             // Step 2: Test write access (POST + DELETE)
@@ -89,10 +91,11 @@ class ConnectionTester @Inject constructor(
                 .header("Content-Type", "application/json")
                 .build()
 
-            val writeResponse = okHttpClient.newCall(writeRequest).execute()
-            when {
-                writeResponse.code == 401 -> throw WriteNotAllowedException()
-                !writeResponse.isSuccessful -> throw WriteNotAllowedException()
+            okHttpClient.newCall(writeRequest).execute().use { writeResponse ->
+                when {
+                    writeResponse.code == 401 -> throw WriteNotAllowedException()
+                    !writeResponse.isSuccessful -> throw WriteNotAllowedException()
+                }
             }
 
             // Cleanup: delete the test entry
@@ -101,7 +104,7 @@ class ConnectionTester @Inject constructor(
                 .delete()
                 .apply { auth?.let { header("Authorization", it) } }
                 .build()
-            okHttpClient.newCall(deleteRequest).execute()
+            okHttpClient.newCall(deleteRequest).execute().use { }
         }
     }
 
@@ -116,12 +119,13 @@ class ConnectionTester @Inject constructor(
                 .post(payload.toRequestBody("application/json".toMediaType()))
                 .build()
 
-            val response = okHttpClient.newCall(request).execute()
-            when {
-                response.isSuccessful -> Unit
-                response.code == 400 -> throw ConnectionException("Invalid API key or request")
-                response.code == 403 -> throw ConnectionException("API key not authorized for Text-to-Speech API")
-                else -> throw ConnectionException("Google TTS API returned ${response.code}")
+            okHttpClient.newCall(request).execute().use { response ->
+                when {
+                    response.isSuccessful -> Unit
+                    response.code == 400 -> throw ConnectionException("Invalid API key or request")
+                    response.code == 403 -> throw ConnectionException("API key not authorized for Text-to-Speech API")
+                    else -> throw ConnectionException("Google TTS API returned ${response.code}")
+                }
             }
         }
     }
@@ -199,9 +203,10 @@ class ConnectionTester @Inject constructor(
             if (username.isNotBlank() && password.isNotBlank()) {
                 requestBuilder.header("Authorization", Credentials.basic(username, password))
             }
-            val response = okHttpClient.newCall(requestBuilder.build()).execute()
-            if (!response.isSuccessful) return@withContext null
-            val body = response.body?.string() ?: return@withContext null
+            val body = okHttpClient.newCall(requestBuilder.build()).execute().use { response ->
+                if (!response.isSuccessful) return@withContext null
+                response.body?.string() ?: return@withContext null
+            }
             // Extract runtimeInfo.version (not the top-level API "version")
             val versionRegex = """"runtimeInfo"\s*:\s*\{[^}]*"version"\s*:\s*"([^"]+)"""".toRegex()
             versionRegex.find(body)?.groupValues?.get(1)
@@ -218,10 +223,10 @@ class ConnectionTester @Inject constructor(
             .url("https://texttospeech.googleapis.com/v1/voices?key=$apiKey&languageCode=$languageCode")
             .build()
 
-        val response = okHttpClient.newCall(request).execute()
-        if (!response.isSuccessful) return@withContext emptyList()
-
-        val body = response.body?.string() ?: return@withContext emptyList()
+        val body = okHttpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@withContext emptyList()
+            response.body?.string() ?: return@withContext emptyList()
+        }
         val nameRegex = """"name"\s*:\s*"([^"]+)"""".toRegex()
         nameRegex.findAll(body)
             .map { it.groupValues[1] }
@@ -265,8 +270,7 @@ class ConnectionTester @Inject constructor(
                 .header("Accept", "application/json")
                 .build()
 
-            val response = okHttpClient.newCall(request).execute()
-            response.isSuccessful
+            okHttpClient.newCall(request).execute().use { it.isSuccessful }
         } catch (_: Exception) {
             false
         }
