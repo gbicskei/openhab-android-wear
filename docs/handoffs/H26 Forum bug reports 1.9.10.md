@@ -164,7 +164,7 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 
 ## Resolution (bundle P: C, D, E on `fix/bundle-p`)
 
-A, B and F belong to bundle C, so the status stays `open` until that bundle lands.
+A, B and F belong to bundle C (not touched here), so the status stays `open` until that bundle lands. Per item: A, B, F open (bundle C); C, D, E as below.
 
 | Item | Status | Commit | Summary |
 |------|--------|--------|---------|
@@ -177,3 +177,5 @@ Manual checks still needed:
 - C: pick a Material icon with `-rounded`/`-sharp`/`-outline`, sync, and check the tile on the watch and the phone preview.
 - D: run 3+ searches in the picker; icons should render. If any stay as letters, send the `IconPicker`/`IconifyIcons` log lines so the cause can be recorded here.
 - E: with a Main Server without a password, restart the phone app; Sync to Watch should be enabled without pressing Test Connection.
+
+Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests, 0 failures); both apps assembleDebug/assembleRelease build.

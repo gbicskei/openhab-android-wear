@@ -120,12 +120,23 @@ Fix:
 2. Add M1's points 1–4 to H24 (handoff only, no code).
 3. Build + tests as before; set R02 to `done` with an item → commit table.
 
-## Resolution (branch `fix/bundle-p`)
+## Resolution (bundle P, branch `fix/bundle-p`)
 
-| Item | Status | Summary |
-|------|--------|---------|
-| M2 | done | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
-| M3 | done | `AssistantSetupViewModel.test()`: listener registration, send and await share one 5s timeout; `register()` rethrows `CancellationException`. No unit test: needs the static `Wearable` client |
-| M4 | done | Connection screen: "Synced" only for `SyncResult.Success`; `SyncResult.Error` rendered under the button; button disabled on `watchVersionMismatch`. UI only, no unit test; manual check on phone |
-| M5 | done | `ConnectionTester`: every `execute()` in `testConnection`, `testConfigConnection`, `testGoogleTts`, `fetchOpenHabVersion`, `fetchGoogleVoices`, `checkFcmReady` wrapped in `.use { }`. Tests: `ConnectionTesterResponseTest`. `playTestVoice` is still unclosed (not in R02's list) |
-| GridPreviewActivity | done | Moved to `watch/src/debug` (source and manifest entry); Known Issues row removed |
+Status stays `open`: bundle P covers M2–M5 and `GridPreviewActivity` (all done below). M6 bullets 2–3 and the nits are outside bundle P and not done.
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| M2 | done | `6056857` | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
+| M3 | done | `e16e429` | `AssistantSetupViewModel.test()`: listener registration, send and await share one 5s timeout; `register()` rethrows `CancellationException`. No unit test: needs the static `Wearable` client |
+| M4 | done | `275640d` | Connection screen: "Synced" only for `SyncResult.Success`; `SyncResult.Error` rendered under the button; button disabled on `watchVersionMismatch`. UI only, no unit test; manual check on phone |
+| M5 | done | `9693956` | `ConnectionTester`: every `execute()` in `testConnection`, `testConfigConnection`, `testGoogleTts`, `fetchOpenHabVersion`, `fetchGoogleVoices`, `checkFcmReady` wrapped in `.use { }`. Tests: `ConnectionTesterResponseTest`. `playTestVoice` is still unclosed (not in R02's list) |
+| GridPreviewActivity | done | `5efeb8e` | Moved to `watch/src/debug` (source and manifest entry); Known Issues row removed |
+
+
+Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests, 0 failures); both apps assembleDebug/assembleRelease build.
+
+Manual checks still needed:
+- M2: change the theme in the picker and leave at once; the watch should get the new theme.
+- M3: with the watch unreachable, open the assistant check; it must stop after about 5s.
+- M4: sync while blocked or failed; the Connection screen must show the error, not "Synced".
+- GridPreviewActivity: not present in a release build of the watch app.
