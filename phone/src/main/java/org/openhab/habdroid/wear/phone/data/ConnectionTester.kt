@@ -143,10 +143,10 @@ class ConnectionTester @Inject constructor(
             .post(payload.toRequestBody("application/json".toMediaType()))
             .build()
 
-        val response = okHttpClient.newCall(request).execute()
-        if (!response.isSuccessful) throw ConnectionException("TTS API returned ${response.code}")
-
-        val body = response.body?.string() ?: throw ConnectionException("Empty response")
+        val body = okHttpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw ConnectionException("TTS API returned ${response.code}")
+            response.body?.string() ?: throw ConnectionException("Empty response")
+        }
         val contentRegex = """"audioContent"\s*:\s*"([^"]+)"""".toRegex()
         val audioBase64 = contentRegex.find(body)?.groupValues?.get(1)
             ?: throw ConnectionException("No audio in response")
