@@ -125,3 +125,4 @@ Fix:
 | Item | Status | Summary |
 |------|--------|---------|
 | M2 | done | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
+| M3 | done | `AssistantSetupViewModel.test()`: listener registration, send and await share one 5s timeout; `register()` rethrows `CancellationException`. No unit test: needs the static `Wearable` client |
