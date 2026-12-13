@@ -261,4 +261,58 @@ class TapRoutingTest {
         val b = iconResourceId(TileItem(item = item(), page = "main", slot = 2, action = "page:lights"))
         assert(a != b)
     }
+
+    // ---- R01 F16: gaps ----
+    @Test fun tile4_groupDimmerIsRotary() =
+        assertEquals(TapTarget.Rotary, route(tile(item = item(type = "Group", groupType = "Dimmer", state = "40"))))
+    @Test fun tile7_commandOptionsBeatConfirmation() =
+        assertEquals(
+            TapTarget.ChoicePicker,
+            route(tile(item = item(type = "String", options = listOf("A")), needsConfirmation = true))
+        )
+    @Test fun primary_confirmCommandWithoutValueToggles() =
+        assertEquals(TapTarget.Toggle(true), primary(action = "command", cmd = null, confirm = true))
+    @Test fun comp_contactShowsDetail() =
+        assertEquals(TapTarget.Detail, comp(item(type = "Contact", state = "OPEN")))
+    @Test fun comp_readOnlyMinMaxShowsDetail() =
+        assertEquals(
+            TapTarget.Detail,
+            comp(item(type = "Number", stateDescription = StateDescription(minimum = 0.0, maximum = 10.0, isReadOnly = true)))
+        )
+    @Test fun complement_colorAndShutterRouteThroughQuickAction() {
+        assertEquals(TapTarget.QuickAction, route(tile(item = item(type = "Color"), complementAction = true)))
+        assertEquals(TapTarget.QuickAction, route(tile(item = item(type = "Rollershutter"), complementAction = true)))
+    }
+    @Test fun complement_validOnlyForDimmerColorShutter() {
+        for (type in listOf("Dimmer", "Color", "Rollershutter")) {
+            val t = tile(item = item(type = type), complementAction = true)
+            assertEquals(type, true, t.hasComplementAction)
+            assertEquals(type, "toggle", t.complementDoubleTapAction)
+        }
+        for (type in listOf("Switch", "String", "Number")) {
+            assertEquals(type, false, tile(item = item(type = type), complementAction = true).hasComplementAction)
+        }
+        // A doubleTapItem disables the complement
+        assertEquals(false, tile(item = item(type = "Color"), complementAction = true, doubleTapItem = "X").hasComplementAction)
+    }
+    @Test fun complement_singleTapOpensTheTypeControl() {
+        // routeQuickActionPrimary -> AutoControl, resolved in tile order
+        assertEquals(TapTarget.ColorPicker, routeAutoControl(item(type = "Color"), false, tileOrder = true))
+        assertEquals(TapTarget.RollerShutter, routeAutoControl(item(type = "Rollershutter"), false, tileOrder = true))
+        assertEquals(TapTarget.Rotary, routeAutoControl(item(type = "Dimmer"), false, tileOrder = true))
+    }
+
+    // ---- R01 F14: complement + Auto resolves in tile order ----
+    @Test fun complement_dimmerWithOptionsOpensRotaryLikeTile() {
+        val dimmer = item(type = "Dimmer", state = "40", options = listOf("0", "50", "100"))
+        // Tile without double tap opens the rotary control ...
+        assertEquals(TapTarget.Rotary, route(tile(item = dimmer)))
+        // ... and so does the complement slot's single tap
+        assertEquals(TapTarget.Rotary, routeAutoControl(dimmer, requireToggleable = false, tileOrder = true))
+    }
+    @Test fun auto_defaultOrderUnchangedForDoubleTapItems() =
+        assertEquals(
+            TapTarget.ChoicePicker,
+            routeAutoControl(item(type = "Dimmer", options = listOf("0", "100")), requireToggleable = false)
+        )
 }

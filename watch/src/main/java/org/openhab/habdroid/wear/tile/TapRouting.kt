@@ -128,8 +128,11 @@ fun routeQuickActionSecondary(
  *
  * @param requireToggleable when true (item fetched from the server) a non-toggleable item falls back
  *   to [TapTarget.Rotary]; when false (item from the tile cache) it falls back to a toggle.
+ * @param tileOrder resolve in the order of [routeTileTap] (range before command options), so the
+ *   single tap of a complement slot opens the same control as the slot would without a double tap.
  */
-fun routeAutoControl(item: Item, requireToggleable: Boolean): TapTarget = when {
+fun routeAutoControl(item: Item, requireToggleable: Boolean, tileOrder: Boolean = false): TapTarget = when {
+    tileOrder && item.isRange -> TapTarget.Rotary
     item.type == "Color" -> TapTarget.ColorPicker
     item.type == "Rollershutter" -> TapTarget.RollerShutter
     item.commandDescription?.commandOptions?.isNotEmpty() == true -> TapTarget.ChoicePicker

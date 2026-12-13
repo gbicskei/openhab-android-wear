@@ -1272,7 +1272,14 @@ class OpenHabTileService : TileService() {
                         .build()
                 }
             }
-            else -> error("Unexpected tile tap target $target")
+            // routeTileTap never produces these (complication / quick-action targets). Render a
+            // display-only button instead of failing the whole tile.
+            TapTarget.ToggleControl, TapTarget.Detail, TapTarget.AutoControl -> {
+                AppLog.w("TileNav", "Unexpected tile tap target $target for ${item.name}, rendering display-only")
+                ModifiersBuilders.Clickable.Builder()
+                    .setId("unrouted_${item.name}")
+                    .build()
+            }
         }
     }
 

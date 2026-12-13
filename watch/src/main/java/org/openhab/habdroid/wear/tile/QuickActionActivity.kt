@@ -121,23 +121,24 @@ class QuickActionActivity : ComponentActivity() {
 
         Log.d(TAG, "Primary: action=$primaryAction, command=$fixedCommand, confirm=$needsConfirmation")
 
-        val target = routeQuickActionPrimary(
-            action = primaryAction,
-            fixedCommand = fixedCommand,
-            needsConfirmation = needsConfirmation,
-            isToggleableItem = isToggleableItem(itemName),
-            isRangeItem = isRangeItem(itemName),
-            isComplementSlot = intent.getBooleanExtra(EXTRA_COMPLEMENT_SLOT, false)
-        )
+        val isComplementSlot = intent.getBooleanExtra(EXTRA_COMPLEMENT_SLOT, false)
+        // Route at execution time: after a confirmation the item type comes from the cache as it is
+        // when the user taps Yes (it may have loaded while the dialog was open).
+        val route = {
+            routeQuickActionPrimary(
+                action = primaryAction,
+                fixedCommand = fixedCommand,
+                needsConfirmation = needsConfirmation,
+                isToggleableItem = isToggleableItem(itemName),
+                isRangeItem = isRangeItem(itemName),
+                isComplementSlot = isComplementSlot
+            )
+        }
         if (needsConfirmation) {
-            showConfirmation(label) {
-                performTarget(itemName, target)
-                // Old behaviour: confirmed primary action always refreshed the tile and closed.
-                requestTileUpdate()
-                finish()
-            }
+            // performTarget refreshes the tile and finishes for every target
+            showConfirmation(label) { performTarget(itemName, route(), tileOrder = isComplementSlot) }
         } else {
-            performTarget(itemName, target)
+            performTarget(itemName, route(), tileOrder = isComplementSlot)
         }
         Log.d(TAG, "← executePrimaryAction() ${System.currentTimeMillis() - _traceStart}ms")
     }
@@ -169,7 +170,10 @@ class QuickActionActivity : ComponentActivity() {
     }
 
     /** Executes a routed [TapTarget]: toggle / fixed command, or open the control for the item type. */
-    private fun performTarget(itemName: String, target: TapTarget) {
+    /**
+     * @param tileOrder resolve an auto control in tile routing order (complement slot single tap)
+     */
+    private fun performTarget(itemName: String, target: TapTarget, tileOrder: Boolean = false) {
         when (target) {
             is TapTarget.Toggle -> {
                 executeToggle(itemName)
@@ -181,7 +185,7 @@ class QuickActionActivity : ComponentActivity() {
                 requestTileUpdate()
                 finish()
             }
-            else -> openControlActivity(itemName)
+            else -> openControlActivity(itemName, tileOrder)
         }
     }
 
@@ -214,7 +218,7 @@ class QuickActionActivity : ComponentActivity() {
         }
     }
 
-    private fun openControlActivity(itemName: String) {
+    private fun openControlActivity(itemName: String, tileOrder: Boolean = false) {
         val _traceStart = System.currentTimeMillis()
         Log.d(TAG, "→ openControlActivity()")
         val cachedItem = itemCache.get()?.find { it.item.name == itemName }
@@ -228,7 +232,7 @@ class QuickActionActivity : ComponentActivity() {
             return
         }
 
-        val activityClass = when (routeAutoControl(item, requireToggleable = false)) {
+        val activityClass = when (routeAutoControl(item, requireToggleable = false, tileOrder = tileOrder)) {
             TapTarget.ColorPicker -> org.openhab.habdroid.wear.ui.control.ColorPickerActivity::class.java
             TapTarget.RollerShutter -> org.openhab.habdroid.wear.ui.control.RollerShutterActivity::class.java
             TapTarget.ChoicePicker -> org.openhab.habdroid.wear.ui.control.ChoicePickerActivity::class.java
@@ -237,6 +241,7 @@ class QuickActionActivity : ComponentActivity() {
                 // Fallback: toggle
                 executeToggle(itemName)
                 requestTileUpdate()
+                finish()
                 Log.d(TAG, "← openControlActivity() ${System.currentTimeMillis() - _traceStart}ms")
                 return
             }

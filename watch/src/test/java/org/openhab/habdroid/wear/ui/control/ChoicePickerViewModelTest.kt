@@ -206,4 +206,32 @@ class ChoicePickerViewModelTest {
         assertFalse(vm.state.value.isLoading)
         assertEquals("Not found", vm.state.value.error)
     }
+
+    @Test
+    fun `slow send ignores a second selection until the first completes`() = runTest {
+        coEvery { repository.getItem("Scene") } returns Result.success(
+            Item(
+                name = "Scene", type = "String", state = "Morning",
+                commandDescription = CommandDescription(
+                    commandOptions = listOf(
+                        CommandOption(command = "Evening", label = "Evening"),
+                        CommandOption(command = "Night", label = "Night")
+                    )
+                )
+            )
+        )
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        coEvery { repository.sendCommand("Scene", "Evening") } coAnswers { gate.await(); Result.success(Unit) }
+        val vm = createViewModel()
+        vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
+        // Send is in flight: the screen must not report completion yet
+        assertTrue(vm.state.value.isSending)
+        assertFalse(vm.state.value.isDone)
+        vm.selectOption(ChoiceOption(command = "Night", label = "Night"))
+        coVerify(exactly = 0) { repository.sendCommand("Scene", "Night") }
+        gate.complete(Unit)
+        assertTrue(vm.state.value.isDone)
+        assertFalse(vm.state.value.isSending)
+        assertEquals("Evening", vm.state.value.currentValue)
+    }
 }
