@@ -283,7 +283,7 @@ class OpenHabTileService : TileService() {
         // reference the same item with different labels/commands; keying by item name
         // would collide and make both buttons render the same (last-registered) image.
         val resourceId = iconResourceId(tileItem)
-        val label = tileItem.effectiveLabel
+        val label = resolveSlotLabel(tileItem, repository.pageLabels)
 
         // Determine state text: from whichever source has VALUE display
         val stateText = when {
@@ -305,7 +305,7 @@ class OpenHabTileService : TileService() {
         }
 
 
-        return SlotRender(resourceId, iconRef, state, iconState, label, stateText)
+        return SlotRender(resourceId, iconRef, state, iconState, label, stateText, tileItem.hideLabel)
     }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
@@ -329,11 +329,11 @@ class OpenHabTileService : TileService() {
                 val rawBytes = iconResolver.resolve(iconRef, state)
                 val composited = if (rawBytes != null) {
                     val format = iconResolver.detectFormat(rawBytes)
-                    iconCompositor.composite(rawBytes, format, iconState, themeColor, label, stateText)
+                    iconCompositor.composite(rawBytes, format, iconState, themeColor, label, stateText, render.hideLabel)
                 } else null
 
                 val imageBytes = composited
-                    ?: iconCompositor.fallback(iconState, themeColor, label, stateText)
+                    ?: iconCompositor.fallback(iconState, themeColor, label, stateText, render.hideLabel)
 
                 if (imageBytes != null) {
                     resources.addIdToImageMapping(

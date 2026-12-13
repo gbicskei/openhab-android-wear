@@ -363,7 +363,8 @@ class OpenHabRepository @Inject constructor(
                     doubleTapCommand = config.doubleTapCommand,
                     doubleTapConfirmation = config.doubleTapConfirmation,
                     doubleTapStateDisplay = org.openhab.habdroid.wear.data.model.ValueDisplay.fromString(config.doubleTapStateDisplay),
-                    complementAction = config.complementAction
+                    complementAction = config.complementAction,
+                    hideLabel = config.hideLabel
                 )
             }
         }.sorted()

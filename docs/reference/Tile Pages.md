@@ -192,7 +192,7 @@ After a command from `TileActionReceiver`, the cache is updated optimistically (
 |-------|-------|----------|
 | Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the dimmed render and the background refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
 | Disk | `TileConfigDiskCache` | `tile_config_cache.json` + `tile_config_version.txt` in `filesDir`. Loaded on process restart (warm start) before any network call. States from disk are treated as stale. |
-| Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load (not used for rendering). |
+| Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load. Used as the label of navigation buttons that have no item and no label (`resolveSlotLabel`). |
 
 Config is only re-fetched on an explicit reload, which clears memory and disk cache and runs a cold load:
 

@@ -1,5 +1,6 @@
 package org.openhab.habdroid.wear.data.icon
 
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -138,5 +139,13 @@ class IconCompositorTest {
         val result = compositor.composite(svg, IconFormat.SVG, state = IconState.ACTIVE, themeColor = themeAmber)
 
         assertNotNull("Valid SVG with different viewBox should still produce output", result)
+    }
+
+    // --- hideLabel ---
+
+    @Test
+    fun `cache key includes hideLabel`() {
+        fun key(hide: Boolean) = IconCompositor.CompositeKey(1, IconFormat.SVG, IconState.ACTIVE, themeAmber, "Lamp", null, hide)
+        assertNotEquals(key(false), key(true))
     }
 }

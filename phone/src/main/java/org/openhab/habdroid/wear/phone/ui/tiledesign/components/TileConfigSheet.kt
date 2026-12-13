@@ -93,6 +93,7 @@ fun TileConfigSheet(
     var doubleTapConfirmation by remember(slot) { mutableStateOf(slot.doubleTapConfirmation) }
     var doubleTapStateDisplay by remember(slot) { mutableStateOf(slot.doubleTapStateDisplay) }
     var complementAction by remember(slot) { mutableStateOf(slot.complementAction) }
+    var showLabel by remember(slot) { mutableStateOf(!slot.hideLabel) }
     var targetPage by remember(slot) {
         mutableStateOf(
             (slot.action as? SlotAction.Navigate)?.targetPage ?: pageNames.firstOrNull() ?: "main"
@@ -165,6 +166,15 @@ fun TileConfigSheet(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Show label", style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = showLabel, onCheckedChange = { showLabel = it })
+                }
 
                 OutlinedTextField(
                     value = icon,
@@ -505,7 +515,8 @@ fun TileConfigSheet(
                                 doubleTapCommand = doubleTapCommand.ifBlank { null },
                                 doubleTapConfirmation = if (doubleTapItem.isBlank()) false else doubleTapConfirmation,
                                 doubleTapStateDisplay = if (doubleTapItem.isBlank()) StateDisplay.NONE else doubleTapStateDisplay,
-                                complementAction = if (doubleTapItem.isNotBlank()) false else complementAction
+                                complementAction = if (doubleTapItem.isNotBlank()) false else complementAction,
+                                hideLabel = !showLabel
                             )
                         )
                     }

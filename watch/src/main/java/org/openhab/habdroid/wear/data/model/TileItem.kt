@@ -54,7 +54,9 @@ data class TileItem(
      * primary action: e.g. if primary is toggle, double-tap opens the control activity, and vice versa.
      * Only valid for Dimmer, Color, and Rollershutter items.
      */
-    val complementAction: Boolean = false
+    val complementAction: Boolean = false,
+    /** If true, the tile button shows no label and the icon uses the freed space */
+    val hideLabel: Boolean = false
 ) : Comparable<TileItem> {
     override fun compareTo(other: TileItem): Int = slot.compareTo(other.slot)
 

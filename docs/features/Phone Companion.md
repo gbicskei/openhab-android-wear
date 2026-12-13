@@ -108,7 +108,7 @@ MDI and Material result pages load in one Iconify batch request (`/{prefix}.json
 `TileConfigSheet` (bottom sheet "Slot {n}"):
 
 - **Position**: chips 1..layout; tapping another number swaps with that slot.
-- **Appearance**: Label, Icon (opens icon picker), State Display Color / Value / None (not for navigation).
+- **Appearance**: Label, "Show label" switch (off sets `hideLabel`, the button shows only the icon), Icon (opens icon picker), State Display Color / Value / None (not for navigation).
 - **Action**: Type = Auto (detect from item) / Toggle (only for Switch, Dimmer, Color, Rollershutter, Group) / Fixed Command / Navigate to Page. Command field for Fixed Command; Target Page for navigation (excludes current page and `complications`). **Confirmation** ("Ask before executing"). **Aggregate State** for navigation ("Active if any target page item is on").
 - **Advanced** (non-navigation): Action Item, State Item ("Same as primary" when empty), Invert State.
 - **Double Tap** (non-navigation):

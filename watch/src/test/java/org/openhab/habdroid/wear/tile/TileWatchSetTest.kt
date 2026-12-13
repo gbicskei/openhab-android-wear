@@ -47,4 +47,38 @@ class TileWatchSetTest {
         assertFalse(shouldStartImplicitSession(ownUpdate = false, tileVisible = true, sessionExpired = false, screenInteractive = true))
         assertFalse(shouldStartImplicitSession(ownUpdate = false, tileVisible = false, sessionExpired = false, screenInteractive = false))
     }
+
+    // --- resolveSlotLabel ---
+
+    @Test
+    fun configuredLabelWins() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:x", label = "Go")
+        assertEquals("Go", resolveSlotLabel(nav, mapOf("x" to "Page X")))
+    }
+
+    @Test
+    fun navSlotWithoutLabelUsesTargetPageLabel() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:controls")
+        assertEquals("Controls", resolveSlotLabel(nav, mapOf("controls" to "Controls")))
+    }
+
+    @Test
+    fun navSlotFallsBackToPageNameAndNeverToPlaceholder() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:controls")
+        assertEquals("controls", resolveSlotLabel(nav, mapOf("controls" to "")))
+        assertEquals("controls", resolveSlotLabel(nav, emptyMap()))
+    }
+
+    @Test
+    fun itemSlotUsesItemLabelOrName() {
+        val labelled = TileItem(item = Item(name = "A", label = "Lamp", type = "Switch"))
+        val unlabelled = TileItem(item = Item(name = "B", type = "Switch"))
+        assertEquals("Lamp", resolveSlotLabel(labelled, emptyMap()))
+        assertEquals("B", resolveSlotLabel(unlabelled, emptyMap()))
+    }
+
+    @Test
+    fun itemlessNonNavSlotHasNoLabel() {
+        assertEquals(null, resolveSlotLabel(TileItem(item = item(PLACEHOLDER_ITEM_NAME)), emptyMap()))
+    }
 }

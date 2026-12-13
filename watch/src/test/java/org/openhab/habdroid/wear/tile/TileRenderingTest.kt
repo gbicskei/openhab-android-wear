@@ -16,8 +16,9 @@ class TileRenderingTest {
         state: String = "ON",
         iconState: IconState = IconState.ACTIVE,
         label: String = "Lamp",
-        text: String? = null
-    ) = SlotRender("icon_main_1", icon, state, iconState, label, text)
+        text: String? = null,
+        hideLabel: Boolean = false
+    ) = SlotRender("icon_main_1", icon, state, iconState, label, text, hideLabel)
 
     private fun version(vararg slots: SlotRender, theme: Int = 1, loaded: Boolean = true, nonce: Int = 0) =
         TileResourceVersion.compute(slots.toList(), theme, loaded, nonce)
@@ -32,6 +33,7 @@ class TileRenderingTest {
         val base = version(slot())
         assertNotEquals(base, version(slot(iconState = IconState.INACTIVE)))
         assertNotEquals(base, version(slot(label = "Other")))
+        assertNotEquals(base, version(slot(hideLabel = true)))
         assertNotEquals(base, version(slot(text = "21 °C")))
         assertNotEquals(base, version(slot(icon = "heating")))
         assertNotEquals(base, version(slot(), theme = 2))

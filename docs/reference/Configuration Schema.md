@@ -91,7 +91,8 @@ Each page is a document at `/rest/ui/components/{namespace}/{uid}`:
           "doubleTapCommand": null,
           "doubleTapConfirmation": false,
           "doubleTapStateDisplay": null,
-          "complementAction": false
+          "complementAction": false,
+          "hideLabel": false
         }
       }
     ]
@@ -120,7 +121,7 @@ The `main` page is required by the editor (created if missing) and can't be dele
 | `position` | Double | 1.0 | Slot number, clamped 1–7. Only slots with `position ≤ layout` are rendered. |
 | `item` | String? | null | Primary openHAB item. Null for navigation buttons. |
 | `icon` | String? | null | Icon reference (see [Icons: Icon Resolution](Icons.md#icon-resolution)). Falls back to the item's `category`, then `"none"`. |
-| `label` | String? | null | Label override. Falls back to item label, then item name. |
+| `label` | String? | null | Label override. Falls back to item label, then item name. A navigation button without an item or label shows the target page's label (the page uid if the page has none), never the `unknown` placeholder. |
 | `stateDisplay` | String? | null | `"value"`, `"color"`, or `"none"`. Null or unknown = `"value"`. Ignored on nav buttons. |
 | `action` | String? | null | `"toggle"`, `"command"`, `"page:{uid}"`. Null or any other value = auto-detect from item type. |
 | `actionCommand` | String? | null | Fixed command sent on tap when `action = "command"`. |
@@ -135,6 +136,7 @@ The `main` page is required by the editor (created if missing) and can't be dele
 | `doubleTapConfirmation` | Boolean | false | Yes/No dialog before the double-tap action. |
 | `doubleTapStateDisplay` | String? | null | How the double-tap item's state shows on the button: `"value"`, `"color"`, `"none"`. Null = `"none"`. The editor only writes it when `doubleTapItem` is set, and doesn't offer the mode already used by `stateDisplay`. |
 | `complementAction` | Boolean | false | Double-tap on the same item without a `doubleTapItem`. Only effective for Dimmer, Color, Rollershutter items and ignored when `doubleTapItem` is set (the editor clears it). See [Complement action](#complement-action). |
+| `hideLabel` | Boolean | false | Draw no label on the button; the icon uses the freed space. The phone editor shows it as the "Show label" switch (on = `hideLabel: false`). Persisted in the watch disk cache. |
 
 ### State display
 

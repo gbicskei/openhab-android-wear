@@ -15,7 +15,8 @@ data class SlotRender(
     val state: String,
     val iconState: IconState,
     val label: String?,
-    val stateText: String?
+    val stateText: String?,
+    val hideLabel: Boolean = false
 )
 
 /**
@@ -32,6 +33,7 @@ object TileResourceVersion {
                 append('|').append(if (dependsOnState(slot.iconRef)) slot.state else "")
                 append('|').append(slot.iconState.name)
                 append('|').append(slot.label ?: "\u0000")
+                append('|').append(slot.hideLabel)
                 append('|').append(slot.stateText ?: "\u0000")
             }
         }

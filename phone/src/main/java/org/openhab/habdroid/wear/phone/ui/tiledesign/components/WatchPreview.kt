@@ -562,26 +562,37 @@ private fun FilledSlotContent(
         // With fontSize = 0.167 * slotSize, the text box height ≈ 0.167 * slotSize.
         // To center text at 0.25: topPadding = 0.25 - textHeight/2 ≈ 0.25 - 0.083 = 0.167
         // But Compose adds internal line spacing, so use slightly less: 0.13
-        Text(
-            text = displayLabel,
-            color = Color.White.copy(alpha = 0.9f),
-            fontSize = (slotSize.value * 0.167f).sp,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = slotSize * 0.13f)
-        )
+        if (!slot.hideLabel) {
+            Text(
+                text = displayLabel,
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = (slotSize.value * 0.167f).sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = slotSize * 0.13f)
+            )
+        }
 
         // Icon — center at 0.604 from top (no state) or 0.5 (with state)
         // Icon size: 0.458 of slotSize (no state) or 0.25 (with state)
-        val iconSize = slotSize * (if (hasState) 0.30f else 0.50f)
+        // Without a label the icon gets that space (IconCompositor: no label shift, larger icon)
+        val iconSize = slotSize * when {
+            slot.hideLabel -> if (hasState) 0.42f else 0.66f
+            hasState -> 0.30f
+            else -> 0.50f
+        }
         // Icon — on watch, centered vertically then shifted by label/state.
         // With label only: icon center ≈ 58% from top (center of space below label to above ring bottom)
         // Offset from geometric center: (0.58 - 0.5) = 0.08 down
         // With state: centered (label pushes down, state pushes up — cancel out)
-        val iconOffsetFromCenter = if (hasState) 0.dp else slotSize * 0.10f
+        val iconOffsetFromCenter = when {
+            slot.hideLabel -> if (hasState) -slotSize * 0.10f else 0.dp
+            hasState -> 0.dp
+            else -> slotSize * 0.10f
+        }
 
         val iconName = slot.effectiveIcon
         val iconUrl = resolveIconUrl(iconName, iconBaseUrl)

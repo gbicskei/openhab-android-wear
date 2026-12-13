@@ -166,7 +166,8 @@ private data class CachedTileItem(
     val doubleTapCommand: String? = null,
     val doubleTapConfirmation: Boolean = false,
     val doubleTapStateDisplay: String = "none",
-    val complementAction: Boolean = false
+    val complementAction: Boolean = false,
+    val hideLabel: Boolean = false
 )
 
 private fun TileItem.toDto() = CachedTileItem(
@@ -190,7 +191,8 @@ private fun TileItem.toDto() = CachedTileItem(
     doubleTapCommand = doubleTapCommand,
     doubleTapConfirmation = doubleTapConfirmation,
     doubleTapStateDisplay = doubleTapStateDisplay.name.lowercase(),
-    complementAction = complementAction
+    complementAction = complementAction,
+    hideLabel = hideLabel
 )
 
 private fun CachedTileItem.toTileItem() = TileItem(
@@ -214,5 +216,6 @@ private fun CachedTileItem.toTileItem() = TileItem(
     doubleTapCommand = doubleTapCommand,
     doubleTapConfirmation = doubleTapConfirmation,
     doubleTapStateDisplay = ValueDisplay.fromString(doubleTapStateDisplay),
-    complementAction = complementAction
+    complementAction = complementAction,
+    hideLabel = hideLabel
 )

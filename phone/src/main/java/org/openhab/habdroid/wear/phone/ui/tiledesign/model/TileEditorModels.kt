@@ -75,7 +75,8 @@ data class SlotConfig(
     val doubleTapCommand: String? = null,
     val doubleTapConfirmation: Boolean = false,
     val doubleTapStateDisplay: String? = null,
-    val complementAction: Boolean = false
+    val complementAction: Boolean = false,
+    val hideLabel: Boolean = false
 ) {
     val positionInt: Int get() = position.toInt().coerceIn(1, 7)
 }
@@ -103,7 +104,8 @@ data class TileSlotState(
     val doubleTapCommand: String? = null,
     val doubleTapConfirmation: Boolean = false,
     val doubleTapStateDisplay: StateDisplay = StateDisplay.NONE,
-    val complementAction: Boolean = false
+    val complementAction: Boolean = false,
+    val hideLabel: Boolean = false
 ) {
     val isEmpty: Boolean get() = item == null && action !is SlotAction.Navigate
     val effectiveLabel: String get() = label ?: item ?: ""
@@ -140,7 +142,8 @@ data class TileSlotState(
             doubleTapCommand = doubleTapCommand,
             doubleTapConfirmation = doubleTapConfirmation,
             doubleTapStateDisplay = if (doubleTapItem != null) doubleTapStateDisplay.apiValue else null,
-            complementAction = complementAction
+            complementAction = complementAction,
+            hideLabel = hideLabel
         )
     )
 
@@ -177,7 +180,8 @@ data class TileSlotState(
                 doubleTapCommand = config.doubleTapCommand,
                 doubleTapConfirmation = config.doubleTapConfirmation,
                 doubleTapStateDisplay = StateDisplay.fromApi(config.doubleTapStateDisplay),
-                complementAction = config.complementAction
+                complementAction = config.complementAction,
+                hideLabel = config.hideLabel
             )
         }
     }

@@ -36,3 +36,20 @@ internal fun shouldStartImplicitSession(
     sessionExpired: Boolean,
     screenInteractive: Boolean
 ): Boolean = !ownUpdate && screenInteractive && (!tileVisible || sessionExpired)
+
+/**
+ * The label drawn on a slot button, ignoring `hideLabel` (the compositor handles that).
+ * - A configured label wins.
+ * - A navigation slot without an item or label shows the target page's label (page name if the
+ *   page has none), never the [PLACEHOLDER_ITEM_NAME].
+ * - Other slots show the item's label or name; an item-less non-navigation slot shows nothing.
+ */
+internal fun resolveSlotLabel(tileItem: TileItem, pageLabels: Map<String, String>): String? {
+    tileItem.label?.let { return it }
+    val itemless = tileItem.item.name == PLACEHOLDER_ITEM_NAME || tileItem.item.name.isEmpty()
+    if (itemless) {
+        val target = tileItem.targetPage ?: return null
+        return pageLabels[target]?.takeIf { it.isNotBlank() } ?: target
+    }
+    return tileItem.effectiveLabel
+}
