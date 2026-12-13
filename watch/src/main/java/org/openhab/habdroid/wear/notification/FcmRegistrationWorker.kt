@@ -191,7 +191,7 @@ class FcmRegistrationWorker @AssistedInject constructor(
         /**
          * Schedule FCM registration, always re-registering the current token.
          * Use for events where the token may have changed (token refresh, phone credential sync).
-         * Uses REPLACE policy so the latest token is always registered.
+         * Forced runs use APPEND_OR_REPLACE (queue behind a running worker); if-needed runs use KEEP.
          */
         fun schedule(context: Context) {
             enqueue(context, force = true)
@@ -205,6 +205,13 @@ class FcmRegistrationWorker @AssistedInject constructor(
         fun scheduleIfNeeded(context: Context) {
             enqueue(context, force = false)
         }
+
+        /**
+         * If-needed runs keep a queued/running registration; forced runs queue behind it.
+         * REPLACE would cancel a worker that is already running (and its successful call).
+         */
+        internal fun workPolicyFor(force: Boolean): ExistingWorkPolicy =
+            if (force) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
 
         private fun enqueue(context: Context, force: Boolean) {
             AppLog.d(TAG, "Scheduling FCM registration (force=$force)")
@@ -220,7 +227,7 @@ class FcmRegistrationWorker @AssistedInject constructor(
 
             WorkManager.getInstance(context).enqueueUniqueWork(
                 WORK_NAME,
-                ExistingWorkPolicy.REPLACE,
+                workPolicyFor(force),
                 request
             )
         }

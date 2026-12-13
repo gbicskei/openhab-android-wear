@@ -160,3 +160,4 @@ Bundle T (branch `fix/bundle-t`), in progress; commit hashes are in the [Handoff
 
 - **B1 done.** `IconRetryPolicy` (5s, 30s, 120s, then stop), `IconNegativeCache` in `IconResolver` (404 permanent until reload, other errors 2 min), retries only while the tile is visible, budget reset on enter, page change and reload. Tests: `IconFailurePolicyTest`.
 - **B8 done.** `OpenHabRepository.ping()` and `coldLoad()` fail with `NotConfiguredException` before any request when no credentials are stored; `MainViewModel.notConfigured` shows "Not set up" on the main screen instead of an offline dot. Test: `OpenHabRepositoryTest`.
+- **B9 done.** `FcmRegistrationWorker`: if-needed runs use `KEEP`, forced runs `APPEND_OR_REPLACE`; `FcmConfigWorker` uses `APPEND_OR_REPLACE`, so a running worker is no longer cancelled. Test: `FcmWorkPolicyTest`.
