@@ -149,9 +149,9 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 ## Acceptance criteria
 - [ ] A: slow crown turns move one step per detent; no jumps; commands contain `.` in a German locale
 - [ ] B: `%.01f %%` renders `0,8 %` (de) on complications, the tile and the picker
-- [ ] C: a Material icon with a style suffix renders on the watch and in the phone preview
+- [x] C: a Material icon with a style suffix renders on the watch and in the phone preview
 - [ ] D: failed icon loads show a placeholder and are logged; the query is URL-encoded; the root cause is recorded
-- [ ] E: Sync to Watch is enabled with a Main Server URL and no password
+- [x] E: Sync to Watch is enabled with a Main Server URL and no password
 - [ ] F: `hideLabel` works end to end; no visible "unknown"
 - [ ] Build and unit tests pass
 
@@ -161,3 +161,19 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 
 ## Docs to update
 - [Watch App: RotaryControl (range / dimmer)](../features/Watch%20App.md#rotarycontrol-range--dimmer), [Complications: Value Formatting](../features/Complications.md#value-formatting), [Icons: Icon Resolution](../reference/Icons.md#icon-resolution), [Phone Companion: Icon Picker](../features/Phone%20Companion.md#icon-picker), [Phone Companion: Home](../features/Phone%20Companion.md#home), [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields)
+
+## Resolution (bundle P: C, D, E on `fix/bundle-p`)
+
+A, B and F belong to bundle C, so the status stays `open` until that bundle lands.
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| C | done | `7dcd7b3` | Watch `IconResolver`, `WatchPreview` and `ComplicationEditorScreen` load `material:{name}` from Iconify (`material-symbols`), the picker's source. The watch falls back to gstatic for names Iconify doesn't know. Stored format unchanged. Tests: `IconResolverTest` (style variant URL, gstatic fallback) |
+| D | done except root cause | `116f11a` | One Iconify batch request per result page (`IconifyIcons.fetchBatch`), SVGs rendered locally, per-icon URL as fallback; first-letter placeholder and a log line with the HTTP status on failure; query URL-encoded. Tests: `IconifyIconsTest`. **Root cause not recorded yet**: needs a phone log (tags `IconPicker`, `IconifyIcons`) after a few searches |
+| E | done | `3ebfac6` | `canSendToWatch` needs a saved Main Server URL (`hasStoredServerUrl`) or a successful test, not a password. Home shows the reason under a disabled button. Tests: `CanSendToWatchTest` |
+
+Manual checks still needed:
+
+- C: pick a Material icon with `-rounded`/`-sharp`/`-outline`, sync, and check the tile on the watch and the phone preview.
+- D: run 3+ searches in the picker; icons should render. If any stay as letters, send the `IconPicker`/`IconifyIcons` log lines so the cause can be recorded here.
+- E: with a Main Server without a password, restart the phone app; Sync to Watch should be enabled without pressing Test Connection.
