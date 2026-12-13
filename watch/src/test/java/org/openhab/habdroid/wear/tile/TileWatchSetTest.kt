@@ -81,4 +81,37 @@ class TileWatchSetTest {
     fun itemlessNonNavSlotHasNoLabel() {
         assertEquals(null, resolveSlotLabel(TileItem(item = item(PLACEHOLDER_ITEM_NAME)), emptyMap()))
     }
+
+    // --- groupItemNames ---
+
+    private fun group(name: String, members: List<Item>? = null) = Item(name = name, type = "Group", members = members)
+
+    @Test
+    fun displayedGroupAndNestedGroupMemberGetTheGroupTopic() {
+        val nested = group("Inner")
+        val outer = TileItem(item = group("Outer", members = listOf(item("Plain"), nested)))
+        val watched = watchedItemNames(listOf(outer))
+        assertEquals(setOf("Outer", "Inner"), groupItemNames(listOf(outer), watched) { null })
+    }
+
+    @Test
+    fun doubleTapAndActionGroupsFromTheExtraCacheGetTheGroupTopic() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT_Group", commandItemName = "Act_Group", valueItem = null)
+        val extras = mapOf("DT_Group" to group("DT_Group"), "Act_Group" to group("Act_Group"))
+        val watched = watchedItemNames(listOf(tile))
+        assertEquals(setOf("DT_Group", "Act_Group"), groupItemNames(listOf(tile), watched, extras::get))
+    }
+
+    @Test
+    fun knownPlainDoubleTapItemIsNotAGroup() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT_Switch")
+        val extras = mapOf("DT_Switch" to item("DT_Switch"))
+        assertEquals(emptySet<String>(), groupItemNames(listOf(tile), watchedItemNames(listOf(tile)), extras::get))
+    }
+
+    @Test
+    fun unknownDoubleTapAndActionItemsAreTreatedAsPossibleGroups() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT", commandItemName = "Act")
+        assertEquals(setOf("DT", "Act"), groupItemNames(listOf(tile), watchedItemNames(listOf(tile))) { null })
+    }
 }

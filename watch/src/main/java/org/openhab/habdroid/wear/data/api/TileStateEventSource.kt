@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.os.PowerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import org.openhab.habdroid.wear.tile.groupItemNames
 import org.openhab.habdroid.wear.util.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -725,9 +726,7 @@ class TileStateEventSource @Inject constructor(
     private fun buildTopicFilter(): String {
         val items = watchedItems
         if (items.isEmpty()) return TOPIC_WILDCARD_FILTER
-        val groups = itemCache.get().orEmpty()
-            .flatMap { listOfNotNull(it.item.takeIf { i -> i.isGroup }?.name, it.valueItem?.takeIf { v -> v.isGroup }?.name) }
-            .toSet()
+        val groups = groupItemNames(itemCache.get().orEmpty(), items, itemCache::getExtraItem)
         return ItemTopics.filterFor(items, groups)
     }
 

@@ -1,5 +1,6 @@
 package org.openhab.habdroid.wear.tile
 
+import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.model.TileItem
 
 /** Placeholder name of a slot without an item (navigation buttons), see OpenHabRepository. */
@@ -52,4 +53,30 @@ internal fun resolveSlotLabel(tileItem: TileItem, pageLabels: Map<String, String
         return pageLabels[target]?.takeIf { it.isNotBlank() } ?: target
     }
     return tileItem.effectiveLabel
+}
+
+/**
+ * The subset of [watched] that needs the group topic (the wildcard group-event topic, see ItemTopics):
+ * groups among the displayed items, their members (nested groups included), and the double-tap
+ * and action items. [extraItem] looks up items that aren't part of [items] (double-tap items
+ * fetched on a cold load). A double-tap or action item whose type isn't known (warm start, the
+ * disk cache keeps only names) is treated as a possible group; the extra topic is harmless for a
+ * plain item.
+ */
+internal fun groupItemNames(items: List<TileItem>, watched: Set<String>, extraItem: (String) -> Item?): Set<String> {
+    val known = HashMap<String, Item>()
+    fun register(item: Item?) {
+        if (item == null) return
+        known[item.name] = item
+        item.members?.forEach { register(it) }
+    }
+    for (tileItem in items) {
+        register(tileItem.item)
+        register(tileItem.valueItem)
+    }
+    val maybeGroups = items.flatMap { listOfNotNull(it.doubleTapItem, it.commandItemName) }.toSet()
+    return watched.filterTo(HashSet()) { name ->
+        val item = known[name] ?: extraItem(name)
+        item?.isGroup ?: (name in maybeGroups)
+    }
 }
