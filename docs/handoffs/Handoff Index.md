@@ -51,7 +51,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H16 | `073b282` | Unreachable code and Horologist removed |
 | H18 | `9a27a39` | GitHub Actions CI: build + unit tests + informational lint |
 | H19 | `fad0b45` | Tap routing extracted to `TapRouting.kt` with table-driven tests |
-| H24 | `fix/bundle-s` | Phone Watch Settings live refresh; settings read by node; `writtenAt` on every write (R02 M1); completes H13 end to end |
+| H24 | `4aaa16f` | Phone Watch Settings live refresh; settings read by node; `writtenAt` on every write (R02 M1); completes H13 end to end |
 | H13 | `1217b80`, `1cf4894`, `d9b315e` | Watch-side settings write-back; own writes by source node; locked, init-gated mutations (end to end with H24) |
 | H15 | `aca85e8`, `825de7c` | CHANGELOG 1.9.2–1.9.10, rendering fixed, vault mirror |
 | H17 | — (untracked `.kiro/`) | Steering facts corrected (include paths still stale, R02) |

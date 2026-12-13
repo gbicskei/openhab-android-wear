@@ -70,7 +70,7 @@ Checked on `fix/handoff-fixes` at `483cccd`.
 
 ## Resolution
 
-- Branch `fix/bundle-s`, the H24 commit.
+- Branch `fix/bundle-s`, commit `4aaa16f` (H24: live Watch Settings refresh, read by node, writtenAt on every write, incl. R02 M1).
 - Phone: `WatchSettingsViewModel` collects `WatchSettingsDataItemClient.observeWatchChanges()` (DataClient listener, skips the phone's own writes, removed when the ViewModel is cleared) and replaces the snapshot/theme. Setters change one field on that latest snapshot.
 - Read by node: phone reads the watch's item (`getConnectedWatch()` node; fallback newest `writtenAt`), also in `WatchStatusReader`; watch reads its own item (`localNodeId`), and the phone's item only if it has none (reinstall, `b5c8e11` behaviour kept). Logic: `WatchSettingsPayload.selectAuthoritative()`.
 - `writtenAt` added to `WatchSettingsPayload`, set on every write by both sides, excluded from `settingsEqual()` and backup metadata, so A→B→A fires `onDataChanged`.
