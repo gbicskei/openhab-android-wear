@@ -422,26 +422,9 @@ class TileStateEventSource @Inject constructor(
         val url = "$baseUrl$EVENTS_PATH?topics=$topicFilter"
         AppLog.d(TAG, "Connecting SSE: $url")
 
-        // Resolve auth header upfront — don't use AuthInterceptor for SSE
-        // (interceptors with runBlocking can interfere with OkHttp's SSE reader thread)
+        // Resolve auth header upfront and set it on the request (shared [sseClient], no AuthInterceptor:
+        // interceptors with runBlocking can interfere with OkHttp's SSE reader thread)
         val authHeader = serverSelector.resolveAuthHeader()
-
-        val sseClient = OkHttpClient.Builder()
-            .dns(cachingDns)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .apply {
-                if (authHeader != null) {
-                    addInterceptor { chain ->
-                        val request = chain.request().newBuilder()
-                            .header("Authorization", authHeader)
-                            .build()
-                        chain.proceed(request)
-                    }
-                }
-            }
-            .build()
 
         val request = Request.Builder()
             .url(url)
@@ -449,6 +432,7 @@ class TileStateEventSource @Inject constructor(
             .header("Cache-Control", "no-cache")
             .header("Connection", "keep-alive")
             .header("X-Accel-Buffering", "no")
+            .apply { if (authHeader != null) header("Authorization", authHeader) }
             .build()
 
         val channel = Channel<SseEvent>(Channel.BUFFERED)
