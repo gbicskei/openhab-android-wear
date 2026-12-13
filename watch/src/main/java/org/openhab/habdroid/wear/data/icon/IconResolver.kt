@@ -39,6 +39,12 @@ class IconResolver @Inject constructor(
     /** LRU cache for raw icon bytes, keyed by icon reference string */
     private val cache = LruCache<String, ByteArray>(CACHE_SIZE)
 
+    /** Failed fetches (404 permanent, others 2 min) so retries make no network call. */
+    private val negativeCache = IconNegativeCache()
+
+    /** Forget cached failures (tile enter, reload). */
+    fun clearNegativeCache() = negativeCache.clear()
+
     /**
      * Resolves an icon reference to raw bytes.
      * Returns null if fetch fails or icon is not found.
@@ -54,19 +60,27 @@ class IconResolver @Inject constructor(
         // Check cache
         cache.get(cacheKey)?.let { if (it.isNotEmpty()) return it else cache.remove(cacheKey) }
 
+        if (negativeCache.isBlocked(cacheKey)) return fallbackFor(source, iconRef, state)
+
         // Fetch
         val url = buildUrl(source, state)
         val client = when (source) {
             is IconSource.OpenHab -> okHttpClient  // Goes through AuthInterceptor → ServerSelector
             is IconSource.Iconify, is IconSource.Material -> plainClient  // No auth needed
         }
-        val bytes = fetchBytes(url, client)
+        val result = fetchBytes(url, client)
+        val bytes = result.bytes
 
         if (bytes != null && bytes.isNotEmpty()) {
             cache.put(cacheKey, bytes)
             return bytes
         }
+        negativeCache.recordFailure(cacheKey, result.httpCode)
 
+        return fallbackFor(source, iconRef, state)
+    }
+
+    private fun fallbackFor(source: IconSource, iconRef: String, state: String): ByteArray? {
         // Fallback for openHAB icons: try any previously cached state
         if (source is IconSource.OpenHab) {
             val snapshot = cache.snapshot()
@@ -140,21 +154,22 @@ class IconResolver @Inject constructor(
         }
     }
 
-    private fun fetchBytes(url: String, client: OkHttpClient): ByteArray? {
+    private class FetchResult(val bytes: ByteArray?, val httpCode: Int?)
+
+    private fun fetchBytes(url: String, client: OkHttpClient): FetchResult {
         return try {
             val request = Request.Builder().url(url).build()
-            val response = client.newCall(request).execute()
-            val bytes = if (response.isSuccessful) {
-                response.body?.bytes()
-            } else {
-                AppLog.w(TAG, "Icon fetch failed: $url → ${response.code}")
-                null
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    FetchResult(response.body?.bytes(), null)
+                } else {
+                    AppLog.w(TAG, "Icon fetch failed: $url → ${response.code}")
+                    FetchResult(null, response.code)
+                }
             }
-            response.close()
-            bytes
         } catch (e: Exception) {
             AppLog.e(TAG, "Icon fetch error: $url", e)
-            null
+            FetchResult(null, null)
         }
     }
 }

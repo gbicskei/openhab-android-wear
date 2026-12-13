@@ -123,7 +123,7 @@ Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), eve
 
 1. `onTileEnterEvent` → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
 2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). If states are stale, refreshes them inline, scoped to the current page's items.
-3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails, a self-update is scheduled after 5s.
+3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails and the tile is visible, a self-update is scheduled with backoff (5s, 30s, 120s, then stop until the next enter, page change or reload; see [Icons: Rendering Pipeline](Icons.md#rendering-pipeline)).
 4. SSE state change → cache update → `requestUpdate`.
 5. `onTileLeaveEvent` → stops SSE, resets page to main.
 

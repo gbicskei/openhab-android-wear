@@ -45,7 +45,7 @@ Rules:
    d. Icon graphic, tinted, shifted for label/state
    e. State text at the bottom
 5. Compressed as WebP lossless → inline ProtoLayout image resource (96×96px)
-6. On fetch or render failure: fallback image with "?" instead of the graphic, retry in 5s
+6. On fetch or render failure: fallback image with "?" instead of the graphic. Failures are cached negatively in `IconResolver` (HTTP 404: until reload; other errors: 2 min), so a retry makes no network call while cached. The tile retries after 5s, 30s and 120s, only while it is visible, then stops until the next tile enter, page change or reload
 ```
 
 Resource IDs are `icon_{page}_{slot}` for regular slots and `icon_nav_{page}_{slot}` for nav buttons (`iconResourceId` in `TapRouting.kt`, used for both registration and layout). Only the current page's icons are composited per resources request.

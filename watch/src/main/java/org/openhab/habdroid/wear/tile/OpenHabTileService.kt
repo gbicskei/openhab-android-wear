@@ -28,6 +28,7 @@ import org.openhab.habdroid.wear.data.api.TileStateEventSource
 import org.openhab.habdroid.wear.util.AppLog
 import org.openhab.habdroid.wear.data.icon.IconCompositor
 import org.openhab.habdroid.wear.data.icon.IconResolver
+import org.openhab.habdroid.wear.data.icon.IconRetryPolicy
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.model.TileItem
 import org.openhab.habdroid.wear.data.repository.CredentialStore
@@ -85,6 +86,10 @@ class OpenHabTileService : TileService() {
     private var allTileItems: List<TileItem> = emptyList()
     /** Cache items for current page only (used for resource generation) */
     private var currentPageItems: List<TileItem> = emptyList()
+    /** Icon retries used in this tile visit / page (see [IconRetryPolicy]) */
+    private var iconRetryAttempt = 0
+    private var iconRetryJob: Job? = null
+    private var iconRetryPage: String? = null
     /** Shared resource version */
     private var resourceVersion: String = "0"
 
@@ -126,6 +131,11 @@ class OpenHabTileService : TileService() {
                 currentPage
             }
             tilePreferenceStore.setCurrentPage(effectivePage)
+            if (iconRetryPage != effectivePage) {
+                // Page change: fresh retry budget
+                iconRetryPage = effectivePage
+                resetIconRetries()
+            }
 
             // Load all items for resources, filter current page for layout
             val t1 = System.currentTimeMillis()
@@ -321,12 +331,22 @@ class OpenHabTileService : TileService() {
 
             AppLog.d("TileNav", "=== onTileResourcesRequest done: ${System.currentTimeMillis()-resStart}ms ===")
 
-            // If any icons failed to load (network), schedule a retry after 5s
-            if (hasFailedIcons) {
-                AppLog.d("TileNav", "Some icons failed — scheduling retry in 5s")
-                serviceScope.launch {
-                    kotlinx.coroutines.delay(5000)
-                    requestSelfUpdate()
+            // Icons failed: retry with backoff (5s, 30s, 120s), only while the tile is visible,
+            // then stop until the next enter, page change or reload.
+            if (!hasFailedIcons) {
+                iconRetryAttempt = 0
+            } else if (tileStateEventSource.tileVisible) {
+                val delayMs = IconRetryPolicy.delayMillis(iconRetryAttempt)
+                if (delayMs == null) {
+                    AppLog.d("TileNav", "Icons failed — retries exhausted, waiting for next enter/page change")
+                } else {
+                    iconRetryAttempt++
+                    AppLog.d("TileNav", "Some icons failed — retry $iconRetryAttempt in ${delayMs}ms")
+                    iconRetryJob?.cancel()
+                    iconRetryJob = serviceScope.launch {
+                        kotlinx.coroutines.delay(delayMs)
+                        if (tileStateEventSource.tileVisible) requestSelfUpdate()
+                    }
                 }
             }
 
@@ -337,6 +357,8 @@ class OpenHabTileService : TileService() {
         super.onTileEnterEvent(requestParams)
         tileStateEventSource.tileVisible = true
         AppLog.d("TileNav", "onTileEnterEvent — invalidating states")
+        resetIconRetries()
+        iconResolver.clearNegativeCache()
 
         // Re-register the FCM token when the tile is opened, so a token the binding rejected
         // as UNREGISTERED self-heals. Skips the network call when the token is unchanged.
@@ -375,12 +397,18 @@ class OpenHabTileService : TileService() {
     override fun onTileLeaveEvent(requestParams: EventBuilders.TileLeaveEvent) {
         super.onTileLeaveEvent(requestParams)
         tileStateEventSource.tileVisible = false
+        iconRetryJob?.cancel()
         // Stop SSE/polling when tile is no longer visible
         tileStateEventSource.stop()
         // Reset to main so next time the user swipes to the tile it opens on the main page
         serviceScope.launch {
             tilePreferenceStore.setCurrentPage(TileItem.PAGE_MAIN)
         }
+    }
+
+    private fun resetIconRetries() {
+        iconRetryJob?.cancel()
+        iconRetryAttempt = 0
     }
 
     /** Request a tile update for internal refreshes (SSE, state changes, icon retry). */

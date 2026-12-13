@@ -37,6 +37,7 @@ class WearDataLayerListenerService : WearableListenerService() {
     @Inject lateinit var credentialStore: CredentialStore
     @Inject lateinit var json: Json
     @Inject lateinit var repository: OpenHabRepository
+    @Inject lateinit var iconResolver: org.openhab.habdroid.wear.data.icon.IconResolver
     @Inject lateinit var watchStatusWriter: WatchStatusWriter
     @Inject lateinit var serverTtsPlayer: org.openhab.habdroid.wear.util.ServerTtsPlayer
     @Inject lateinit var voicePreferenceStore: org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
@@ -182,6 +183,7 @@ class WearDataLayerListenerService : WearableListenerService() {
                 // Reload if requested
                 if (connectionData.triggerReload) {
                     AppLog.d(TAG, "Connection includes triggerReload — clearing cache and refreshing")
+                    iconResolver.clearNegativeCache()
                     repository.clearAndReload()
                         .onSuccess { count -> AppLog.d(TAG, "Reload complete: $count items loaded") }
                         .onFailure { e -> AppLog.e(TAG, "Reload failed: ${e.message}") }
@@ -203,6 +205,7 @@ class WearDataLayerListenerService : WearableListenerService() {
     private fun handleReloadMessage() {
         AppLog.d(TAG, "Reload message received")
         serviceScope.launch {
+            iconResolver.clearNegativeCache()
             repository.clearAndReload()
                 .onSuccess { count -> AppLog.d(TAG, "Reload complete: $count items loaded") }
                 .onFailure { e -> AppLog.e(TAG, "Reload failed: ${e.message}") }
