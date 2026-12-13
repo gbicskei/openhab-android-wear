@@ -35,6 +35,9 @@ class ThemeStore(
         TileTheme.fromName(prefs[KEY_THEME] ?: TileTheme.AMBER.name)
     }
 
+    /** The stored theme name, or null if the user never picked one on this install. */
+    suspend fun storedThemeName(): String? = dataStore.data.first()[KEY_THEME]
+
     suspend fun getTheme(): TileTheme {
         return theme.first()
     }

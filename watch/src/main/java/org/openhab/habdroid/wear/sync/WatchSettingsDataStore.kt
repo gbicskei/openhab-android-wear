@@ -15,6 +15,7 @@ import kotlinx.coroutines.tasks.await
 import org.openhab.habdroid.wear.data.repository.CredentialStore
 import org.openhab.habdroid.wear.data.repository.NotificationPreferenceStore
 import org.openhab.habdroid.wear.data.repository.ThemeStore
+import org.openhab.habdroid.wear.data.repository.TileTheme
 import org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
 import org.openhab.habdroid.wear.BuildConfig
 import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
@@ -49,6 +50,27 @@ class WatchSettingsDataStore @Inject constructor(
 
         /** Legacy DataItem path from pre-unified versions. Cleaned up on first launch. */
         private const val LEGACY_STATUS_PATH = "/openhab/status"
+
+        /**
+         * Overrides the settings fields of [base] with the values the user actually stored on the
+         * watch. Keys that were never written (fresh install, reinstall) keep the [base] value, so
+         * settings still held by the DataItem survive a reinstall instead of being reset to defaults.
+         */
+        internal fun applyStored(base: WatchSettingsPayload, stored: StoredSettings): WatchSettingsPayload = base.copy(
+            voiceCommandsEnabled = stored.voiceCommandsEnabled ?: base.voiceCommandsEnabled,
+            readAloudEnabled = stored.readAloudEnabled ?: base.readAloudEnabled,
+            useServerTts = stored.useServerTts ?: base.useServerTts,
+            serverTtsVoice = stored.serverTtsVoice ?: base.serverTtsVoice,
+            speechRate = stored.speechRate ?: base.speechRate,
+            pitch = stored.pitch ?: base.pitch,
+            notificationsEnabled = stored.notificationsEnabled ?: base.notificationsEnabled,
+            notificationReadAloudEnabled = stored.notificationReadAloudEnabled ?: base.notificationReadAloudEnabled,
+            chimeEnabled = stored.chimeEnabled ?: base.chimeEnabled,
+            chimeSound = stored.chimeSound ?: base.chimeSound,
+            minReadAloudPriority = stored.minReadAloudPriority ?: base.minReadAloudPriority,
+            theme = stored.theme ?: base.theme,
+            debugMode = stored.debugMode ?: base.debugMode
+        )
 
         /** What to do with a change event of the settings DataItem. */
         internal enum class IncomingAction { IGNORE, REASSERT_STATUS, APPLY_SETTINGS }
@@ -147,11 +169,15 @@ class WatchSettingsDataStore @Inject constructor(
      */
     private val initialized = CompletableDeferred<Unit>()
 
+    /** Suspends until [initialize] has finished (successfully or not). */
+    suspend fun awaitInitialized() = initialized.await()
+
     /**
      * Initialize from the existing DataItem (if any) and the watch preference stores. Call once on
-     * app startup. The preference stores are what the watch actually uses, so their values win over
-     * the DataItem's settings fields (values changed on the watch before write-back existed were
-     * never published). Status fields are refreshed (version, speaker).
+     * app startup. Values stored in the preference stores win over the DataItem's settings fields
+     * (values changed on the watch before write-back existed were never published); keys that were
+     * never stored keep the DataItem value, so a reinstall restores the synced settings. Status
+     * fields are refreshed (version, speaker).
      */
     suspend fun initialize() {
         try {
@@ -162,7 +188,12 @@ class WatchSettingsDataStore @Inject constructor(
                     appVersionCode = BuildConfig.VERSION_CODE,
                     hasSpeaker = hasSpeaker
                 )
-                val next = readPreferenceSettings()?.let { mergeSettings(base, it) } ?: base
+                val stored = readStoredSettings()
+                val next = stored?.let { applyStored(base, it) } ?: base
+                // Settings the DataItem supplies for keys never stored on this install (reinstall)
+                // must also reach the stores the watch reads at runtime, or the watch would show
+                // one value and use another.
+                if (existing != null && stored != null) restoreUnstored(next, stored)
                 current = next
                 publish(next)
             }
@@ -179,23 +210,42 @@ class WatchSettingsDataStore @Inject constructor(
         deleteLegacyDataItem()
     }
 
-    /** Settings fields as stored in the watch preference stores; null if they can't be read. */
-    private suspend fun readPreferenceSettings(): WatchSettingsPayload? = try {
-        WatchSettingsPayload(
-            voiceCommandsEnabled = voicePreferenceStore.voiceCommandsEnabled.first(),
-            readAloudEnabled = voicePreferenceStore.voiceResponseSpoken.first(),
-            useServerTts = voicePreferenceStore.serverTtsEnabled.first(),
-            serverTtsVoice = voicePreferenceStore.serverTtsVoice.first(),
-            speechRate = voicePreferenceStore.ttsSpeechRate.first(),
-            pitch = voicePreferenceStore.ttsPitch.first(),
-            notificationsEnabled = notificationPreferenceStore.notificationsEnabled.first(),
-            notificationReadAloudEnabled = notificationPreferenceStore.readAloudEnabled.first(),
-            chimeEnabled = notificationPreferenceStore.chimeEnabled.first(),
-            chimeSound = notificationPreferenceStore.chimeSound.first(),
-            minReadAloudPriority = notificationPreferenceStore.minReadAloudPriority.first(),
-            theme = themeStore.getTheme().name,
-            debugMode = credentialStore.getDebugMode()
-        )
+    /** Writes the [next] value of every settings field that [stored] doesn't hold into its preference store. */
+    private suspend fun restoreUnstored(next: WatchSettingsPayload, stored: StoredSettings) {
+        try {
+            if (stored.voiceCommandsEnabled == null) voicePreferenceStore.setVoiceCommandsEnabled(next.voiceCommandsEnabled)
+            if (stored.readAloudEnabled == null) voicePreferenceStore.setVoiceResponseSpoken(next.readAloudEnabled)
+            if (stored.useServerTts == null) voicePreferenceStore.setServerTtsEnabled(next.useServerTts)
+            if (stored.serverTtsVoice == null) voicePreferenceStore.setServerTtsVoice(next.serverTtsVoice)
+            if (stored.speechRate == null) voicePreferenceStore.setTtsSpeechRate(next.speechRate)
+            if (stored.pitch == null) voicePreferenceStore.setTtsPitch(next.pitch)
+            if (stored.notificationsEnabled == null) notificationPreferenceStore.setNotificationsEnabled(next.notificationsEnabled)
+            if (stored.notificationReadAloudEnabled == null) {
+                notificationPreferenceStore.setReadAloudEnabled(next.notificationReadAloudEnabled)
+            }
+            if (stored.chimeEnabled == null) notificationPreferenceStore.setChimeEnabled(next.chimeEnabled)
+            if (stored.chimeSound == null) notificationPreferenceStore.setChimeSound(next.chimeSound)
+            if (stored.minReadAloudPriority == null) notificationPreferenceStore.setMinReadAloudPriority(next.minReadAloudPriority)
+            if (stored.theme == null && next.theme.isNotBlank()) {
+                themeStore.setTheme(TileTheme.fromName(next.theme))
+                // The tile may already have rendered with the default theme
+                androidx.wear.tiles.TileService.getUpdater(context)
+                    .requestUpdate(org.openhab.habdroid.wear.tile.OpenHabTileService::class.java)
+            }
+            if (stored.debugMode == null) {
+                credentialStore.setDebugMode(next.debugMode)
+                AppLog.debugMode = next.debugMode
+            }
+        } catch (e: Exception) {
+            AppLog.w(TAG, "Failed to restore settings from the DataItem into the preference stores", e)
+        }
+    }
+
+    /** Values explicitly stored in the watch preference stores; null if they can't be read. */
+    private suspend fun readStoredSettings(): StoredSettings? = try {
+        voicePreferenceStore.storedSettings()
+            .plus(notificationPreferenceStore.storedSettings())
+            .copy(theme = themeStore.storedThemeName(), debugMode = credentialStore.getStoredDebugMode())
     } catch (e: Exception) {
         AppLog.w(TAG, "Failed to read preference stores, keeping DataItem settings", e)
         null
@@ -331,4 +381,41 @@ class WatchSettingsDataStore @Inject constructor(
             null
         }
     }
+}
+
+/**
+ * Settings fields the user explicitly stored on the watch. A null field was never written, so the
+ * store would only report its default.
+ */
+internal data class StoredSettings(
+    val voiceCommandsEnabled: Boolean? = null,
+    val readAloudEnabled: Boolean? = null,
+    val useServerTts: Boolean? = null,
+    val serverTtsVoice: String? = null,
+    val speechRate: Float? = null,
+    val pitch: Float? = null,
+    val notificationsEnabled: Boolean? = null,
+    val notificationReadAloudEnabled: Boolean? = null,
+    val chimeEnabled: Boolean? = null,
+    val chimeSound: String? = null,
+    val minReadAloudPriority: String? = null,
+    val theme: String? = null,
+    val debugMode: Boolean? = null
+) {
+    /** Field-wise union; a value set in [other] wins. */
+    fun plus(other: StoredSettings) = StoredSettings(
+        voiceCommandsEnabled = other.voiceCommandsEnabled ?: voiceCommandsEnabled,
+        readAloudEnabled = other.readAloudEnabled ?: readAloudEnabled,
+        useServerTts = other.useServerTts ?: useServerTts,
+        serverTtsVoice = other.serverTtsVoice ?: serverTtsVoice,
+        speechRate = other.speechRate ?: speechRate,
+        pitch = other.pitch ?: pitch,
+        notificationsEnabled = other.notificationsEnabled ?: notificationsEnabled,
+        notificationReadAloudEnabled = other.notificationReadAloudEnabled ?: notificationReadAloudEnabled,
+        chimeEnabled = other.chimeEnabled ?: chimeEnabled,
+        chimeSound = other.chimeSound ?: chimeSound,
+        minReadAloudPriority = other.minReadAloudPriority ?: minReadAloudPriority,
+        theme = other.theme ?: theme,
+        debugMode = other.debugMode ?: debugMode
+    )
 }

@@ -185,6 +185,9 @@ class CredentialStore @Inject constructor(
     /** Read debug mode synchronously (for init) */
     suspend fun getDebugMode(): Boolean = dataStore.data.first()[KEY_DEBUG_MODE] ?: false
 
+    /** The stored debug mode, or null if it was never set on this install. */
+    suspend fun getStoredDebugMode(): Boolean? = dataStore.data.first()[KEY_DEBUG_MODE]
+
     /** Clear all stored credentials */
     suspend fun clear() {
         dataStore.edit { it.clear() }

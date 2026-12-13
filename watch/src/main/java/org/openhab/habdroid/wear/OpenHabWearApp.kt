@@ -57,8 +57,11 @@ class OpenHabWearApp : Application(), Configuration.Provider {
             defaultHandler?.uncaughtException(thread, throwable)
         }
 
-        // Restore persisted debug mode
+        // Restore persisted debug mode. initialize() may restore it from the DataItem after a reinstall
+        // and sets AppLog.debugMode itself; reading the store again afterwards keeps both in sync.
         appScope.launch {
+            AppLog.debugMode = credentialStore.getDebugMode()
+            watchSettingsDataStore.awaitInitialized()
             AppLog.debugMode = credentialStore.getDebugMode()
         }
 
@@ -76,11 +79,8 @@ class OpenHabWearApp : Application(), Configuration.Provider {
             watchSettingsDataStore.initialize()
         }
 
-        // Publish current theme to DataItem (in case themeStore has a value not yet in DataItem)
-        appScope.launch {
-            val theme = themeStore.getTheme()
-            watchSettingsDataStore.writeTheme(theme.name)
-        }
+        // initialize() publishes the stored theme itself (and restores it from the DataItem after a
+        // reinstall); a separate early read here would publish the default over a restored theme.
 
         // Re-register as assistant on every launch (survives reinstalls)
         assistantRegistrar.ensureRegistered(this)
