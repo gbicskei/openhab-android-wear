@@ -141,10 +141,12 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | Reconnect delay | 1s |
 | Quick failure | connection dies within 10s |
 | Polling fallback | after 3 consecutive quick failures; first poll immediately, then after 15s, 30s, 60s (stays at 60s); polls only the watched set (current page); returns to SSE after one successful poll |
-| Live window | tile must be visible (real enter signal; `tileVisible` defaults to false) and inside the safety limits above; requests the tile makes itself (SSE updates, icon retry) don't extend the 60s idle limit |
+| Live window | tile must be visible and inside the safety limits above. `tileVisible` defaults to false; the enter event sets it, and so does an *implicit enter*: a request from the platform or a tap while the screen is on and no session runs (some devices, e.g. a Galaxy Watch on Wear OS 5, never deliver enter/leave events to the tile). A tap after the 60s idle stop therefore re-arms the session. Requests the tile makes itself (SSE updates, icon retry) neither start a session nor extend the 60s idle limit |
 | Blocked network | `ConnectivityManager` default-network callback: on `onBlockedStatusChanged(blocked = true)` or `onLost`, SSE/polling pauses (debug log "network blocked — paused") and resumes when the network is available again |
 | Network handover | While live, a change of the default network (`NetworkChangeTracker`: a different network, or the same one after `onLost`) drops pooled connections, restarts the live SSE and makes the tile cancel its in-flight state refresh and retry it at once on the new network, instead of waiting for the timeouts |
 | HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
+| Batch states | `/rest/events/states` for the current page; on failure the per-item fetch is used. It's skipped for 10 min only when the server doesn't support it (404/405/501, or no `ready` event); after a timeout or network error only for 30s |
+| Watched set | real item names of the current page (display, command, double-tap items, group members); navigation-button placeholders are left out. After a tap, only these items are refreshed |
 | SSE connect timeout | 10s, `CachingDns` |
 
 ### Fetching states (`refreshStates`)

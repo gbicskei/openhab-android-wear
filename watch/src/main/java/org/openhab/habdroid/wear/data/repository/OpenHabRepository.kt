@@ -135,7 +135,7 @@ class OpenHabRepository @Inject constructor(
         // fetching every item on every page over the constrained BT link.
         val neededNames = cached.flatMap { tileItem ->
             listOfNotNull(tileItem.item.name, tileItem.valueItemName, tileItem.commandItemName, tileItem.doubleTapItem)
-        }.filter { it != "unknown" }
+        }.filter { it != org.openhab.habdroid.wear.tile.PLACEHOLDER_ITEM_NAME }
             .let { names -> if (itemNames != null) names.filter { it in itemNames } else names }
             .distinct().toSet()
 
@@ -327,7 +327,7 @@ class OpenHabRepository @Inject constructor(
 
                 TileItem(
                     item = primaryItem ?: Item(
-                        name = config.item ?: "unknown",
+                        name = config.item ?: org.openhab.habdroid.wear.tile.PLACEHOLDER_ITEM_NAME,
                         label = config.label,
                         category = config.icon
                     ),

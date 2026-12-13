@@ -51,6 +51,9 @@ class TileActionReceiver : ComponentActivity() {
     @Inject
     lateinit var itemCache: org.openhab.habdroid.wear.data.repository.ItemCache
 
+    @Inject
+    lateinit var tileStateEventSource: org.openhab.habdroid.wear.data.api.TileStateEventSource
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -132,7 +135,8 @@ class TileActionReceiver : ComponentActivity() {
 
             // Refresh all states from server (picks up side effects like mutual exclusion in scenes)
             kotlinx.coroutines.delay(500) // brief delay for server rule to finish
-            repository.refreshStates()
+            // Only the visible page's items (the tile's watched set); all items if none is known yet
+            repository.refreshStates(tileStateEventSource.watchedItems.ifEmpty { null })
 
             // Request tile refresh
             TileService.getUpdater(appContext)

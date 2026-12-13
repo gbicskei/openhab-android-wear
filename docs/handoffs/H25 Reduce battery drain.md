@@ -167,6 +167,8 @@ Bundle T (branch `fix/bundle-t`) finished B1, B3, B4, B7, B8, B9. Status is `par
 
 - **Follow-up (with H28 step 6, `6c6fc08`):** `startWatchdog()` and `registerNetworkCallback()` were defined but never called, so the safety stops and the blocked-network pause did not run. They are now armed in `TileStateEventSource.startConnection()`.
 
+- **Device follow-up (Galaxy Watch, Wear OS 5):** the watch never delivers enter/leave events to this tile (none in the log, while Samsung's own tiles get theirs). With `tileVisible` set only from enter events, the live session never started and the dot stayed red. Fixed: an *implicit enter* (platform request or tap, screen on, no running session) starts or re-arms the session (`shouldStartImplicitSession`, `TileWatchSetTest`). The live-window rules still bound it. Why the events don't arrive is still open (manifest declaration or library version); see the device checks below.
+
 ### Manual device checks (deferred, not skipped)
 
 H25 step 1 (baseline vs. after batterystats) and B7 step 1 (confirm the aborts on a master 1.9.10 build) are deferred; they need the real watch and don't block H28.

@@ -116,7 +116,9 @@ class OpenHabTileService : TileService() {
             tileStateEventSource.lastTileRequestMillis = now
             // Our own updates (SSE, icon retry, enter refresh) must not extend the live window;
             // only requests from the platform/user do.
-            if (selfUpdateRequested) selfUpdateRequested = false else tileStateEventSource.noteActivity()
+            val ownUpdate = selfUpdateRequested
+            selfUpdateRequested = false
+            if (!ownUpdate) tileStateEventSource.noteActivity()
             AppLog.d("TileNav", "currentPage=$currentPage lastClickableId=${requestParams.currentState.lastClickableId} sinceLastRequest=${sinceLastRequest}ms")
 
             // Determine which page to show.
@@ -141,6 +143,21 @@ class OpenHabTileService : TileService() {
                 currentPage
             }
             tilePreferenceStore.setCurrentPage(effectivePage)
+            // Some devices (seen on a Galaxy Watch, Wear OS 5) never deliver enter/leave events to
+            // this tile. A request from the platform or a tap is then the only sign that the tile is
+            // on screen: start (or re-arm) the live session from it. The live-window rules (screen
+            // off, 60s idle, 10 min max) still end it.
+            if (shouldStartImplicitSession(
+                    ownUpdate = ownUpdate,
+                    tileVisible = tileStateEventSource.tileVisible,
+                    sessionExpired = tileStateEventSource.sessionExpired,
+                    screenInteractive = isScreenInteractive()
+                )
+            ) {
+                AppLog.d("TileNav", "implicit enter (request without live session) → starting live session")
+                tileStateEventSource.tileVisible = true
+                tileStateEventSource.beginSession()
+            }
             if (iconRetryPage != effectivePage) {
                 // Page change: fresh retry budget
                 iconRetryPage = effectivePage
@@ -191,7 +208,7 @@ class OpenHabTileService : TileService() {
             AppLog.d("TileNav", "=== onTileRequest done: ${System.currentTimeMillis()-startTime}ms ===")
 
             // Update the watched set; start live updates only if the tile is visible (set by a real
-            // enter signal) and its live window hasn't ended. A background request never starts SSE.
+            // enter signal or implicit enter) and its live window hasn't ended. Our own updates never start SSE.
             // Only watch the items on the currently visible page — watching every item on
             // every page floods the BT link (e.g. camera image items) with SSE traffic.
             if (pageItems.isNotEmpty()) {
@@ -512,18 +529,10 @@ class OpenHabTileService : TileService() {
      * Build the set of item names to watch for SSE state changes.
      * Includes display items, action items, and Group members.
      */
-    private fun buildWatchedItemsSet(items: List<TileItem>): Set<String> {
-        val names = mutableSetOf<String>()
-        for (item in items) {
-            names.add(item.displayItemName)
-            item.commandItemName?.let { names.add(it) }
-            item.doubleTapItem?.let { names.add(it) }
-            // Include Group members so SSE picks up their state changes
-            item.item.members?.forEach { member -> names.add(member.name) }
-            item.valueItem?.members?.forEach { member -> names.add(member.name) }
-        }
-        return names
-    }
+    private fun buildWatchedItemsSet(items: List<TileItem>): Set<String> = watchedItemNames(items)
+
+    private fun isScreenInteractive(): Boolean =
+        (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
 
     private fun buildTile(items: List<TileItem>, pageLayout: Int, currentPage: String, requestParams: RequestBuilders.TileRequest, voiceEnabled: Boolean): TileBuilders.Tile {
         // Get screen dimensions for responsive layout

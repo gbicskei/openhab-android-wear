@@ -37,7 +37,7 @@ import kotlinx.coroutines.channels.Channel
 /**
  * Bounded live updates for the tile.
  *
- * Runs only while the tile is visible (real enter signal, see [tileVisible]) and inside the live
+ * Runs only while the tile is visible (enter signal or implicit enter, see [tileVisible]) and inside the live
  * window enforced by [LiveWindowPolicy] (screen off, 60s idle or 10 min max end it).
  * Paused while the platform blocks the app's network (cached process, [NetworkCallback]).
  *
@@ -121,8 +121,9 @@ class TileStateEventSource @Inject constructor(
             (System.currentTimeMillis() - lastSuccessMillis) < CONNECTION_ALIVE_THRESHOLD_MS
 
     /** Whether the tile is currently visible. Survives TileService instance recreation.
-     *  Defaults to false and is set only from real visibility signals: legacy enter,
-     *  or a batched ENTER interaction event. A background onTileRequest never starts SSE. */
+     *  Defaults to false. Set by the legacy enter or a batched ENTER interaction event, and by an
+     *  implicit enter: a platform tile request or tap while the screen is on and no session runs
+     *  (some devices never deliver enter/leave events). The tile's own updates never set it. */
     @Volatile
     var tileVisible: Boolean = false
 
