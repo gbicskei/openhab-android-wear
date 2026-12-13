@@ -240,7 +240,8 @@ fun SetupScreen(
             val syncResult = uiState.syncResult
             androidx.compose.material3.Button(
                 onClick = viewModel::sendToWatch,
-                enabled = saveStatus != SaveStatus.Testing && saveStatus != SaveStatus.Saving && syncResult != SyncResult.Sending,
+                enabled = saveStatus != SaveStatus.Testing && saveStatus != SaveStatus.Saving &&
+                    syncResult != SyncResult.Sending && !uiState.watchVersionMismatch,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 when {
@@ -262,7 +263,7 @@ fun SetupScreen(
                         Spacer(modifier = Modifier.size(8.dp))
                         Text("Syncing...")
                     }
-                    saveStatus == SaveStatus.Success || syncResult == SyncResult.Success -> {
+                    syncResult == SyncResult.Success -> {
                         Icon(Icons.Default.CheckCircle, contentDescription = "Synced", modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(8.dp))
                         Text("Synced")
@@ -271,6 +272,15 @@ fun SetupScreen(
                         Text("Save & Sync")
                     }
                 }
+            }
+
+            if (syncResult is SyncResult.Error) {
+                Text(
+                    text = syncResult.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
 
             // ─── Save Warning Dialog ───
