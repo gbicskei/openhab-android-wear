@@ -114,6 +114,13 @@ fun DebugLogScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Debug mode logs every watch line and publishes it every 2s (H25 B6)
+            Text(
+                text = "Debug mode uses extra battery on the watch. Turn it off when you are done.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
             // Search bar
             androidx.compose.material3.OutlinedTextField(
                 value = searchQuery,

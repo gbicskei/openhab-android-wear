@@ -164,6 +164,7 @@ A failed request (watch drops mid-check) shows "Test failed: …" instead of cra
 `ui/debug/DebugLogScreen.kt` + `DebugLogViewModel`. Reached from the home card when debug mode is on.
 
 - **Sources**: phone `AppLog` (warnings/errors always; debug/info only in debug mode) and watch entries from the DataItem `/openhab/debug_log`. The watch publishes warnings and errors immediately and debug/info debounced (2 s), only while debug mode is on. Uncaught watch exceptions are logged as `CRASH`. `DebugLogReader` listens from app start (`PhoneCompanionApp` injects it eagerly) and merges entries, de-duplicated by timestamp + tag + message.
+- **Battery hint**: a line above the filter field reminds that watch debug mode costs battery (it captures every log line and publishes it every 2 s), so testers switch it off after reporting.
 - **Retention**: in-memory ring buffer of 15 minutes / 5000 entries (`DebugLog`). The phone persists 24 hours to `files/debug_log.json` (`DebugLogPersistence`).
 - **UI**: filter by tag or message, entries tinted by level with watch/phone icon, tap to expand stack traces, 50 entries per page (more load when scrolling to the top), auto-scroll while at the bottom.
 - **Actions**: Pause/Resume, **Export** (share sheet with a header: phone/watch versions, watch screen width, theme and config version, server URLs, auth type, "watch uses config server", user key, device name, binding status, Google TTS configured/not; no passwords or tokens), **Clear** (also deletes the watch DataItem).
