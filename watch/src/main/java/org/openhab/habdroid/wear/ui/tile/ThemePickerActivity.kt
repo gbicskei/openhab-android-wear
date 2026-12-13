@@ -23,7 +23,6 @@ import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.wear.tiles.TileService
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.data.repository.TileTheme
-import org.openhab.habdroid.wear.tile.OpenHabTileService
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,17 +46,13 @@ class ThemePickerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             WearOHTheme {
-                ThemePickerScreen(
-                    onDone = {
-                        TileService.getUpdater(this)
-                            .requestUpdate(OpenHabTileService::class.java)
-                        finish()
-                    }
-                )
+                ThemePickerScreen()
             }
         }
     }
 }
+
+private const val THEME_PUBLISH_DEBOUNCE_MS = 300L
 
 @HiltViewModel
 class ThemePickerViewModel @Inject constructor(
@@ -90,19 +84,34 @@ class ThemePickerViewModel @Inject constructor(
 
     fun currentTheme(): TileTheme = themes[_selectedIndex.value]
 
+    private var publishJob: kotlinx.coroutines.Job? = null
+
     private fun save() {
-        viewModelScope.launch {
-            val theme = themes[_selectedIndex.value]
-            themeStore.setTheme(theme)
+        val theme = themes[_selectedIndex.value]
+        viewModelScope.launch { themeStore.setTheme(theme) }
+        // Every crown detent calls save(); publish to the DataItem only once the selection settles.
+        publishJob?.cancel()
+        publishJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(THEME_PUBLISH_DEBOUNCE_MS)
             watchStatusWriter.writeTheme(theme.name)
+        }
+    }
+
+    override fun onCleared() {
+        // The debounced write is lost when the screen closes before it fires; publish it anyway.
+        if (publishJob?.isActive == true) {
+            publishJob?.cancel()
+            val theme = themes[_selectedIndex.value]
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                watchStatusWriter.writeTheme(theme.name)
+            }
         }
     }
 }
 
 @Composable
 fun ThemePickerScreen(
-    viewModel: ThemePickerViewModel = hiltViewModel(),
-    onDone: () -> Unit
+    viewModel: ThemePickerViewModel = hiltViewModel()
 ) {
     val selectedIndex by viewModel.selectedIndex.collectAsState()
     val themes = TileTheme.entries.toList()

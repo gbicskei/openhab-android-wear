@@ -40,7 +40,6 @@ class OpenHabRepository @Inject constructor(
     private val apiService: OpenHabApiService,
     private val credentialStore: CredentialStore,
     private val serverSelector: ServerSelector,
-    private val tilePreferenceStore: TilePreferenceStore,
     private val itemCache: ItemCache,
     private val diskCache: TileConfigDiskCache,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
@@ -353,33 +352,6 @@ class OpenHabRepository @Inject constructor(
         val all = getAvailableTileItems().getOrThrow()
         all.map { it.page }.distinct()
     }
-
-    /**
-     * Get the items to display on the tile based on local user selection.
-     * If the user has made a local selection, returns only those items (in their chosen order).
-     * If no local selection exists, falls back to all server wearTile items on the main page.
-     */
-    suspend fun getSelectedTileItems(): Result<List<TileItem>> = runCatching {
-        val available = getAvailableTileItems().getOrThrow()
-        val mainPageItems = available.filter { it.page == TileItem.PAGE_MAIN }
-        val selectedNames = tilePreferenceStore.selectedItemNames.first()
-
-        if (selectedNames.isEmpty()) {
-            // No local selection — show all main page items, capped at 7
-            mainPageItems.sortedBy { it.slot }.take(7)
-        } else {
-            // Return items in the order the user selected them
-            selectedNames.mapNotNull { name ->
-                available.find { it.item.name == name }
-            }.take(7)
-        }
-    }
-
-    /**
-     * Legacy method — kept for backward compatibility.
-     * Delegates to getSelectedTileItems().
-     */
-    suspend fun getTileItems(): Result<List<TileItem>> = getSelectedTileItems()
 
     /**
      * Fetch all available items (for item picker / configuration).

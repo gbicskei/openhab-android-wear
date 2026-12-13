@@ -42,22 +42,24 @@ class PhoneDataLayerSender @Inject constructor(
         private const val WATCH_APP_CAPABILITY = "openhab_watch_app"
     }
 
+    /** Node ids advertising [WATCH_APP_CAPABILITY]; null when the last query failed (unknown). */
+    @Volatile
+    private var capabilityNodeIds: Set<String>? = null
+
     /**
-     * Checks if the openHAB watch app is installed on any connected watch.
+     * Queries which nodes advertise the watch app capability. FILTER_ALL is used so a watch that is
+     * out of range is not mistaken for one without the app. Returns null on error or timeout.
      */
-    suspend fun isWatchAppInstalled(): Boolean {
+    private suspend fun queryCapabilityNodeIds(): Set<String>? {
         return withTimeoutOrNull(3_000L) {
             try {
-                val capabilityInfo = capabilityClient.getCapability(
-                    WATCH_APP_CAPABILITY,
-                    CapabilityClient.FILTER_ALL
-                ).await()
-                capabilityInfo.nodes.isNotEmpty()
+                capabilityClient.getCapability(WATCH_APP_CAPABILITY, CapabilityClient.FILTER_ALL)
+                    .await().nodes.map { it.id }.toSet()
             } catch (e: Exception) {
                 AppLog.w(TAG, "Failed to check watch app capability", e)
-                true
+                null
             }
-        } ?: true
+        }
     }
 
     /**
@@ -87,9 +89,28 @@ class PhoneDataLayerSender @Inject constructor(
     val watchConnectionState: SharedFlow<WatchConnectionInfo?> = flow {
         AppLog.d(TAG, "watchConnectionState flow started")
         var lastInfo: WatchConnectionInfo? = null
+        // The cache lives on the singleton and may be stale after the flow was stopped (no listener while
+        // the app was in the background), so start every collection with a fresh FILTER_ALL query.
+        capabilityNodeIds = null
+        // The listener only reports reachable nodes; caching them would mark an out-of-range watch as
+        // "app not installed". Invalidate instead, so the next poll re-queries with FILTER_ALL.
+        val listener = CapabilityClient.OnCapabilityChangedListener {
+            capabilityNodeIds = null
+        }
+        capabilityClient.addListener(listener, WATCH_APP_CAPABILITY)
+        try {
         while (currentCoroutineContext().isActive) {
             val node = getConnectedWatch()
-            val info = node?.let { WatchConnectionInfo(it.displayName, it.isNearby, watchAppInstalled = true) }
+            // Cached; re-queried after a failure or when the capability listener invalidated it.
+            if (capabilityNodeIds == null) capabilityNodeIds = queryCapabilityNodeIds()
+            val info = node?.let {
+                WatchConnectionInfo(
+                    it.displayName,
+                    it.isNearby,
+                    watchAppInstalled = isWatchAppInstalled(it.id, capabilityNodeIds),
+                    nodeId = it.id
+                )
+            }
             if (info?.displayName != lastInfo?.displayName || info?.isNearby != lastInfo?.isNearby) {
                 AppLog.i(TAG, "Watch connection: node=${info?.displayName}, nearby=${info?.isNearby}, appInstalled=${info?.watchAppInstalled}")
             }
@@ -97,7 +118,10 @@ class PhoneDataLayerSender @Inject constructor(
             emit(info)
             delay(5_000L)
         }
-        AppLog.d(TAG, "watchConnectionState flow ended")
+        } finally {
+            capabilityClient.removeListener(listener)
+            AppLog.d(TAG, "watchConnectionState flow ended")
+        }
     }.shareIn(
         scope = CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()),
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L),
@@ -158,19 +182,6 @@ class PhoneDataLayerSender @Inject constructor(
     }
 
     /**
-     * Send reload signal to the watch (clears cache, refreshes tile).
-     */
-    suspend fun sendReload(): Result<Unit> = runCatching {
-        val nodes = nodeClient.connectedNodes.await()
-        val watchNode = nodes.firstOrNull() ?: throw NoWatchConnectedException()
-        messageClient.sendMessage(
-            watchNode.id,
-            SyncConstants.PATH_RELOAD,
-            ByteArray(0)
-        ).await()
-    }
-
-    /**
      * Request the watch app's versionName via MessageClient.
      */
     suspend fun requestWatchVersion(): Result<Unit> = runCatching {
@@ -190,5 +201,13 @@ class NoNetworkException : Exception("No network connection")
 data class WatchConnectionInfo(
     val displayName: String,
     val isNearby: Boolean,
-    val watchAppInstalled: Boolean
+    val watchAppInstalled: Boolean,
+    val nodeId: String? = null
 )
+
+/**
+ * Whether the watch app is installed on the connected node. [capabilityNodeIds] is null when the
+ * capability query failed; assume installed then so Play Services errors do not raise false alarms.
+ */
+internal fun isWatchAppInstalled(nodeId: String, capabilityNodeIds: Set<String>?): Boolean =
+    capabilityNodeIds == null || nodeId in capabilityNodeIds

@@ -1,12 +1,15 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import okhttp3.Credentials
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,6 +41,8 @@ class SetupViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SetupUiState())
+    /** True while Save & Sync waits for the user to confirm "Save anyway" in the connection warning. */
+    private var pendingSyncAfterSave = false
     val uiState: StateFlow<SetupUiState> = _uiState.asStateFlow()
 
     init {
@@ -103,17 +108,12 @@ class SetupViewModel @Inject constructor(
                         state.watchStatus == WatchStatus.Synced -> WatchStatus.Synced
                         else -> WatchStatus.Connected
                     }
-                    // Reset version mismatch when watch disconnects
-                    val versionMismatch = if (newStatus == WatchStatus.NotFound || newStatus == WatchStatus.AppNotInstalled) {
-                        false
-                    } else {
-                        state.watchVersionMismatch
-                    }
+                    // watchVersionMismatch is derived in observeWatchVersion()
                     state.copy(
                         watchStatus = newStatus,
                         watchName = info?.displayName,
-                        watchNearby = info?.isNearby ?: false,
-                        watchVersionMismatch = versionMismatch
+                        watchNodeId = info?.nodeId,
+                        watchNearby = info?.isNearby ?: false
                     )
                 }
                 // When watch becomes connected, check its version
@@ -145,12 +145,6 @@ class SetupViewModel @Inject constructor(
                 return@launch
             }
 
-            // Don't override a recent sync success — the watch may still be writing its DataItem
-            // Always re-check if tile config may have changed (configVersion comparison is cheap)
-            if (_uiState.value.watchStatus == WatchStatus.Synced && !_uiState.value.configOutOfSync && !credentialStore.settingsNeedSync) {
-                // Still re-check configVersion — tile editor may have changed it
-            }
-
             try {
                 val watchStatus = watchStatusReader.readStatus()
                 val watchVersion = watchStatus?.configTimestamp?.toIntOrNull()
@@ -159,7 +153,7 @@ class SetupViewModel @Inject constructor(
 
                 if (watchVersion == null) {
                     // Watch hasn't synced yet — show as out of sync
-                    _uiState.update { it.copy(configOutOfSync = true) }
+                    _uiState.update { it.copy(configOutOfSync = computeConfigOutOfSync(null, null)) }
                     return@launch
                 }
 
@@ -169,37 +163,26 @@ class SetupViewModel @Inject constructor(
                 // Fetch server's configVersion from main page
                 val creds = credentialStore.credentials.first() ?: return@launch
                 val local = credentialStore.localConfig.first()
-                val serverUrl = local?.serverUrl?.takeIf { it.isNotBlank() } ?: creds.serverUrl
-                val username = local?.username?.takeIf { it.isNotBlank() } ?: creds.username
-                val password = local?.password?.takeIf { it.isNotBlank() } ?: creds.password
-
+                // Never mix credentials: a Config Server uses only its own auth
+                // (Bearer > Basic > none); otherwise the Main Server's Basic credentials.
+                val (serverUrl, authHeader) = if (local != null && local.isConfigured) {
+                    local.serverUrl to local.resolveAuthHeader()
+                } else {
+                    creds.serverUrl to if (creds.username.isNotBlank() && creds.password.isNotBlank())
+                        Credentials.basic(creds.username, creds.password) else null
+                }
                 val serverVersion = connectionTester.fetchConfigVersion(
-                    serverUrl, username, password, credentialStore.tileNamespace
+                    serverUrl, authHeader, credentialStore.tileNamespace
                 )
                 AppLog.d("SetupVM", "Sync check: serverVersion=$serverVersion")
 
-                if (serverVersion == null) {
-                    _uiState.update { it.copy(configOutOfSync = credentialStore.settingsNeedSync) }
-                    return@launch
-                }
-
-                val outOfSync = watchVersion != serverVersion || credentialStore.settingsNeedSync
-                AppLog.d("SetupVM", "Sync check: outOfSync=$outOfSync (configVersion: watch=$watchVersion server=$serverVersion, settingsNeedSync=${credentialStore.settingsNeedSync})")
+                val outOfSync = computeConfigOutOfSync(watchVersion, serverVersion)
+                AppLog.d("SetupVM", "Sync check: outOfSync=$outOfSync (configVersion: watch=$watchVersion server=$serverVersion)")
                 _uiState.update { it.copy(configOutOfSync = outOfSync) }
             } catch (e: Exception) {
                 AppLog.w("SetupVM", "Config sync check failed", e)
-            }
-        }
-    }
-
-    fun checkWatchConnection() {
-        viewModelScope.launch {
-            val node = dataLayerSender.getConnectedWatch()
-            _uiState.update {
-                it.copy(
-                    watchStatus = if (node != null) WatchStatus.Connected else WatchStatus.NotFound,
-                    watchName = node?.displayName
-                )
+                // Unknown is not "out of sync": don't keep a hint from an earlier check
+                _uiState.update { it.copy(configOutOfSync = false) }
             }
         }
     }
@@ -248,8 +231,9 @@ class SetupViewModel @Inject constructor(
     }
 
     /**
-     * Observes the WatchVersionHolder flow. When the watch responds with its version,
-     * this evaluates whether sync should be blocked.
+     * Derives the version mismatch from the current connection state and the last reported
+     * watch version, so it is re-evaluated on every connection change even when the watch
+     * reports an unchanged version (StateFlow skips equal values).
      * No-op for dev builds (never blocks).
      */
     private fun observeWatchVersion() {
@@ -257,16 +241,16 @@ class SetupViewModel @Inject constructor(
         if (VersionCompat.isDevBuild(phoneVersionName)) return
 
         viewModelScope.launch {
-            WatchVersionHolder.watchVersion.collect { watchVersionName ->
-                if (watchVersionName != null) {
-                    val blocked = VersionCompat.shouldBlockSync(phoneVersionName, watchVersionName)
-                    AppLog.d("SetupVM", "Version check: phone=$phoneVersionName, watch=$watchVersionName, blocked=$blocked")
-                    _uiState.update {
-                        it.copy(
-                            watchVersionName = watchVersionName,
-                            watchVersionMismatch = blocked
-                        )
-                    }
+            combine(dataLayerSender.watchConnectionState, WatchVersionHolder.watchVersion) { info, watchVersionName ->
+                val connected = info != null && info.watchAppInstalled
+                watchVersionName to computeWatchVersionMismatch(connected, watchVersionName, phoneVersionName)
+            }.collect { (watchVersionName, blocked) ->
+                AppLog.d("SetupVM", "Version check: phone=$phoneVersionName, watch=$watchVersionName, blocked=$blocked")
+                _uiState.update {
+                    it.copy(
+                        watchVersionName = watchVersionName ?: it.watchVersionName,
+                        watchVersionMismatch = blocked
+                    )
                 }
             }
         }
@@ -425,10 +409,20 @@ class SetupViewModel @Inject constructor(
     // ─── Save All ───
 
     fun saveAll() {
+        viewModelScope.launch { performSave() }
+    }
+
+    /**
+     * Tests the configured connections and, if they all pass, writes the settings to the store.
+     * Suspends until the outcome is known so callers (e.g. [sendToWatch]) can act on the stored values.
+     *
+     * @param autoPush push the saved connection to the watch silently after the store write
+     */
+    private suspend fun performSave(autoPush: Boolean = true): SaveOutcome {
         val state = _uiState.value
         _uiState.update { it.copy(saveStatus = SaveStatus.Testing) }
 
-        viewModelScope.launch {
+        return try {
             val errors = mutableListOf<String>()
 
             // Test main server connection if credentials are configured
@@ -489,32 +483,69 @@ class SetupViewModel @Inject constructor(
             // If any test failed, show warning and stop
             if (errors.isNotEmpty()) {
                 _uiState.update { it.copy(saveStatus = SaveStatus.Warning(errors)) }
-                return@launch
+                return SaveOutcome.NeedsConfirmation(errors)
             }
 
             // All tests passed (or nothing to test) — proceed with saving
-            performSave(state, effectivePassword, effectiveConfigPassword)
+            writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush)
+            SaveOutcome.Saved
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.w("SetupVM", "Save failed: ${e.message}")
+            _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
+            SaveOutcome.Failed(e.message ?: "Save failed")
         }
     }
 
     /**
      * Force-save even when there are connection warnings.
      * Called from the UI when the user dismisses the warning and chooses to save anyway.
+     * If a Save & Sync was waiting on this confirmation, the sync continues after the save.
      */
     fun forceSave() {
+        // Ignore a second tap while the first force-save is still writing
+        if (_uiState.value.saveStatus == SaveStatus.Saving) return
         val state = _uiState.value
+        val syncAfterSave = pendingSyncAfterSave
+        pendingSyncAfterSave = false
+        _uiState.update { it.copy(saveStatus = SaveStatus.Saving) }
         viewModelScope.launch {
-            val effectivePassword = getEffectivePassword()
-            val effectiveConfigPassword = getEffectiveConfigPassword()
-            performSave(state, effectivePassword, effectiveConfigPassword)
+            try {
+                val effectivePassword = getEffectivePassword()
+                val effectiveConfigPassword = getEffectiveConfigPassword()
+                writeSettings(state, effectivePassword, effectiveConfigPassword, autoPush = !syncAfterSave)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("SetupVM", "Force save failed: ${e.message}")
+                _uiState.update {
+                    it.copy(
+                        saveStatus = SaveStatus.Idle,
+                        syncResult = if (syncAfterSave) SyncResult.Error(e.message ?: "Save failed") else it.syncResult
+                    )
+                }
+                return@launch
+            }
+            if (syncAfterSave) pushToWatchAndReload(state)
         }
     }
 
     fun dismissSaveWarning() {
+        // Cancelling the warning also cancels a Save & Sync that was waiting on it
+        if (pendingSyncAfterSave) {
+            pendingSyncAfterSave = false
+            _uiState.update { it.copy(syncResult = null) }
+        }
         _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
     }
 
-    private suspend fun performSave(state: SetupUiState, effectivePassword: String, effectiveConfigPassword: String) {
+    private suspend fun writeSettings(
+        state: SetupUiState,
+        effectivePassword: String,
+        effectiveConfigPassword: String,
+        autoPush: Boolean
+    ) {
         _uiState.update { it.copy(saveStatus = SaveStatus.Saving) }
 
         // Save user key
@@ -565,11 +596,13 @@ class SetupViewModel @Inject constructor(
         AppLog.d("SetupVM", "All settings saved")
 
         // Auto-sync credentials to watch if connected
-        syncCredentialsToWatch(state)
+        if (autoPush) syncCredentialsToWatch(state)
 
         // Reset save status after a short delay
-        kotlinx.coroutines.delay(2000)
-        _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(2000)
+            _uiState.update { if (it.saveStatus == SaveStatus.Success) it.copy(saveStatus = SaveStatus.Idle) else it }
+        }
     }
 
     /**
@@ -599,28 +632,47 @@ class SetupViewModel @Inject constructor(
         _uiState.update { it.copy(syncResult = SyncResult.Sending) }
 
         viewModelScope.launch {
-            // Ensure settings are saved before syncing
+            // Ensure settings are stored before building the payload from the store
             if (state.hasUnsavedChanges) {
-                saveAll()
-            }
-
-            val payload = buildConnectionPayload(state, triggerReload = true)
-            dataLayerSender.sendConnection(payload)
-                .onSuccess {
-                    _uiState.update { it.copy(syncResult = SyncResult.Success, watchStatus = WatchStatus.Synced, configOutOfSync = false) }
-                    // Re-check sync status after giving the watch time to reload config + write DataItem
-                    kotlinx.coroutines.delay(10_000)
-                    checkConfigSync()
-                }
-                .onFailure { error ->
-                    val message = when (error) {
-                        is NoWatchConnectedException -> "No watch connected"
-                        is NoNetworkException -> "No network connection"
-                        else -> error.message ?: "Failed to send"
+                when (val outcome = performSave(autoPush = false)) {
+                    SaveOutcome.Saved -> Unit
+                    is SaveOutcome.NeedsConfirmation -> {
+                        // Warning dialog is showing; forceSave() continues the sync, dismissSaveWarning() cancels it
+                        pendingSyncAfterSave = true
+                        return@launch
                     }
-                    _uiState.update { it.copy(syncResult = SyncResult.Error(message)) }
+                    is SaveOutcome.Failed -> {
+                        _uiState.update { it.copy(syncResult = SyncResult.Error(outcome.message)) }
+                        return@launch
+                    }
                 }
+            }
+            pushToWatchAndReload(state)
         }
+    }
+
+    private suspend fun pushToWatchAndReload(state: SetupUiState) {
+        // Same gate as Home's Sync to Watch: an incompatible watch app must not receive a sync.
+        if (_uiState.value.watchVersionMismatch) {
+            _uiState.update { it.copy(syncResult = SyncResult.Error(VERSION_MISMATCH_SYNC_MESSAGE)) }
+            return
+        }
+        val payload = buildConnectionPayload(state, triggerReload = true)
+        dataLayerSender.sendConnection(payload)
+            .onSuccess {
+                _uiState.update { it.copy(syncResult = SyncResult.Success, watchStatus = WatchStatus.Synced, configOutOfSync = false) }
+                // Re-check sync status after giving the watch time to reload config + write DataItem
+                kotlinx.coroutines.delay(10_000)
+                checkConfigSync()
+            }
+            .onFailure { error ->
+                val message = when (error) {
+                    is NoWatchConnectedException -> "No watch connected"
+                    is NoNetworkException -> "No network connection"
+                    else -> error.message ?: "Failed to send"
+                }
+                _uiState.update { it.copy(syncResult = SyncResult.Error(message)) }
+            }
     }
 
     fun dismissSyncResult() {
@@ -675,6 +727,7 @@ class SetupViewModel @Inject constructor(
 }
 
 data class SetupUiState(
+    val watchNodeId: String? = null,
     // Main (Remote) connection
     val serverUrl: String = "https://myopenhab.org",
     val username: String = "",
@@ -747,6 +800,13 @@ sealed interface SyncResult {
     data object Sending : SyncResult
     data object Success : SyncResult
     data class Error(val message: String) : SyncResult
+}
+
+/** Result of [SetupViewModel.performSave]. */
+sealed interface SaveOutcome {
+    data object Saved : SaveOutcome
+    data class NeedsConfirmation(val errors: List<String>) : SaveOutcome
+    data class Failed(val message: String) : SaveOutcome
 }
 
 sealed interface SaveStatus {

@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -71,9 +73,22 @@ class VoicePreferenceStore @Inject constructor(
         }
     }
 
+    /** Settings explicitly stored here (null = never written). */
+    internal suspend fun storedSettings(): org.openhab.habdroid.wear.sync.StoredSettings {
+        val prefs = dataStore.data.first()
+        return org.openhab.habdroid.wear.sync.StoredSettings(
+            voiceCommandsEnabled = prefs[KEY_VOICE_COMMANDS_ENABLED],
+            readAloudEnabled = prefs[KEY_VOICE_RESPONSE_SPOKEN],
+            useServerTts = prefs[KEY_SERVER_TTS_ENABLED],
+            serverTtsVoice = prefs[KEY_SERVER_TTS_VOICE],
+            speechRate = prefs[KEY_TTS_SPEECH_RATE],
+            pitch = prefs[KEY_TTS_PITCH]
+        )
+    }
+
     /** Google Cloud TTS voice name (e.g. "en-US-Wavenet-D"). */
     val serverTtsVoice: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_SERVER_TTS_VOICE] ?: "en-US-Wavenet-D"
+        prefs[KEY_SERVER_TTS_VOICE] ?: WatchSettingsPayload.DEFAULT_SERVER_TTS_VOICE
     }
 
     /** Set the TTS voice name. */

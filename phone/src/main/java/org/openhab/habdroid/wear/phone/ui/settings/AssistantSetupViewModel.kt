@@ -4,26 +4,28 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.wearable.MessageClient
-import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openhab.habdroid.wear.phone.sync.PhoneDataLayerSender
 import org.openhab.habdroid.wear.phone.util.AppLog
 import org.openhab.habdroid.wear.shared.sync.SyncConstants
 import javax.inject.Inject
-import kotlin.coroutines.resume
 
 data class AssistantSetupState(
     val isTesting: Boolean = false,
+    val isRegistering: Boolean = false,
     val testResult: TestResult? = null,
     val statusMessage: String? = null
 )
@@ -47,58 +49,88 @@ class AssistantSetupViewModel @Inject constructor(
     companion object {
         private const val TAG = "AssistantSetupVM"
     }
+    private var testJob: Job? = null
+
+    /** Asks the watch to register itself as assistant, then re-checks the status. */
+    fun register() {
+        if (_state.value.isRegistering) return
+        _state.update { it.copy(isRegistering = true, statusMessage = null) }
+        viewModelScope.launch {
+            try {
+                val node = dataLayerSender.getConnectedWatch()
+                if (node == null) {
+                    _state.update { it.copy(statusMessage = "Watch not connected") }
+                    return@launch
+                }
+                messageClient.sendMessage(
+                    node.id,
+                    SyncConstants.PATH_ASSISTANT_REGISTER,
+                    ByteArray(0)
+                ).await()
+                delay(1000L)
+                test()
+            } catch (e: Exception) {
+                AppLog.d(TAG, "Register failed: ${e.message}")
+                _state.update { it.copy(statusMessage = "Register failed: ${e.message}") }
+            } finally {
+                _state.update { it.copy(isRegistering = false) }
+            }
+        }
+    }
 
     /**
      * Query the watch via Data Layer to check if the assistant is properly configured.
-     * Works over Bluetooth — no WiFi needed.
+     * Works over Bluetooth — no WiFi needed. A check that is already running is not restarted.
      */
     fun test() {
+        if (testJob?.isActive == true) return
         _state.update { it.copy(isTesting = true, testResult = null, statusMessage = null) }
-
-        viewModelScope.launch {
+        testJob = viewModelScope.launch {
+            var listener: MessageClient.OnMessageReceivedListener? = null
             try {
                 val node = dataLayerSender.getConnectedWatch()
                 if (node == null) {
                     _state.update { it.copy(isTesting = false, statusMessage = "Watch not connected") }
                     return@launch
                 }
-
-                val response = withTimeoutOrNull(5000L) {
-                    suspendCancellableCoroutine { cont ->
-                        val listener = MessageClient.OnMessageReceivedListener { event: MessageEvent ->
-                            if (event.path == SyncConstants.PATH_ASSISTANT_STATUS_RESPONSE) {
-                                val data = String(event.data, Charsets.UTF_8)
-                                val parts = data.split("|")
-                                if (parts.size == 2) {
-                                    cont.resume(TestResult(
-                                        hasPermission = parts[0].toBoolean(),
-                                        isRegistered = parts[1].toBoolean()
-                                    ))
-                                }
-                            }
-                        }
-                        messageClient.addListener(listener)
-                        cont.invokeOnCancellation { messageClient.removeListener(listener) }
-
-                        viewModelScope.launch {
-                            messageClient.sendMessage(
-                                node.id,
-                                SyncConstants.PATH_ASSISTANT_STATUS_REQUEST,
-                                ByteArray(0)
-                            ).await()
-                        }
+                val response = CompletableDeferred<TestResult>()
+                listener = MessageClient.OnMessageReceivedListener { event ->
+                    if (event.path == SyncConstants.PATH_ASSISTANT_STATUS_RESPONSE) {
+                        parseAssistantStatus(String(event.data, Charsets.UTF_8))?.let { response.complete(it) }
                     }
                 }
-
-                if (response != null) {
-                    _state.update { it.copy(isTesting = false, testResult = response) }
+                // Register the listener before sending, so a fast reply is not missed. A failed send throws
+                // here and is handled by the catch below.
+                messageClient.addListener(listener).await()
+                messageClient.sendMessage(
+                    node.id,
+                    SyncConstants.PATH_ASSISTANT_STATUS_REQUEST,
+                    ByteArray(0)
+                ).await()
+                val result = withTimeoutOrNull(5000L) { response.await() }
+                if (result != null) {
+                    _state.update { it.copy(isTesting = false, testResult = result) }
                 } else {
-                    _state.update { it.copy(isTesting = false, statusMessage = "Watch did not respond. Make sure the openHAB watch app is installed.") }
+                    _state.update { it.copy(isTesting = false, statusMessage = "Watch not connected or did not respond. Make sure the openHAB watch app is installed.") }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLog.d(TAG, "Test failed: ${e.message}")
                 _state.update { it.copy(isTesting = false, statusMessage = "Test failed: ${e.message}") }
+            } finally {
+                listener?.let { messageClient.removeListener(it) }
             }
         }
     }
+}
+
+/** Parses the watch response `"<hasPermission>|<isRegistered>"`; null if malformed. */
+internal fun parseAssistantStatus(data: String): TestResult? {
+    val parts = data.split("|")
+    if (parts.size != 2) return null
+    return TestResult(
+        hasPermission = parts[0].toBoolean(),
+        isRegistered = parts[1].toBoolean()
+    )
 }

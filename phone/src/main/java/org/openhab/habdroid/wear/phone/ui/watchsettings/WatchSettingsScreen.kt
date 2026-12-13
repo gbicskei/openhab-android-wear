@@ -52,6 +52,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import org.openhab.habdroid.wear.phone.ui.settings.AssistantSetupSection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -423,6 +424,8 @@ private fun MiscSettingsContent(
         ) {
             Text("Restore from Backup")
         }
+        Spacer(modifier = Modifier.height(24.dp))
+        AssistantSetupSection()
         Spacer(modifier = Modifier.height(24.dp))
     }
 }

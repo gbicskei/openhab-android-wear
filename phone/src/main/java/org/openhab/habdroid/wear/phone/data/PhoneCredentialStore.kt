@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.openhab.habdroid.wear.shared.model.ServerCredentials
 import org.openhab.habdroid.wear.shared.sync.SyncConstants
+import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload.Companion.DEFAULT_SERVER_TTS_VOICE
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,7 +51,8 @@ class PhoneCredentialStore @Inject constructor(
         const val KEY_TTS_VOLUME = "tts_volume"
         const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
         const val KEY_TTS_PITCH = "tts_pitch"
-        const val KEY_SETTINGS_NEED_SYNC = "settings_need_sync"
+        /** Legacy flag from the old MessageClient settings flow; removed at startup. */
+        private const val LEGACY_KEY_SETTINGS_NEED_SYNC = "settings_need_sync"
         const val KEY_BACKUP_ENABLED = "backup_enabled"
         const val KEY_WATCH_USE_LOCAL_SERVER = "watch_use_local_server"
         const val KEY_DEVICE_NAME = "device_name"
@@ -125,6 +127,8 @@ class PhoneCredentialStore @Inject constructor(
         org.openhab.habdroid.wear.phone.util.AppLog.debugMode = try {
             encryptedPrefs.getBoolean(KEY_DEBUG_MODE, false)
         } catch (_: Exception) { false }
+        // Drop the obsolete settings_need_sync flag so upgraded installs stop reporting out-of-sync
+        try { encryptedPrefs.edit().remove(LEGACY_KEY_SETTINGS_NEED_SYNC).apply() } catch (_: Exception) { }
     }
 
     private fun readCredentials(): ServerCredentials? {
@@ -330,10 +334,10 @@ class PhoneCredentialStore @Inject constructor(
         encryptedPrefs.getBoolean(KEY_USE_SERVER_TTS, false)
     } catch (_: Exception) { false }
 
-    /** Selected server TTS voice name. */
+    /** Selected server TTS voice name. Default: en-US-Wavenet-D. */
     val serverTtsVoice: String get() = try {
-        encryptedPrefs.getString(KEY_SERVER_TTS_VOICE, "") ?: ""
-    } catch (_: Exception) { "" }
+        encryptedPrefs.getString(KEY_SERVER_TTS_VOICE, DEFAULT_SERVER_TTS_VOICE) ?: DEFAULT_SERVER_TTS_VOICE
+    } catch (_: Exception) { DEFAULT_SERVER_TTS_VOICE }
 
     /** TTS speech rate. Default: 1.0. */
     val ttsSpeechRate: Float get() = try {
@@ -362,12 +366,10 @@ class PhoneCredentialStore @Inject constructor(
                 .putString(KEY_SERVER_TTS_VOICE, serverTtsVoice)
                 .putFloat(KEY_TTS_SPEECH_RATE, speechRate)
                 .putFloat(KEY_TTS_PITCH, pitch)
-                .putBoolean(KEY_SETTINGS_NEED_SYNC, true)
                 .apply()
         }
     }
 
-    // ─── Settings sync flag ───
 
     // ─── Notification Settings ───
 
@@ -387,32 +389,6 @@ class PhoneCredentialStore @Inject constructor(
             encryptedPrefs.edit()
                 .putBoolean(KEY_NOTIFICATION_READ_ALOUD, readAloud)
                 .putBoolean(KEY_NOTIFICATION_CHIME, chime)
-                .putBoolean(KEY_SETTINGS_NEED_SYNC, true)
-                .apply()
-        }
-    }
-
-    // ─── Settings sync flag (original) ───
-
-    /** Whether saved settings need to be synced to the watch. */
-    val settingsNeedSync: Boolean get() = try {
-        encryptedPrefs.getBoolean(KEY_SETTINGS_NEED_SYNC, false)
-    } catch (_: Exception) { false }
-
-    /** Mark settings as synced (called after successful sync to watch). */
-    suspend fun clearSettingsNeedSync() {
-        withContext(Dispatchers.IO) {
-            encryptedPrefs.edit()
-                .putBoolean(KEY_SETTINGS_NEED_SYNC, false)
-                .apply()
-        }
-    }
-
-    /** Mark settings as needing sync. */
-    suspend fun markSettingsNeedSync() {
-        withContext(Dispatchers.IO) {
-            encryptedPrefs.edit()
-                .putBoolean(KEY_SETTINGS_NEED_SYNC, true)
                 .apply()
         }
     }

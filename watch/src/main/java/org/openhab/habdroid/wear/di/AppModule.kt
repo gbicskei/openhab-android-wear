@@ -1,6 +1,7 @@
 package org.openhab.habdroid.wear.di
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import org.openhab.habdroid.wear.shared.debug.LogRedaction
 import org.openhab.habdroid.wear.BuildConfig
 import org.openhab.habdroid.wear.data.api.AuthInterceptor
 import org.openhab.habdroid.wear.data.api.CachingDns
@@ -175,8 +177,13 @@ object AppModule {
             .apply {
                 if (BuildConfig.DEBUG) {
                     addInterceptor(
-                        HttpLoggingInterceptor().apply {
-                            level = HttpLoggingInterceptor.Level.BODY
+                        HttpLoggingInterceptor { message ->
+                            Log.i("OkHttp", LogRedaction.redactApiKey(message))
+                        }.apply {
+                            level = HttpLoggingInterceptor.Level.HEADERS
+                            redactHeader("Authorization")
+                            redactHeader("Cookie")
+                            redactHeader("Set-Cookie")
                         }
                     )
                 }

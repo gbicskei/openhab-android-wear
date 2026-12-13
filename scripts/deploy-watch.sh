@@ -34,7 +34,8 @@ find_watch_transport_id() {
 }
 
 for attempt in $(seq 1 $MAX_ATTEMPTS); do
-    TRANSPORT_ID=$(find_watch_transport_id)
+    # With set -e/pipefail a failed grep (no watch yet) would abort the script instead of retrying.
+    TRANSPORT_ID=$(find_watch_transport_id || true)
 
     if [[ -z "$TRANSPORT_ID" ]]; then
         printf "\r[%d/%d] Watch not found among connected devices, waiting %ds..." "$attempt" "$MAX_ATTEMPTS" "$RETRY_DELAY"
@@ -48,8 +49,8 @@ for attempt in $(seq 1 $MAX_ATTEMPTS); do
     if adb -t "$TRANSPORT_ID" install -r "$APK" 2>&1 | tee /dev/stderr | grep -q "Success"; then
         echo ""
         echo "Install successful!"
-        echo "Launching voice command activity..."
-        adb -t "$TRANSPORT_ID" shell am start -n "org.openhab.habdroid.wear.debug/org.openhab.habdroid.wear.ui.voice.VoiceCommandActivity" 2>/dev/null || true
+        echo "Launching main menu..."
+        adb -t "$TRANSPORT_ID" shell am start -n "org.openhab.habdroid.wear/.ui.MainActivity" || echo "WARNING: could not launch MainActivity (install succeeded)."
         echo "Done."
         exit 0
     else

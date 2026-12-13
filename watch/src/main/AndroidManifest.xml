@@ -34,7 +34,6 @@
     <!-- Required to register as system assistant (granted via ADB during setup) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
-
     <application
         android:name=".OpenHabWearApp"
         android:allowBackup="true"
@@ -142,13 +141,6 @@
         <activity
             android:name=".ui.control.ToggleControlActivity"
             android:exported="false"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.DeviceDefault" />
-
-        <!-- Debug: inject credentials via ADB -->
-        <activity
-            android:name=".ui.setup.DebugSetupActivity"
-            android:exported="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />
 

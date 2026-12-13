@@ -19,8 +19,9 @@ compose-bom = "2025.05.01"
 wear-compose = "1.5.0"
 wear-tiles = "1.6.0"
 wear-complications = "1.2.1"
-horologist = "0.6.22"
 wear-phone-interactions = "1.1.0"
+wear-remote-interactions = "1.1.0"
+concurrent-futures = "1.1.0"
 play-services-wearable = "18.2.0"
 play-app-update = "2.1.0"
 
@@ -31,7 +32,6 @@ firebase-bom = "33.7.0"
 okhttp = "4.12.0"
 retrofit = "2.11.0"
 kotlinx-serialization = "1.7.3"
-retrofit-kotlinx-serialization = "1.0.0"
 
 # Security
 security-crypto = "1.1.0-alpha06"
@@ -83,12 +83,10 @@ wear-tiles = { module = "androidx.wear.tiles:tiles", version.ref = "wear-tiles" 
 wear-tiles-renderer = { module = "androidx.wear.tiles:tiles-renderer", version.ref = "wear-tiles" }
 wear-tiles-tooling-preview = { module = "androidx.wear.tiles:tiles-tooling-preview", version.ref = "wear-tiles" }
 
-# Horologist (Google's Wear OS helper library)
-horologist-compose-layout = { module = "com.google.android.horologist:horologist-compose-layout", version.ref = "horologist" }
-horologist-tiles = { module = "com.google.android.horologist:horologist-tiles", version.ref = "horologist" }
 
 # Wear Phone Interactions & Data Layer
 wear-phone-interactions = { module = "androidx.wear:wear-phone-interactions", version.ref = "wear-phone-interactions" }
+wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wear-remote-interactions" }
 wear-input = { module = "androidx.wear:wear-input", version = "1.2.0" }
 play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "play-services-wearable" }
 play-app-update = { module = "com.google.android.play:app-update", version.ref = "play-app-update" }
@@ -99,6 +97,7 @@ wear-complications-data-source = { module = "androidx.wear.watchface:watchface-c
 
 # Networking
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
@@ -130,6 +129,8 @@ navigation-compose = { module = "androidx.navigation:navigation-compose", versio
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
+kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
+androidx-concurrent-futures-ktx = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "concurrent-futures" }
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }

@@ -118,9 +118,6 @@ dependencies {
     implementation(libs.wear.tiles.renderer)
     debugImplementation(libs.wear.tiles.tooling.preview)
 
-    // Horologist
-    implementation(libs.horologist.compose.layout)
-    implementation(libs.horologist.tiles)
 
     // Wear Phone Interactions & Data Layer
     implementation(libs.wear.phone.interactions)
@@ -154,6 +151,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
+    // Used by OpenHabTileService (serviceScope.future); previously arrived transitively via Horologist
+    implementation(libs.kotlinx.coroutines.guava)
 
     // Firebase
     implementation(platform(libs.firebase.bom))

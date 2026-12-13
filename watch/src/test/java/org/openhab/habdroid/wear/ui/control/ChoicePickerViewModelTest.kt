@@ -14,6 +14,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.openhab.habdroid.wear.data.model.CommandDescription
@@ -148,11 +149,50 @@ class ChoicePickerViewModelTest {
             )
         )
 
+        coEvery { repository.sendCommand("Scene", "Evening") } returns Result.success(Unit)
         val vm = createViewModel()
         vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
 
         coVerify { repository.sendCommand("Scene", "Evening") }
         assertEquals("Evening", vm.state.value.currentValue)
+    }
+
+    @Test
+    fun `selectOption signals completion after send succeeds`() = runTest {
+        coEvery { repository.getItem("Scene") } returns Result.success(
+            Item(
+                name = "Scene", type = "String", state = "Morning",
+                commandDescription = CommandDescription(
+                    commandOptions = listOf(CommandOption(command = "Evening", label = "Evening"))
+                )
+            )
+        )
+        coEvery { repository.sendCommand("Scene", "Evening") } returns Result.success(Unit)
+        val vm = createViewModel()
+        assertFalse(vm.state.value.isDone)
+        vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
+        coVerify { repository.sendCommand("Scene", "Evening") }
+        assertTrue(vm.state.value.isDone)
+        assertFalse(vm.state.value.isSending)
+    }
+
+    @Test
+    fun `selectOption keeps screen open and shows error when send fails`() = runTest {
+        coEvery { repository.getItem("Scene") } returns Result.success(
+            Item(
+                name = "Scene", type = "String", state = "Morning",
+                commandDescription = CommandDescription(
+                    commandOptions = listOf(CommandOption(command = "Evening", label = "Evening"))
+                )
+            )
+        )
+        coEvery { repository.sendCommand("Scene", "Evening") } returns Result.failure(RuntimeException("timeout"))
+        val vm = createViewModel()
+        vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
+        assertFalse(vm.state.value.isDone)
+        assertFalse(vm.state.value.isSending)
+        assertEquals("timeout", vm.state.value.error)
+        assertEquals("Morning", vm.state.value.currentValue)
     }
 
     // --- Error Handling ---
@@ -165,5 +205,33 @@ class ChoicePickerViewModelTest {
 
         assertFalse(vm.state.value.isLoading)
         assertEquals("Not found", vm.state.value.error)
+    }
+
+    @Test
+    fun `slow send ignores a second selection until the first completes`() = runTest {
+        coEvery { repository.getItem("Scene") } returns Result.success(
+            Item(
+                name = "Scene", type = "String", state = "Morning",
+                commandDescription = CommandDescription(
+                    commandOptions = listOf(
+                        CommandOption(command = "Evening", label = "Evening"),
+                        CommandOption(command = "Night", label = "Night")
+                    )
+                )
+            )
+        )
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        coEvery { repository.sendCommand("Scene", "Evening") } coAnswers { gate.await(); Result.success(Unit) }
+        val vm = createViewModel()
+        vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
+        // Send is in flight: the screen must not report completion yet
+        assertTrue(vm.state.value.isSending)
+        assertFalse(vm.state.value.isDone)
+        vm.selectOption(ChoiceOption(command = "Night", label = "Night"))
+        coVerify(exactly = 0) { repository.sendCommand("Scene", "Night") }
+        gate.complete(Unit)
+        assertTrue(vm.state.value.isDone)
+        assertFalse(vm.state.value.isSending)
+        assertEquals("Evening", vm.state.value.currentValue)
     }
 }

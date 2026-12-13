@@ -73,25 +73,23 @@ class WearDataLayerListenerService : WearableListenerService() {
                 val dataMap = DataMapItem.fromDataItem(event.dataItem).dataMap
                 val incoming = WatchSettingsPayload.fromDataMap(dataMap)
 
+                val sourceHost = event.dataItem.uri.host
                 serviceScope.launch {
                     val current = watchSettingsDataStore.current
-                    if (incoming.settingsEqual(current)) {
-                        // Settings unchanged — this is likely our own write echoed back.
-                        // But check if the phone's read-modify-write corrupted status fields
-                        // (e.g., appVersion from a stale DataItem read). If so, re-assert.
-                        if (incoming.appVersion != current.appVersion ||
-                            incoming.appVersionCode != current.appVersionCode ||
-                            incoming.configTimestamp != current.configTimestamp ||
-                            incoming.screenWidthDp != current.screenWidthDp) {
+                    when (WatchSettingsDataStore.classifyIncoming(sourceHost, watchSettingsDataStore.localNodeId(), incoming, current)) {
+                        WatchSettingsDataStore.Companion.IncomingAction.IGNORE -> {
+                            AppLog.d(TAG, "DataItem change needs no action (own write or no change), ignoring")
+                            return@launch
+                        }
+                        WatchSettingsDataStore.Companion.IncomingAction.REASSERT_STATUS -> {
+                            // The phone's read-modify-write carried stale watch-owned status fields.
                             AppLog.d(TAG, "DataItem has stale status fields — re-asserting " +
                                 "(appVersion: ${incoming.appVersion}→${current.appVersion})")
                             watchSettingsDataStore.writeToDataItem()
-                        } else {
-                            AppLog.d(TAG, "DataItem change is our own write, ignoring")
+                            return@launch
                         }
-                        return@launch
+                        WatchSettingsDataStore.Companion.IncomingAction.APPLY_SETTINGS -> Unit
                     }
-
                     AppLog.d(TAG, "Phone wrote settings — applying: theme=${incoming.theme}, debug=${incoming.debugMode}")
                     watchSettingsDataStore.applySettingsFromPhone(incoming)
 

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Singleton
 
@@ -31,6 +32,18 @@ class NotificationPreferenceStore(
         val KEY_MIN_READ_ALOUD_PRIORITY = stringPreferencesKey("notification_min_read_aloud_priority")
     }
 
+    /** Settings explicitly stored here (null = never written). */
+    internal suspend fun storedSettings(): org.openhab.habdroid.wear.sync.StoredSettings {
+        val prefs = dataStore.data.first()
+        return org.openhab.habdroid.wear.sync.StoredSettings(
+            notificationsEnabled = prefs[KEY_NOTIFICATIONS_ENABLED],
+            notificationReadAloudEnabled = prefs[KEY_READ_ALOUD_ENABLED],
+            chimeEnabled = prefs[KEY_CHIME_ENABLED],
+            chimeSound = prefs[KEY_CHIME_SOUND],
+            minReadAloudPriority = prefs[KEY_MIN_READ_ALOUD_PRIORITY]
+        )
+    }
+
     /**
      * Master switch for receiving and processing push notifications.
      * Default: true.
@@ -48,10 +61,10 @@ class NotificationPreferenceStore(
 
     /**
      * Whether to speak the notification message aloud via TTS.
-     * Default: true.
+     * Default: false.
      */
     val readAloudEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[KEY_READ_ALOUD_ENABLED] ?: true
+        prefs[KEY_READ_ALOUD_ENABLED] ?: false
     }
 
     /** Enable or disable TTS read-aloud for notifications. */

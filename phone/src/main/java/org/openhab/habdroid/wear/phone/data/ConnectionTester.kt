@@ -213,7 +213,7 @@ class ConnectionTester @Inject constructor(
     /**
      * Fetches available Google Cloud TTS voices for the given language code.
      */
-    suspend fun fetchGoogleVoices(apiKey: String, languageCode: String = "en"): List<org.openhab.habdroid.wear.phone.ui.voice.VoiceOption> = withContext(Dispatchers.IO) {
+    suspend fun fetchGoogleVoices(apiKey: String, languageCode: String = "en"): List<VoiceOption> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("https://texttospeech.googleapis.com/v1/voices?key=$apiKey&languageCode=$languageCode")
             .build()
@@ -226,7 +226,7 @@ class ConnectionTester @Inject constructor(
         nameRegex.findAll(body)
             .map { it.groupValues[1] }
             .map { name ->
-                org.openhab.habdroid.wear.phone.ui.voice.VoiceOption(
+                VoiceOption(
                     id = name,
                     label = name.removePrefix("$languageCode-").removePrefix(languageCode.replace("-", "") + "-"),
                     locale = languageCode
@@ -278,25 +278,21 @@ class ConnectionTester @Inject constructor(
      */
     suspend fun fetchConfigVersion(
         serverUrl: String,
-        username: String,
-        password: String,
+        authHeader: String?,
         namespace: String = SyncConstants.DEFAULT_TILE_NAMESPACE
     ): Int? = withContext(Dispatchers.IO) {
         try {
             val url = "${serverUrl.trimEnd('/')}/rest/ui/components/$namespace/main"
-            val auth = if (username.isNotBlank() && password.isNotBlank())
-                Credentials.basic(username, password) else null
-
             val request = Request.Builder()
                 .url(url)
-                .apply { auth?.let { header("Authorization", it) } }
+                .apply { authHeader?.let { header("Authorization", it) } }
                 .header("Accept", "application/json")
                 .build()
 
-            val response = okHttpClient.newCall(request).execute()
-            if (!response.isSuccessful) return@withContext null
-
-            val body = response.body?.string() ?: return@withContext null
+            val body = okHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withContext null
+                response.body?.string() ?: return@withContext null
+            }
             // Extract configVersion from the config object
             val versionRegex = """"configVersion"\s*:\s*(\d+(?:\.\d+)?)""".toRegex()
             versionRegex.find(body)?.groupValues?.get(1)?.toDoubleOrNull()?.toInt()
@@ -305,6 +301,13 @@ class ConnectionTester @Inject constructor(
         }
     }
 }
+
+/** A Google TTS voice offered in the watch voice picker. */
+data class VoiceOption(
+    val id: String,
+    val label: String,
+    val locale: String
+)
 
 class InvalidCredentialsException : Exception("Invalid username or password")
 class ServerNotFoundException : Exception("Server not found or REST API unavailable")

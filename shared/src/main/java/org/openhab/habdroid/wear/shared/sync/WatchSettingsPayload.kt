@@ -9,23 +9,24 @@ import kotlinx.serialization.Serializable
  * it offline (persisted locally by Google Play Services). Last writer wins.
  *
  * Two field categories:
- * - **Settings** (phone writes, watch applies): voice, notifications, theme, debug
+ * - **Settings**: voice, notifications, theme, debug. Written by the phone (the watch applies
+ *   them via onDataChanged) and by the watch when the user changes them on the watch (write-back).
  * - **Status** (watch writes, phone reads): configTimestamp, screenWidthDp, appVersion, hasSpeaker
  *
- * The phone NEVER writes status fields. The watch NEVER writes settings fields from this
- * DataItem — it only applies them when the phone changes them (detected via onDataChanged).
+ * The phone NEVER writes status fields. The watch recognises its own writes by the DataItem's
+ * source node, not by comparing contents.
  *
  * This structure also serves as the server backup format (settings fields only, no status).
  */
 @Serializable
 data class WatchSettingsPayload(
-    // ─── Settings (phone → watch) ───
+    // ─── Settings (phone ↔ watch) ───
 
     // Voice / TTS
     val voiceCommandsEnabled: Boolean = true,
     val readAloudEnabled: Boolean = false,
     val useServerTts: Boolean = false,
-    val serverTtsVoice: String = "",
+    val serverTtsVoice: String = DEFAULT_SERVER_TTS_VOICE,
     val speechRate: Float = 1.0f,
     val pitch: Float = 1.0f,
 
@@ -92,6 +93,9 @@ data class WatchSettingsPayload(
         const val KEY_CHIME_ENABLED = "chimeEnabled"
         const val KEY_CHIME_SOUND = "chimeSound"
         const val KEY_MIN_READ_ALOUD_PRIORITY = "minReadAloudPriority"
+        /** Google Cloud TTS voice used when none has been chosen. */
+        const val DEFAULT_SERVER_TTS_VOICE = "en-US-Wavenet-D"
+
         const val KEY_THEME = "theme"
         const val KEY_DEBUG_MODE = "debugMode"
         const val KEY_CONFIG_TIMESTAMP = "configTimestamp"
@@ -109,7 +113,7 @@ data class WatchSettingsPayload(
                 voiceCommandsEnabled = config["voiceCommandsEnabled"]?.toBooleanStrictOrNull() ?: true,
                 readAloudEnabled = config["readAloudEnabled"]?.toBooleanStrictOrNull() ?: false,
                 useServerTts = config["useServerTts"]?.toBooleanStrictOrNull() ?: false,
-                serverTtsVoice = config["serverTtsVoice"] ?: "",
+                serverTtsVoice = config["serverTtsVoice"] ?: DEFAULT_SERVER_TTS_VOICE,
                 speechRate = config["speechRate"]?.toFloatOrNull() ?: 1.0f,
                 pitch = config["pitch"]?.toFloatOrNull() ?: 1.0f,
                 notificationsEnabled = config["notificationsEnabled"]?.toBooleanStrictOrNull() ?: true,
@@ -129,7 +133,7 @@ data class WatchSettingsPayload(
                 voiceCommandsEnabled = dataMap.getBoolean(KEY_VOICE_COMMANDS_ENABLED, true),
                 readAloudEnabled = dataMap.getBoolean(KEY_READ_ALOUD_ENABLED, false),
                 useServerTts = dataMap.getBoolean(KEY_USE_SERVER_TTS, false),
-                serverTtsVoice = dataMap.getString(KEY_SERVER_TTS_VOICE, "") ?: "",
+                serverTtsVoice = dataMap.getString(KEY_SERVER_TTS_VOICE, DEFAULT_SERVER_TTS_VOICE) ?: DEFAULT_SERVER_TTS_VOICE,
                 speechRate = dataMap.getFloat(KEY_SPEECH_RATE, 1.0f),
                 pitch = dataMap.getFloat(KEY_PITCH, 1.0f),
                 notificationsEnabled = dataMap.getBoolean(KEY_NOTIFICATIONS_ENABLED, true),
@@ -173,8 +177,7 @@ data class WatchSettingsPayload(
 
     /**
      * Compare only settings fields (ignoring status fields).
-     * Used to detect whether an incoming DataItem change is from the phone (settings changed)
-     * or from ourselves (status update that the phone echoed back).
+     * Used to tell whether a phone write changes any setting or only carries status fields.
      */
     fun settingsEqual(other: WatchSettingsPayload): Boolean =
         voiceCommandsEnabled == other.voiceCommandsEnabled &&

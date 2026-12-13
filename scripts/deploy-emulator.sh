@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-APK="app/build/outputs/apk/debug/app-debug.apk"
+APK="watch/build/outputs/apk/debug/watch-debug.apk"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 PACKAGE="org.openhab.habdroid.wear"
 
@@ -14,7 +14,7 @@ cd "$PROJECT_DIR"
 
 # Build
 echo "Building..."
-./gradlew :app:assembleDebug -q
+./gradlew :watch:assembleDebug -q
 
 if [ ! -f "$APK" ]; then
     echo "ERROR: APK not found at $APK"
@@ -36,7 +36,8 @@ echo "Deploying to emulator: $EMU_SERIAL"
 adb -s "$EMU_SERIAL" install -r "$APK"
 
 # Check if credentials are already configured
-HAS_CREDS=$(adb -s "$EMU_SERIAL" shell "run-as $PACKAGE cat shared_prefs/openhab_wear_prefs.preferences_pb 2>/dev/null | grep -c myopenhab || echo 0")
+# DataStore files live in files/datastore/; the key name is stored in plain text in the protobuf.
+HAS_CREDS=$(adb -s "$EMU_SERIAL" shell "run-as $PACKAGE cat files/datastore/openhab_wear_prefs.preferences_pb 2>/dev/null | grep -q server_url && echo 1 || echo 0" | tr -d '\r')
 
 if [ "$HAS_CREDS" = "0" ]; then
     echo ""

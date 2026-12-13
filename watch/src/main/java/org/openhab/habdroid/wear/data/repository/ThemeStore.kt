@@ -11,12 +11,12 @@ import kotlinx.coroutines.runBlocking
 import javax.inject.Singleton
 
 /** Available tile color themes with their ARGB color values (M3 Expressive tone-80 for dark theme). */
-enum class TileTheme(val displayName: String, val color: Int, val glowOpacity: Float) {
-    AMBER("Amber", 0xFFFFB950.toInt(), 0.6f),
-    BLUE("Blue", 0xFFA8C8FF.toInt(), 0.55f),
-    GREEN("Green", 0xFF8AD88E.toInt(), 0.55f),
-    PURPLE("Purple", 0xFFD4BBFF.toInt(), 0.55f),
-    RED("Red", 0xFFFFB4AB.toInt(), 0.55f);
+enum class TileTheme(val displayName: String, val color: Int) {
+    AMBER("Amber", 0xFFFFB950.toInt()),
+    BLUE("Blue", 0xFFA8C8FF.toInt()),
+    GREEN("Green", 0xFF8AD88E.toInt()),
+    PURPLE("Purple", 0xFFD4BBFF.toInt()),
+    RED("Red", 0xFFFFB4AB.toInt());
 
     companion object {
         fun fromName(name: String): TileTheme =
@@ -34,6 +34,9 @@ class ThemeStore(
     val theme: Flow<TileTheme> = dataStore.data.map { prefs ->
         TileTheme.fromName(prefs[KEY_THEME] ?: TileTheme.AMBER.name)
     }
+
+    /** The stored theme name, or null if the user never picked one on this install. */
+    suspend fun storedThemeName(): String? = dataStore.data.first()[KEY_THEME]
 
     suspend fun getTheme(): TileTheme {
         return theme.first()
