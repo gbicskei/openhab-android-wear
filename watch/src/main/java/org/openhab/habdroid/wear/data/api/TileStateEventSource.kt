@@ -453,50 +453,54 @@ class TileStateEventSource @Inject constructor(
         val channel = Channel<SseEvent>(Channel.BUFFERED)
 
         // The connect attempt counts as server communication until the first answer arrives
-        var connecting = true
-        serverActivityTracker.begin()
-        val factory = EventSources.createFactory(sseClient)
-        val eventSource = factory.newEventSource(request, object : EventSourceListener() {
-            override fun onOpen(eventSource: EventSource, response: Response) {
-                AppLog.d(TAG, "SSE connected")
-                lastSuccessMillis = System.currentTimeMillis()
-                _sseConnected.value = true
-                channel.trySend(SseEvent.Connected)
-            }
-
-            override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
-                lastSuccessMillis = System.currentTimeMillis()
-                channel.trySend(SseEvent.Data(data))
-            }
-
-            override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                AppLog.w(TAG, "SSE onFailure: ${t?.javaClass?.simpleName}: ${t?.message ?: "status ${response?.code}"}")
-                lastSessionFailure = t
-                channel.trySend(SseEvent.Failed(t))
-            }
-
-            override fun onClosed(eventSource: EventSource) {
-                AppLog.d(TAG, "SSE onClosed (server closed the connection)")
-                channel.trySend(SseEvent.Closed)
-            }
-        })
-
+        var connecting = false
+        var eventSource: EventSource? = null
         try {
+            // begin() sits inside the try so that a throw from newEventSource() can't leave the
+            // busy count stuck: the finally block balances it.
+            serverActivityTracker.begin()
+            connecting = true
+            val factory = EventSources.createFactory(sseClient)
+            eventSource = factory.newEventSource(request, object : EventSourceListener() {
+                override fun onOpen(eventSource: EventSource, response: Response) {
+                    AppLog.d(TAG, "SSE connected")
+                    lastSuccessMillis = System.currentTimeMillis()
+                    _sseConnected.value = true
+                    channel.trySend(SseEvent.Connected)
+                }
+
+                override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
+                    lastSuccessMillis = System.currentTimeMillis()
+                    channel.trySend(SseEvent.Data(data))
+                }
+
+                override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
+                    AppLog.w(TAG, "SSE onFailure: ${t?.javaClass?.simpleName}: ${t?.message ?: "status ${response?.code}"}")
+                    lastSessionFailure = t
+                    channel.trySend(SseEvent.Failed(t))
+                }
+
+                override fun onClosed(eventSource: EventSource) {
+                    AppLog.d(TAG, "SSE onClosed (server closed the connection)")
+                    channel.trySend(SseEvent.Closed)
+                }
+            })
+
             // Wait for connection or quick failure
             val firstEvent = withTimeoutOrNull(EVENT_TIMEOUT_MS) {
                 channel.receive()
             } ?: run {
-                eventSource.cancel()
+                eventSource?.cancel()
                 return SseResult.TIMEOUT
             }
 
             when (firstEvent) {
                 is SseEvent.Failed -> {
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.FAILURE
                 }
                 is SseEvent.Closed -> {
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.FAILURE
                 }
                 else -> { /* Connected or Data — continue */ }
@@ -511,7 +515,7 @@ class TileStateEventSource @Inject constructor(
                 } ?: run {
                     // No event within timeout — assume dead
                     AppLog.d(TAG, "No events for ${EVENT_TIMEOUT_MS}ms, connection presumed dead")
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.TIMEOUT
                 }
 
@@ -519,19 +523,19 @@ class TileStateEventSource @Inject constructor(
                     is SseEvent.Data -> handleEvent(event.data)
                     is SseEvent.Failed -> {
                         AppLog.d(TAG, "Event loop: received Failed signal")
-                        eventSource.cancel()
+                        eventSource?.cancel()
                         return SseResult.FAILURE
                     }
                     is SseEvent.Closed -> {
                         AppLog.d(TAG, "Event loop: received Closed signal")
-                        eventSource.cancel()
+                        eventSource?.cancel()
                         return SseResult.FAILURE
                     }
                     is SseEvent.Connected -> { /* Already connected, ignore duplicate */ }
                 }
             }
         } catch (e: CancellationException) {
-            eventSource.cancel()
+            eventSource?.cancel()
             return SseResult.CANCELLED
         } finally {
             if (connecting) serverActivityTracker.end()
