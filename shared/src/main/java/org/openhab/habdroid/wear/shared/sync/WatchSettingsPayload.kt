@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
  * Unified DataItem payload for all watch settings + status, shared bidirectionally.
  *
  * Stored as a DataItem at path `/openhab/watch-settings`. Both phone and watch can read
- * it offline (persisted locally by Google Play Services). Last writer wins.
+ * it offline (persisted locally by Google Play Services). Each side owns the item it writes
+ * (URI host = writer node id); see [selectAuthoritative] for which one readers use.
  *
  * Two field categories:
  * - **Settings**: voice, notifications, theme, debug. Written by the phone (the watch applies
@@ -49,7 +50,15 @@ data class WatchSettingsPayload(
     val screenWidthDp: Int = 0,
     val appVersion: String = "",
     val appVersionCode: Int = 0,
-    val hasSpeaker: Boolean = true
+    val hasSpeaker: Boolean = true,
+    // ─── Write marker (either side) ───
+    /**
+     * Wall-clock millis of the write, set by whoever writes the DataItem. Not a setting: it only makes
+     * every write a change (so repeating a value, A→B→A, still fires onDataChanged) and lets readers
+     * pick the newest item when no node preference applies. Excluded from [settingsEqual] and the
+     * server backup.
+     */
+    val writtenAt: Long = 0L
 ) {
     /**
      * Convert settings fields to a flat string map for server backup (item metadata).
@@ -103,6 +112,22 @@ data class WatchSettingsPayload(
         const val KEY_APP_VERSION = "appVersion"
         const val KEY_APP_VERSION_CODE = "appVersionCode"
         const val KEY_HAS_SPEAKER = "hasSpeaker"
+        const val KEY_WRITTEN_AT = "writtenAt"
+
+        /** A settings DataItem together with the node id that wrote it (the DataItem URI host). */
+        data class SettingsItem(val host: String?, val payload: WatchSettingsPayload)
+
+        /**
+         * Choose the authoritative item when the phone's and the watch's items both exist (a DataItem
+         * URI host is the writer's node id, so each side owns a separate item at the same path).
+         * The item written by [preferredHost] wins; without one, the newest by [writtenAt]
+         * (the first of equally new items, so legacy items without a marker stay deterministic).
+         * Phone: preferredHost = watch node id. Watch: preferredHost = own node id, so the phone's
+         * item is only used when the watch has none (reinstall).
+         */
+        fun selectAuthoritative(items: List<SettingsItem>, preferredHost: String?): SettingsItem? =
+            items.firstOrNull { preferredHost != null && it.host == preferredHost }
+                ?: items.maxByOrNull { it.payload.writtenAt }
 
         /**
          * Parse settings fields from server backup metadata.
@@ -147,7 +172,8 @@ data class WatchSettingsPayload(
                 screenWidthDp = dataMap.getInt(KEY_SCREEN_WIDTH_DP, 0),
                 appVersion = dataMap.getString(KEY_APP_VERSION, "") ?: "",
                 appVersionCode = dataMap.getInt(KEY_APP_VERSION_CODE, 0),
-                hasSpeaker = dataMap.getBoolean(KEY_HAS_SPEAKER, true)
+                hasSpeaker = dataMap.getBoolean(KEY_HAS_SPEAKER, true),
+                writtenAt = dataMap.getLong(KEY_WRITTEN_AT, 0L)
             )
     }
 
@@ -173,6 +199,7 @@ data class WatchSettingsPayload(
         dataMap.putString(KEY_APP_VERSION, appVersion)
         dataMap.putInt(KEY_APP_VERSION_CODE, appVersionCode)
         dataMap.putBoolean(KEY_HAS_SPEAKER, hasSpeaker)
+        dataMap.putLong(KEY_WRITTEN_AT, writtenAt)
     }
 
     /**

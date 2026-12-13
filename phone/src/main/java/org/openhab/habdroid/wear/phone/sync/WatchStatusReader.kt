@@ -1,20 +1,13 @@
 package org.openhab.habdroid.wear.phone.sync
 
-import android.content.Context
 import org.openhab.habdroid.wear.phone.util.AppLog
-import com.google.android.gms.wearable.DataClient
-import com.google.android.gms.wearable.DataMapItem
-import com.google.android.gms.wearable.Wearable
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.tasks.await
-import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Reads the watch status from the unified DataItem written by the watch via WatchSettingsDataStore.
  *
- * DataItem path: /openhab/watch-settings (shared bidirectional DataItem)
+ * DataItem path: /openhab/watch-settings; the watch's item is read via [WatchSettingsDataItemClient.read]
  * Status fields (watch writes, phone reads):
  *   - configTimestamp: latest config timestamp the watch has loaded
  *   - theme: current watch theme name
@@ -28,44 +21,29 @@ import javax.inject.Singleton
  */
 @Singleton
 class WatchStatusReader @Inject constructor(
-    @ApplicationContext private val context: Context
+    private val settingsClient: WatchSettingsDataItemClient
 ) {
     companion object {
         private const val TAG = "WatchStatusReader"
     }
-
-    private val dataClient: DataClient by lazy { Wearable.getDataClient(context) }
 
     /**
      * Read the watch status from the unified settings DataItem.
      * Returns null if no DataItem exists (watch hasn't synced yet).
      */
     suspend fun readStatus(): WatchStatus? {
-        return try {
-            val dataItems = dataClient.getDataItems(
-                android.net.Uri.parse("wear://${WatchSettingsPayload.DATA_PATH}")
-            ).await()
-
-            val result = dataItems.firstOrNull()?.let { item ->
-                val payload = WatchSettingsPayload.fromDataMap(
-                    DataMapItem.fromDataItem(item).dataMap
-                )
-                WatchStatus(
-                    configTimestamp = payload.configTimestamp.ifBlank { null },
-                    theme = payload.theme.ifBlank { null },
-                    screenWidthDp = payload.screenWidthDp.takeIf { it > 0 },
-                    appVersion = payload.appVersion.ifBlank { null },
-                    appVersionCode = payload.appVersionCode.takeIf { it > 0 }
-                )
-            }
-
-            dataItems.release()
-            AppLog.d(TAG, "Read status: $result")
-            result
-        } catch (e: Exception) {
-            AppLog.w(TAG, "Failed to read watch status", e)
-            null
+        val payload = settingsClient.read()
+        val result = payload?.let {
+            WatchStatus(
+                configTimestamp = it.configTimestamp.ifBlank { null },
+                theme = it.theme.ifBlank { null },
+                screenWidthDp = it.screenWidthDp.takeIf { w -> w > 0 },
+                appVersion = it.appVersion.ifBlank { null },
+                appVersionCode = it.appVersionCode.takeIf { c -> c > 0 }
+            )
         }
+        AppLog.d(TAG, "Read status: $result")
+        return result
     }
 
     /**

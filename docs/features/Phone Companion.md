@@ -136,7 +136,7 @@ Migration helper: reads items with `wearTile` metadata (`/rest/items?metadata=we
 
 ## Watch Settings
 
-`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the locally cached DataItem when the screen opens; it doesn't refresh while open, so watch-side edits made meanwhile show on the next open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
+`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the watch's locally cached DataItem when the screen opens, and watch-side edits made while it is open appear at once (a DataClient listener in the ViewModel; a phone edit changes one field on top of the latest watch state). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
 
 Overview cards: **Voice**, **Notifications**, **Theme**, **Misc**.
 

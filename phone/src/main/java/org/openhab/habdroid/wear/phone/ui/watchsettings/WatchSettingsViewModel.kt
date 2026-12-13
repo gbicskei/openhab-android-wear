@@ -110,6 +110,7 @@ class WatchSettingsViewModel @Inject constructor(
 
     init {
         loadSettingsFromWatch()
+        observeWatchSettings()
         observeWatchConnection()
         checkGoogleTtsAvailability()
         checkBindingInstalled()
@@ -247,6 +248,26 @@ class WatchSettingsViewModel @Inject constructor(
             } catch (e: Exception) {
                 AppLog.e(TAG, "Failed to load settings", e)
                 _uiState.update { it.copy(loadState = LoadState.Error, errorMessage = e.message) }
+            }
+        }
+    }
+
+    /**
+     * Keep the screen current while it is open: every settings change the watch publishes replaces
+     * [WatchSettingsUiState.snapshot], so a later phone edit is built on the latest watch state and
+     * never writes back a stale value of another field. The DataClient listener lives in the flow
+     * and is removed when [viewModelScope] is cancelled in onCleared().
+     */
+    private fun observeWatchSettings() {
+        viewModelScope.launch {
+            watchSettingsClient.observeWatchChanges().collect { payload ->
+                if (_uiState.value.loadState != LoadState.Loaded) return@collect
+                _uiState.update { it.copy(
+                    snapshot = payload,
+                    selectedTheme = payload.theme.ifBlank { it.selectedTheme },
+                    watchHasSpeaker = payload.hasSpeaker
+                ) }
+                AppLog.d(TAG, "Settings updated from watch DataItem change")
             }
         }
     }
