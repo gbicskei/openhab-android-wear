@@ -1,7 +1,7 @@
 ---
 title: Distribution
 tags: [development, release]
-source: docs/distribution.md
+migrated-from: docs/distribution.md
 ---
 # Distribution
 
@@ -11,7 +11,7 @@ Wear OS apps cannot be sideloaded by regular users, so Google Play is the distri
 
 | Method | Audience |
 |--------|----------|
-| ADB install | Developers with wireless debugging (see [[Development#Deploy]]) |
+| ADB install | Developers with wireless debugging (see [Development: Deploy](Development.md#deploy)) |
 | Play internal testing | Up to 100 testers by email |
 | Play closed testing | Opt-in testers (watch track: "openHAB Wear - Closed Testing") |
 | Play open testing / production | Public |
@@ -22,7 +22,7 @@ Release flow:
 2. `./scripts/build-release.sh` — bumps version codes, builds both AABs, commits, tags, pushes
 3. `./scripts/upload-to-play.sh --track=<track>` — uploads both AABs to Play in one edit
 
-Both scripts run locally; there is no fastlane lane. CI (`.github/workflows/ci.yml`) only builds debug APKs and runs unit tests and lint on pushes to `master` and on pull requests; it doesn't sign, bundle or upload (see [[Development#Tests]]).
+Both scripts run locally; there is no fastlane lane. CI (`.github/workflows/ci.yml`) only builds debug APKs and runs unit tests and lint on pushes to `master` and on pull requests; it doesn't sign, bundle or upload (see [Development: Tests](Development.md#tests)).
 
 ## Signing
 
@@ -113,7 +113,7 @@ releaseNotes=...   # Play release notes, max 500 chars
 - `appVersionName` is shared by both apps; version codes are separate and unique across both artifacts
 - `build-release.sh` owns the version-code bump; `appVersionName` and `releaseNotes` are edited by hand before a release
 - Debug builds get a `.dev` suffix (e.g. `1.9.10.dev`)
-- Version enforcement: the phone blocks sync to the watch when production versions differ, and offers a Play in-app update. See [[Version Sync]].
+- Version enforcement: the phone blocks sync to the watch when production versions differ, and offers a Play in-app update. See [Version Sync](Version%20Sync.md).
 
 ## Play Console Setup (one-time)
 

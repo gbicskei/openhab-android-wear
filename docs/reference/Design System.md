@@ -1,7 +1,7 @@
 ---
 title: Design System
 tags: [reference]
-source: docs/design-system.md
+migrated-from: docs/design-system.md
 ---
 # Design System
 
@@ -62,7 +62,7 @@ Defined by the watch `TileTheme` enum (`ThemeStore.kt`). The name is what's stor
 | `PURPLE` | Lavender | `#D4BBFF` |
 | `RED` | Salmon pink | `#FFB4AB` |
 
-Unknown names fall back to `AMBER`. `TileTheme.glowOpacity` (0.6 / 0.55) exists but the tile glow uses a fixed alpha of 140 (~0.55), see [[Icons#Three-State Display Model]].
+Unknown names fall back to `AMBER`. `TileTheme.glowOpacity` (0.6 / 0.55) exists but the tile glow uses a fixed alpha of 140 (~0.55), see [Icons: Three-State Display Model](Icons.md#three-state-display-model).
 
 On the watch, `WearOHTheme` uses the preset as `primary` and derives the other primary roles by scaling RGB: Primary-Dim ×0.60/0.80, Primary-Container ×0.30/0.80, On-Primary ×0.20/0.80, On-Primary-Container blended toward white to tone 90.
 
@@ -130,7 +130,7 @@ On the watch, `WearOHTheme` uses the preset as `primary` and derives the other p
 | No horizontal swipe | Page navigation via tap buttons (system owns horizontal swipe) |
 | Single use-case | Grid of item controls + mic/back |
 
-Button images are composited bitmaps, not ProtoLayout text; see [[Icons]]. Geometry per layout is in [[Tile Pages#Slot geometry]].
+Button images are composited bitmaps, not ProtoLayout text; see [Icons](Icons.md). Geometry per layout is in [Tile Pages: Slot geometry](Tile%20Pages.md#slot-geometry).
 
 ### Screens NOT using ScreenScaffold
 

@@ -34,7 +34,7 @@ Deep links from the watch (`PhoneWearListenerService`):
 - **Watch status chip** (node list polled every 5 s):
   - "Checking…" → "Watch not connected" → "{watch} · Bluetooth" (node `isNearby`) or "{watch} · Cloud" → "{watch} · Synced" after a successful sync.
   - "wearOH not installed on {watch}" when the connected watch doesn't advertise the `openhab_watch_app` capability (queried with `FILTER_ALL`, so an out-of-range watch isn't mistaken for one without the app; re-queried on every poll start and whenever the capability changes). The chip then offers **Open Play Store on watch** (toast reports the result), Sync to Watch is disabled and the out-of-sync hint is hidden. If the capability query fails, the app is assumed installed.
-- **Watch outdated banner** when versions are incompatible (see [[Version Sync]]).
+- **Watch outdated banner** when versions are incompatible (see [Version Sync](../development/Version%20Sync.md)).
 - Cards:
   - **Connection** → Connection screen.
   - **Content Design** (expandable). Enabled only when the Config Server test succeeded or a Config Server password/token is stored. Contains **Tile**, **Complications**, "Watch config out of sync" hint and **Sync to Watch**.
@@ -47,11 +47,11 @@ Deep links from the watch (`PhoneWearListenerService`):
 
 `ui/setup/SetupScreen.kt`. Sections: User Key + Watch Device Name, **Main Server** (URL, username, password, Test Connection), **Config Server** (URL, Basic Auth / API Token, Test Connection, "Allow watch to use this server"), **Other** (Google Cloud TTS API key + test), then **Save & Sync**. Each section header has a help toggle.
 
-Save & Sync tests every filled-in connection, offers **Save anyway** when a test fails, stores everything encrypted and pushes the credentials to the watch. Full field reference, test requests and sync protocol: [[Connection]].
+Save & Sync tests every filled-in connection, offers **Save anyway** when a test fails, stores everything encrypted and pushes the credentials to the watch. Full field reference, test requests and sync protocol: [Connection](../concepts/Connection.md).
 
 ## Tile Designer
 
-`ui/tiledesign/TileDesignScreen.kt` + `TileDesignViewModel`. Edits `wear:tile-page` UI components in the user's namespace (`wear:tile` or `wear:tile:{userKey}`) on the **Config Server**. Requires Config Server credentials; otherwise shows "Local server not configured — required for tile designer" with **Retry**. Document format: [[Configuration Schema]]; page model: [[Tile Pages]].
+`ui/tiledesign/TileDesignScreen.kt` + `TileDesignViewModel`. Edits `wear:tile-page` UI components in the user's namespace (`wear:tile` or `wear:tile:{userKey}`) on the **Config Server**. Requires Config Server credentials; otherwise shows "Local server not configured — required for tile designer" with **Retry**. Document format: [Configuration Schema](../reference/Configuration%20Schema.md); page model: [Tile Pages](../reference/Tile%20Pages.md).
 
 ### Loading
 
@@ -99,7 +99,7 @@ The same picker (Item tab only) is used for Action Item, State Item and Double T
 | Material | `material:{name}` | Iconify (`material-symbols`) in the picker; the watch preview loads it from Google Fonts |
 | openHAB | `{name}` | Config Server `/icon/{name}?format=svg` (fixed built-in list) |
 
-Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify results. See [[Icons]].
+Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).
 
 ### Slot Config Sheet
 
@@ -116,14 +116,14 @@ Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify res
 
 ### Theme Selector
 
-"Tile Theme Preview" row at the bottom: Amber, Blue, Green, Purple, Red. It only recolours the preview and is not saved. The first change per editor session shows a warning snackbar: "Preview only. Change the theme in Watch Settings." The real theme is set in [[#Watch Settings]].
+"Tile Theme Preview" row at the bottom: Amber, Blue, Green, Purple, Red. It only recolours the preview and is not saved. The first change per editor session shows a warning snackbar: "Preview only. Change the theme in Watch Settings." The real theme is set in [Watch Settings](#watch-settings).
 
 ### Saving to the Server
 
 There is no Save button; every edit is written immediately:
 
 - `PUT /rest/ui/components/{namespace}/{uid}`; on 404 it falls back to `POST /rest/ui/components/{namespace}`. New pages use POST, deleted pages DELETE.
-- Every save increments `configVersion` on the `main` page. The home screen compares it with the watch's loaded version and shows "Watch config out of sync" until **Sync to Watch** is used (see [[Connection#Config Sync Detection]]).
+- Every save increments `configVersion` on the `main` page. The home screen compares it with the watch's loaded version and shows "Watch config out of sync" until **Sync to Watch** is used (see [Connection: Config Sync Detection](../concepts/Connection.md#config-sync-detection)).
 - Errors appear as snackbars ("Save failed: …", "Failed to create page: …").
 
 ### Import from Metadata
@@ -132,22 +132,22 @@ Migration helper: reads items with `wearTile` metadata (`/rest/items?metadata=we
 
 ## Complication Editor
 
-`ui/complications/ComplicationEditorScreen.kt`. Edits the `wear:complication-list` document (uid `complications`) in the same namespace on the Config Server. Fixed 10 slots, each mapped to its own complication data source on the watch. Supports add/edit, remove with renumbering, type support grid per slot, and import from item metadata. Details: [[Complications]].
+`ui/complications/ComplicationEditorScreen.kt`. Edits the `wear:complication-list` document (uid `complications`) in the same namespace on the Config Server. Fixed 10 slots, each mapped to its own complication data source on the watch. Supports add/edit, remove with renumbering, type support grid per slot, and import from item metadata. Details: [Complications](Complications.md).
 
 ## Watch Settings
 
-`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the locally cached DataItem when the screen opens; it doesn't refresh while open, so watch-side edits made meanwhile show on the next open ([[H24 Phone Watch Settings live refresh]]). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
+`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the locally cached DataItem when the screen opens; it doesn't refresh while open, so watch-side edits made meanwhile show on the next open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
 
 Overview cards: **Voice**, **Notifications**, **Theme**, **Misc**.
 
-- **Voice** (brief): Voice Commands; Read Aloud; Google TTS (needs Read Aloud, a stored API key and a Config Server) with a voice dropdown for the phone's language; Speech Rate and Pitch sliders 0.5–2.0× (system TTS); **Test Voice** plays on the watch (`/openhab/tts-test`). Audio options are hidden when the watch reports no speaker. See [[Voice Commands]].
-- **Notifications** (brief): shown only when the Config Server reports push ready (`/mobileaudio/fcm-config`). Enabled, Read Aloud, Alert Sound, Read Priority (Low / Normal / High). Otherwise an explanation about the Mobile Audio binding is shown. See [[Notifications]].
+- **Voice** (brief): Voice Commands; Read Aloud; Google TTS (needs Read Aloud, a stored API key and a Config Server) with a voice dropdown for the phone's language; Speech Rate and Pitch sliders 0.5–2.0× (system TTS); **Test Voice** plays on the watch (`/openhab/tts-test`). Audio options are hidden when the watch reports no speaker. See [Voice Commands](Voice%20Commands.md).
+- **Notifications** (brief): shown only when the Config Server reports push ready (`/mobileaudio/fcm-config`). Enabled, Read Aloud, Alert Sound, Read Priority (Low / Normal / High). Otherwise an explanation about the Mobile Audio binding is shown. See [Notifications](Notifications.md).
 - **Theme**: Amber, Blue, Green, Purple, Red. Applies to the watch tile and to the phone's accent colour.
-- **Misc**: **Debug Mode** (also enables phone-side debug capture and the Debug Log card), **Server Backup**, **Restore from Backup**, and the **Watch Voice Assistant** section ([[#Assistant Setup]]).
+- **Misc**: **Debug Mode** (also enables phone-side debug capture and the Debug Log card), **Server Backup**, **Restore from Backup**, and the **Watch Voice Assistant** section ([Assistant Setup](#assistant-setup)).
 
 ### Server Backup / Restore
 
-With **Server Backup** on, every settings change is written (debounced 2 s) as `wearConfig` metadata on the `{DeviceName}_Config` item on the Config Server. **Restore from Backup** reads it back and pushes it to the watch. It needs a Config Server and a Watch Device Name. Backup/restore results are tracked in the ViewModel but not shown on screen. Format and item naming: [[Connection#Settings Backup]].
+With **Server Backup** on, every settings change is written (debounced 2 s) as `wearConfig` metadata on the `{DeviceName}_Config` item on the Config Server. **Restore from Backup** reads it back and pushes it to the watch. It needs a Config Server and a Watch Device Name. Backup/restore results are tracked in the ViewModel but not shown on screen. Format and item naming: [Connection: Settings Backup](../concepts/Connection.md#settings-backup).
 
 ## Assistant Setup
 
@@ -157,7 +157,7 @@ With **Server Backup** on, every settings change is written (debounced 2 s) as `
 - "Permission granted but not registered" with a **Register** button: sends `/openhab/assistant-register`, then re-checks (disabled while a registration is in flight)
 - "Setup needed": the one-time adb grant command (`adb shell pm grant org.openhab.habdroid.wear android.permission.WRITE_SECURE_SETTINGS`) with **Copy command**, plus a link to the setup instructions
 
-A failed request (watch drops mid-check) shows "Test failed: …" instead of crashing. See [[Voice Assistant Setup]].
+A failed request (watch drops mid-check) shows "Test failed: …" instead of crashing. See [Voice Assistant Setup](Voice%20Assistant%20Setup.md).
 
 ## Debug Log
 
@@ -170,7 +170,7 @@ A failed request (watch drops mid-check) shows "Test failed: …" instead of cra
 
 ## Related
 
-- [[Connection]] — credentials, server selection, sync protocol, backup format.
-- [[Configuration Schema]] — `wear:tile-page` / `wear:complication-list` documents.
-- [[Tile Pages]] — multi-page navigation model.
-- [[Version Sync]] — phone/watch version gating.
+- [Connection](../concepts/Connection.md) — credentials, server selection, sync protocol, backup format.
+- [Configuration Schema](../reference/Configuration%20Schema.md) — `wear:tile-page` / `wear:complication-list` documents.
+- [Tile Pages](../reference/Tile%20Pages.md) — multi-page navigation model.
+- [Version Sync](../development/Version%20Sync.md) — phone/watch version gating.

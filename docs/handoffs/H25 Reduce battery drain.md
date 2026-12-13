@@ -148,8 +148,8 @@ The code review below (against `fix/handoff-fixes` @ `90a4830`) found six paths 
 - Routing traffic through the phone (the OS Bluetooth proxy already handles that)
 
 ## Docs to update
-- [[Tile Pages#Live updates and refresh]] (freshness, coalescing, SSE stop conditions, icon retry)
-- [[Icons#Rendering Pipeline]] (retry and negative cache)
-- [[Complications#Update Frequency]] (document cache, dedupe)
-- [[Watch App#Item Control Screens]] (SSE only while visible)
-- [[Feature Inventory#Known Issues]]
+- [Tile Pages: Live updates and refresh](../reference/Tile%20Pages.md#live-updates-and-refresh) (freshness, coalescing, SSE stop conditions, icon retry)
+- [Icons: Rendering Pipeline](../reference/Icons.md#rendering-pipeline) (retry and negative cache)
+- [Complications: Update Frequency](../features/Complications.md#update-frequency) (document cache, dedupe)
+- [Watch App: Item Control Screens](../features/Watch%20App.md#item-control-screens) (SSE only while visible)
+- [Feature Inventory: Known Issues](../concepts/Feature%20Inventory.md#known-issues)

@@ -85,7 +85,7 @@ So any Material icon with an `-outline`, `-rounded` or `-sharp` suffix (a large 
 
 - Resolve `material:{name}` through Iconify (`https://api.iconify.design/material-symbols/{name}.svg`) in `IconResolver`, `WatchPreview` and `ComplicationEditorScreen`. That is exactly what the picker showed.
 - To keep existing configs looking the same, use this order: Iconify first, then gstatic as a fallback, or the other way round.
-- Document the choice in [[Icons#Icon Sources]].
+- Document the choice in [Icons: Icon Sources](../reference/Icons.md#icon-sources).
 - Don't change the stored format (`material:` stays valid).
 
 **Tests:** `IconResolverTest`: URL for `material:mode-heat-rounded` → the Iconify URL.
@@ -139,7 +139,7 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 1. Add a slot field `hideLabel: Boolean = false`:
    - phone: a "Show label" switch in Appearance
    - watch: `IconCompositor` skips the label and uses the extra space for the icon
-   - document it in [[Configuration Schema#Slot config fields]] and add it to the disk cache DTO (lesson from H07)
+   - document it in [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields) and add it to the disk cache DTO (lesson from H07)
 2. Don't use the `"unknown"` placeholder as a visible label. A nav slot without a label should fall back to the target page label (from `pageLabels`).
 
 **Tests:**
@@ -156,8 +156,8 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 - [ ] Build and unit tests pass
 
 ## Out of scope
-- Multiple tiles (see [[H27 Multiple tiles]])
-- Battery work ([[H25 Reduce battery drain]])
+- Multiple tiles (see [H27 Multiple tiles](H27%20Multiple%20tiles.md))
+- Battery work ([H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md))
 
 ## Docs to update
-- [[Watch App#RotaryControl (range / dimmer)]], [[Complications#Value Formatting]], [[Icons#Icon Resolution]], [[Phone Companion#Icon Picker]], [[Phone Companion#Home]], [[Configuration Schema#Slot config fields]]
+- [Watch App: RotaryControl (range / dimmer)](../features/Watch%20App.md#rotarycontrol-range--dimmer), [Complications: Value Formatting](../features/Complications.md#value-formatting), [Icons: Icon Resolution](../reference/Icons.md#icon-resolution), [Phone Companion: Icon Picker](../features/Phone%20Companion.md#icon-picker), [Phone Companion: Home](../features/Phone%20Companion.md#home), [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields)

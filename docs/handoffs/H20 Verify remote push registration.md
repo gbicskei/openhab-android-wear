@@ -12,7 +12,7 @@ tags: [handoff, investigation]
 Find out whether FCM config acquisition and token registration work when the watch is away from home (cloud relay only), then make the code and docs match.
 
 ## Context
-See [[Notifications#Token registration]] and [[MobileAudio Binding#Endpoints used by wearOH]]. The watch calls `/mobileaudio/fcm-config` and `/mobileaudio/register` on whichever server `ServerSelector` picks. Away from home that's myopenhab.org. A code comment assumes the cloud forwards `/mobileaudio/*` to the local instance; `binding/README.md` says it isn't proxied. If the README is right, a watch that's first set up away from home never gets push, and the failures are silent.
+See [Notifications: Token registration](../features/Notifications.md#token-registration) and [MobileAudio Binding: Endpoints used by wearOH](../project/MobileAudio%20Binding.md#endpoints-used-by-wearoh). The watch calls `/mobileaudio/fcm-config` and `/mobileaudio/register` on whichever server `ServerSelector` picks. Away from home that's myopenhab.org. A code comment assumes the cloud forwards `/mobileaudio/*` to the local instance; `binding/README.md` says it isn't proxied. If the README is right, a watch that's first set up away from home never gets push, and the failures are silent.
 
 ## Part 1: investigate (no code changes)
 1. Read `FcmConfigWorker`, `FcmRegistrationWorker` and the comment mentioning the cloud proxy.
@@ -45,4 +45,4 @@ Fix `binding/README.md` and the two vault notes. No code change.
 - Changes to the binding itself (separate repo)
 
 ## Docs to update
-- [[Notifications#Token registration]], [[Notifications#Registration fails remotely]], [[MobileAudio Binding#Endpoints used by wearOH]]
+- [Notifications: Token registration](../features/Notifications.md#token-registration), [Notifications: Registration fails remotely](../features/Notifications.md#registration-fails-remotely), [MobileAudio Binding: Endpoints used by wearOH](../project/MobileAudio%20Binding.md#endpoints-used-by-wearoh)

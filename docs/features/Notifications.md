@@ -1,20 +1,20 @@
 ---
 title: Notifications
 tags: [feature]
-source: docs/notifications.md
+migrated-from: docs/notifications.md
 ---
 # Push Notifications & Audio Playback
 
-wearOH receives push notifications from openHAB via FCM (Firebase Cloud Messaging). The watch registers its FCM token directly with the [[MobileAudio Binding]] on the openHAB server, and the binding sends FCM data messages straight to the watch. openHAB Cloud is not in the push delivery path.
+wearOH receives push notifications from openHAB via FCM (Firebase Cloud Messaging). The watch registers its FCM token directly with the [MobileAudio Binding](../project/MobileAudio%20Binding.md) on the openHAB server, and the binding sends FCM data messages straight to the watch. openHAB Cloud is not in the push delivery path.
 
 The app ships **no `google-services.json`** and the watch build has no google-services plugin. The Firebase client config is fetched at runtime from the binding (`/mobileaudio/fcm-config`), so the watch always uses the same Firebase project the binding sends with.
 
 ## Prerequisites
 
-1. **MobileAudio binding** installed on the openHAB server (see [[#Installation]])
+1. **MobileAudio binding** installed on the openHAB server (see [Installation](#installation))
 2. Binding fully set up: Firebase service account **and** Firebase client config, so `GET /mobileaudio/fcm-config` returns 200
 3. A `mobileaudio:device` Thing (e.g. `mobileaudio:device:MyWatch`)
-4. Phone companion with a **local server** configured, so the readiness check can run (see [[#Readiness]])
+4. Phone companion with a **local server** configured, so the readiness check can run (see [Readiness](#readiness))
 
 ## Installation
 
@@ -145,7 +145,7 @@ Spoken text is `"{title}. {message}"`, or just the message when the title is bla
 - **Google TTS on** (`serverTtsEnabled`) with an API key: `ServerTtsPlayer` calls the Google Cloud Text-to-Speech API directly from the watch (MP3, selected voice, language derived from the voice name). Max **300** chars.
 - Otherwise: local `TtsManager.speak()` with the configured rate and pitch. Max **200** chars.
 
-Text over the limit is not spoken, and there is no fallback between engines. The API key is synced from the phone in `ConnectionPayload.googleTtsApiKey`. See [[Voice Commands]] for voice settings.
+Text over the limit is not spoken, and there is no fallback between engines. The API key is synced from the phone in `ConnectionPayload.googleTtsApiKey`. See [Voice Commands](Voice%20Commands.md) for voice settings.
 
 ### Audio sink (`audio-sink`)
 
@@ -301,7 +301,7 @@ Cold start: the audio system needs time to initialize. The foreground service ke
 
 ### Registration fails remotely
 
-See the note in [[#Token registration]]. Open the app on the home network to trigger `scheduleIfNeeded`.
+See the note in [Token registration](#token-registration). Open the app on the home network to trigger `scheduleIfNeeded`.
 
 ## Using Your Own Firebase Project (Optional)
 
@@ -319,7 +319,7 @@ The watch always uses the Firebase project whose client config the binding serve
 
 ### 3. Configure the Binding Service Account
 
-See [[MobileAudio Binding#Firebase Service Account]] for the resolution order (configured path → `<userdata>/mobileaudio/firebase-service-account.json` → embedded) and file permissions.
+See [MobileAudio Binding: Firebase Service Account](../project/MobileAudio%20Binding.md#firebase-service-account) for the resolution order (configured path → `<userdata>/mobileaudio/firebase-service-account.json` → embedded) and file permissions.
 
 ### 4. Register the Wear OS App in Firebase
 

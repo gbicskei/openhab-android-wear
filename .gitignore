@@ -23,9 +23,6 @@ keystore.properties
 *.aab
 tmp
 
-# WIP docs
-docs/migration-to-foundation.md
-
 # Google Play API credentials
 play-service-account.json
 # Obsidian vault settings

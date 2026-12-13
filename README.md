@@ -42,7 +42,7 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 
 ### Watch (standalone)
 1. Build and deploy: `./gradlew :watch:assembleRelease`
-2. Install the phone companion and sync credentials (see [Connection](docs/connection.md))
+2. Install the phone companion and sync credentials (see [Connection](docs/concepts/Connection.md))
 3. Swipe to your new tile
 
 ### Phone Companion (recommended)
@@ -59,20 +59,27 @@ Items with `wearTile` metadata are supported as a fallback for complication disc
 
 ## Documentation
 
+Full documentation lives in [`docs/`](docs/README.md). It is an Obsidian vault with standard Markdown links, so it reads the same on GitHub.
+
 | Document | Description |
 |----------|-------------|
-| [Architecture](docs/architecture.md) | System design, connectivity model, tech stack decisions |
-| [Features](docs/features.md) | Detailed feature descriptions and UX flows |
-| [Connection](docs/connection.md) | Server setup, credential sync, auth model, multi-user namespaces |
-| [Configuration Schema](docs/configuration-schema.md) | Server-side config format: wear:tile namespace, JSON schema, sync |
-| [Tile Pages](docs/tile-pages.md) | Multi-page tile navigation design (sub-pages, back button) |
-| [Complications](docs/complications.md) | Watch face complications setup and usage |
-| [Voice Commands](docs/voice-commands.md) | Voice command feature, TTS engines, settings sync, configuration |
-| [Voice Assistant Setup](docs/voice-assistant-setup.md) | Digital assistant registration, ADB permissions, phone-triggered setup |
-| [Version Sync](docs/version-sync.md) | Version enforcement, Play Core update, sync blocking between phone and watch |
-| [Icons](docs/icons/ICONS.md) | Custom icon system — design spec, theming, creating new icons |
-| [Development](docs/development.md) | Build, deploy, debug, project structure |
-| [Distribution](docs/distribution.md) | Signing, Play Store, testing tracks, version management |
+| [Architecture](docs/concepts/Architecture.md) | System design, connectivity model, tech stack decisions |
+| [Features](docs/concepts/Features.md) | Detailed feature descriptions and UX flows |
+| [Connection](docs/concepts/Connection.md) | Server setup, credential sync, auth model, multi-user namespaces |
+| [Configuration Schema](docs/reference/Configuration%20Schema.md) | Server-side config format: wear:tile namespace, JSON schema, sync |
+| [Tile Pages](docs/reference/Tile%20Pages.md) | Multi-page tile navigation design (sub-pages, back button) |
+| [Complications](docs/features/Complications.md) | Watch face complications setup and usage |
+| [Voice Commands](docs/features/Voice%20Commands.md) | Voice command feature, TTS engines, settings sync, configuration |
+| [Voice Assistant Setup](docs/features/Voice%20Assistant%20Setup.md) | Digital assistant registration, ADB permissions, phone-triggered setup |
+| [Version Sync](docs/development/Version%20Sync.md) | Version enforcement, Play Core update, sync blocking between phone and watch |
+| [Icons](docs/reference/Icons.md) | Custom icon system — design spec, theming, creating new icons |
+| [Development](docs/development/Development.md) | Build, deploy, debug, project structure |
+| [Distribution](docs/development/Distribution.md) | Signing, Play Store, testing tracks, version management |
+| [Notifications](docs/features/Notifications.md) | FCM push notifications and audio sink |
+| [MobileAudio Binding](docs/project/MobileAudio%20Binding.md) | openHAB binding that sends FCM/audio to the watch |
+| [Design System](docs/reference/Design%20System.md) | Visual design rules for watch and phone |
+| [Migration to Foundation](docs/development/Migration%20to%20Foundation.md) | Plan and status for handing the project to the openHAB Foundation |
+| [Changelog](docs/project/Changelog.md) | Release history |
 
 ## Tech Stack
 
@@ -127,7 +134,7 @@ openhab-android-wear/
 │           ├── voice/                   # Voice command input
 │           ├── components/              # Shared composables (AppLogoHeader)
 │           └── SettingsActivity.kt      # Watch settings (voice, notifications, debug)
-└── docs/                            # Documentation
+└── docs/                            # Documentation (Obsidian vault, see docs/README.md)
 ```
 
 ## License

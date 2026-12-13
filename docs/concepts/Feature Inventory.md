@@ -5,11 +5,11 @@ source: watch/, phone/, shared/ (1.9.10 plus fix/handoff-fixes)
 ---
 # Feature Inventory
 
-Every user-facing feature found in the code as of release 1.9.10, with the class that implements it. Descriptions live in the linked notes; [[Features]] is the narrative overview.
+Every user-facing feature found in the code as of release 1.9.10, with the class that implements it. Descriptions live in the linked notes; [Features](Features.md) is the narrative overview.
 
 ## Tile
 
-See [[Tile Pages]], [[Configuration Schema]], [[Icons]].
+See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../reference/Configuration%20Schema.md), [Icons](../reference/Icons.md).
 
 | Feature | Class |
 |---------|-------|
@@ -52,7 +52,7 @@ See [[Tile Pages]], [[Configuration Schema]], [[Icons]].
 
 ## Watch App and Control Screens
 
-See [[Watch App]].
+See [Watch App](../features/Watch%20App.md).
 
 | Feature | Class |
 |---------|-------|
@@ -76,7 +76,7 @@ See [[Watch App]].
 
 ## Voice
 
-See [[Voice Commands]], [[Voice Assistant Setup]].
+See [Voice Commands](../features/Voice%20Commands.md), [Voice Assistant Setup](../features/Voice%20Assistant%20Setup.md).
 
 | Feature | Class |
 |---------|-------|
@@ -92,7 +92,7 @@ See [[Voice Commands]], [[Voice Assistant Setup]].
 
 ## Complications
 
-See [[Complications]].
+See [Complications](../features/Complications.md).
 
 | Feature | Class |
 |---------|-------|
@@ -112,7 +112,7 @@ See [[Complications]].
 
 ## Notifications
 
-See [[Notifications]], [[MobileAudio Binding]].
+See [Notifications](../features/Notifications.md), [MobileAudio Binding](../project/MobileAudio%20Binding.md).
 
 | Feature | Class |
 |---------|-------|
@@ -133,7 +133,7 @@ See [[Notifications]], [[MobileAudio Binding]].
 
 ## Phone Companion
 
-See [[Phone Companion]], [[Connection]], [[Version Sync]].
+See [Phone Companion](../features/Phone%20Companion.md), [Connection](Connection.md), [Version Sync](../development/Version%20Sync.md).
 
 | Feature | Class |
 |---------|-------|
@@ -178,19 +178,19 @@ None known. The unreachable code listed by the 1.9.10 audit was removed (H16) or
 
 ## Known Issues
 
-Found while documenting; not fixed in code. The issues listed by the 1.9.10 audit are fixed on `fix/handoff-fixes` ([[Handoff Index]]).
+Found while documenting; not fixed in code. The issues listed by the 1.9.10 audit are fixed on `fix/handoff-fixes` ([Handoff Index](../handoffs/Handoff%20Index.md)).
 
 | Issue | Where |
 |-------|-------|
-| Phone Watch Settings reads the DataItem when it opens and doesn't refresh while open; a phone change made on a stale screen overwrites newer watch-side edits ([[H24 Phone Watch Settings live refresh]]) | `WatchSettingsViewModel` (phone) |
-| Phone and watch each write their own `/openhab/watch-settings` item (URI host = writer); both read host-less with `firstOrNull()`, so which item is read is undefined ([[H24 Phone Watch Settings live refresh]]) | `WatchSettingsDataItemClient.read`, `WatchSettingsDataStore.readFromDataItem` |
-| `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([[R02 Re-review fix-handoff-fixes]]) | watch `AndroidManifest.xml` |
-| A permanently failing tile icon is retried every 5s forever, also while the tile isn't visible ([[H25 Reduce battery drain]] B1) | `OpenHabTileService.onTileResourcesRequest` |
-| Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([[H25 Reduce battery drain]] B2) | `RotaryControlViewModel`, `ToggleControlActivity` |
-| Tile SSE starts on any tile request in a fresh process (`tileVisible` defaults to true) and keeps reconnecting/polling while Android blocks the cached process's network ([[H25 Reduce battery drain]] B3, B7) | `TileStateEventSource` |
-| Every state change re-renders the tile with a new resource version; complications fetch the full complication document on every update ([[H25 Reduce battery drain]] B4, B5) | `OpenHabTileService`, `OpenHabComplicationService` |
-| Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([[H28 Cold tile open and command latency]]) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
-| Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([[H26 Forum bug reports 1.9.10]] A) | `RotaryControlViewModel` |
-| `%%` in a pattern is shown literally on complications and tile range values ([[H26 Forum bug reports 1.9.10]] B) | `QuantityFormatter` |
-| Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([[H26 Forum bug reports 1.9.10]] C) | `IconResolver`, `WatchPreview` |
-| Sync to Watch stays disabled without a stored Main Server password ([[H26 Forum bug reports 1.9.10]] E) | `SetupUiState.canSendToWatch` |
+| Phone Watch Settings reads the DataItem when it opens and doesn't refresh while open; a phone change made on a stale screen overwrites newer watch-side edits ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsViewModel` (phone) |
+| Phone and watch each write their own `/openhab/watch-settings` item (URI host = writer); both read host-less with `firstOrNull()`, so which item is read is undefined ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsDataItemClient.read`, `WatchSettingsDataStore.readFromDataItem` |
+| `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
+| A permanently failing tile icon is retried every 5s forever, also while the tile isn't visible ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B1) | `OpenHabTileService.onTileResourcesRequest` |
+| Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B2) | `RotaryControlViewModel`, `ToggleControlActivity` |
+| Tile SSE starts on any tile request in a fresh process (`tileVisible` defaults to true) and keeps reconnecting/polling while Android blocks the cached process's network ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B3, B7) | `TileStateEventSource` |
+| Every state change re-renders the tile with a new resource version; complications fetch the full complication document on every update ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B4, B5) | `OpenHabTileService`, `OpenHabComplicationService` |
+| Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([H28 Cold tile open and command latency](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
+| Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
+| `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |
+| Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |
+| Sync to Watch stays disabled without a stored Main Server password ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) E) | `SetupUiState.canSendToWatch` |

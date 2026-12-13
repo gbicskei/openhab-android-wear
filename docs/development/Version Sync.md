@@ -1,7 +1,7 @@
 ---
 title: Version Sync
 tags: [development]
-source: docs/version-sync.md
+migrated-from: docs/version-sync.md
 ---
 # Version Sync & Update Enforcement
 
@@ -39,7 +39,7 @@ Development builds (`.dev` suffix) are exempt from all version blocking.
 6. **If blocked:** `canSendToWatch` is false (Sync to Watch disabled), the Connection screen's **Save & Sync** saves but does not sync ("Watch app version is incompatible…"), and the home screen shows the warning banner.
 7. **When the watch is updated**, the next live reply clears the mismatch. While the watch is disconnected the flag is false; it comes back on reconnect if the version is still incompatible.
 
-Why live beats the DataItem: the persisted `appVersion` can lag right after an update, or be re-published stale by a phone read-modify-write. The watch also defends against this: it rewrites its status 3 s after startup and re-asserts its status fields whenever an incoming DataItem has matching settings but different status values (see [[Connection#Watch Settings DataItem]]).
+Why live beats the DataItem: the persisted `appVersion` can lag right after an update, or be re-published stale by a phone read-modify-write. The watch also defends against this: it rewrites its status 3 s after startup and re-asserts its status fields whenever an incoming DataItem has matching settings but different status values (see [Connection: Watch Settings DataItem](../concepts/Connection.md#watch-settings-dataitem)).
 
 ## Version Naming
 

@@ -1,13 +1,13 @@
 ---
 title: Connection
 tags: [concept, setup]
-source: docs/connection.md
+migrated-from: docs/connection.md
 ---
 # Connection Configuration
 
 ## Overview
 
-wearOH works with two server connections, both configured in the phone companion ([[Phone Companion]] → Connection):
+wearOH works with two server connections, both configured in the phone companion ([Phone Companion](../features/Phone%20Companion.md) → Connection):
 
 1. **Main Server** (synced to watch) — the openHAB instance the watch uses at runtime for item state, commands, SSE and tile config. Typically `https://myopenhab.org` (cloud relay) or any directly reachable URL.
 2. **Config Server** (phone, optionally shared with watch) — a directly reachable openHAB instance (usually the local one) that the phone uses for all REST reads/writes: tile designer, complication editor, settings backup, push-readiness check and config-version check.
@@ -53,7 +53,7 @@ Implemented by `ui/setup/SetupScreen.kt` + `SetupViewModel`. Sections from top t
 | Field | Description |
 |-------|-------------|
 | User Key | Optional namespace for multi-user setups. Input is lower-cased and filtered to `[a-z0-9_-]`. Empty = shared `wear:tile`, otherwise `wear:tile:{userKey}` (`SyncConstants.tileNamespace()`). Shown next to the version on the home screen. |
-| Watch Device Name | Friendly name (e.g. "Joe's Watch"). Sent to the watch as `deviceName` (used by the MobileAudio binding to identify the device) and used to name the settings backup item (see [[#Settings Backup]]). |
+| Watch Device Name | Friendly name (e.g. "Joe's Watch"). Sent to the watch as `deviceName` (used by the MobileAudio binding to identify the device) and used to name the settings backup item (see [Settings Backup](#settings-backup)). |
 
 ### Main Server
 
@@ -92,7 +92,7 @@ The single **Save & Sync** button (`SetupViewModel.sendToWatch()`):
 
 1. If there are unsaved changes, it first saves and waits for the outcome: it tests Main Server, Config Server and TTS key (each only if filled in). Any failure opens a "Connection issues" dialog listing the errors with **Save anyway** / **Cancel**. **Cancel** sends nothing; **Save anyway** saves, then continues the sync. A failed store write ends the sync with an error.
 2. Only after the store write it sends one `ConnectionPayload` with `triggerReload = true`, built from the stored values. On success the watch chip shows "Synced" and the out-of-sync check re-runs after 10 s.
-3. Like **Sync to Watch** on Home, the sync is blocked while the watch app version is incompatible ([[Version Sync]]).
+3. Like **Sync to Watch** on Home, the sync is blocked while the watch app version is incompatible ([Version Sync](../development/Version%20Sync.md)).
 
 A plain save (without sync) still pushes a `ConnectionPayload` (`triggerReload = false`) when a watch node is connected.
 
@@ -102,7 +102,7 @@ Stored passwords/keys are never shown; the field displays dots and is only repla
 
 ## Credential Sync (Phone → Watch)
 
-Connection data goes over **MessageClient** to `/openhab/connection` (`SyncConstants.PATH_CONNECTION`) as JSON `ConnectionPayload`. It contains secrets and is deliberately not a DataItem. Settings use a separate DataItem (see [[#Watch Settings DataItem]]).
+Connection data goes over **MessageClient** to `/openhab/connection` (`SyncConstants.PATH_CONNECTION`) as JSON `ConnectionPayload`. It contains secrets and is deliberately not a DataItem. Settings use a separate DataItem (see [Watch Settings DataItem](#watch-settings-dataitem)).
 
 ### ConnectionPayload
 
@@ -130,7 +130,7 @@ Connection data goes over **MessageClient** to `/openhab/connection` (`SyncConst
 | `localServerUrl`, `localUsername`, `localPassword`, `localApiToken` | Stored Config Server, **only if** "Allow watch to use this server" is on; otherwise empty strings | `saveLocalServerUrl()` (empty = cloud-only) |
 | `resolvedIps` | Filled by `PhoneDataLayerSender` by resolving the **Main Server** host (IPv4 literal hosts are passed through) | `CachingDns.seedCache()` |
 | `deviceName` | Stored device name | `saveDeviceName()` |
-| `bindingInstalled` | Last result of the push-readiness check (see [[#Push Readiness (MobileAudio Binding)]]) | `saveBindingInstalled()` |
+| `bindingInstalled` | Last result of the push-readiness check (see [Push Readiness (MobileAudio Binding)](#push-readiness-mobileaudio-binding)) | `saveBindingInstalled()` |
 | `googleTtsApiKey` | Stored or edited key | Saved to `VoicePreferenceStore` only if non-blank |
 | `triggerReload` | `true` from Save & Sync / Sync to Watch, `false` from auto-sync on save | Clears cache and reloads |
 
@@ -176,7 +176,7 @@ All non-secret settings plus watch status live in one DataItem at `/openhab/watc
 2. Fetches `configVersion` from `GET {server}/rest/ui/components/{namespace}/main` (`ConnectionTester.fetchConfigVersion`). With a Config Server it uses only the Config Server's own auth (Bearer token > Basic > none); otherwise the Main Server with its Basic credentials. Credentials are never mixed between the two servers.
 3. Out of sync if the versions differ. If the server version can't be read, or the check fails, the hint is cleared (unknown is not "out of sync").
 
-When out of sync, "Watch config out of sync" appears above **Sync to Watch** in the Content Design card. The tile designer bumps the main page's `configVersion` on every save (see [[Tile Pages]]).
+When out of sync, "Watch config out of sync" appears above **Sync to Watch** in the Content Design card. The tile designer bumps the main page's `configVersion` on every save (see [Tile Pages](../reference/Tile%20Pages.md)).
 
 ## Watch-Side Connection Handling
 
@@ -196,7 +196,7 @@ When out of sync, "Watch config out of sync" appears above **Sync to Watch** in 
 
 ### AuthInterceptor
 
-On the main `OkHttpClient` (`CachingDns`, 30 s timeouts; header logging in debug builds, see [[#In transit]]):
+On the main `OkHttpClient` (`CachingDns`, 30 s timeouts; header logging in debug builds, see [In transit](#in-transit)):
 
 1. A request not addressed to the Retrofit placeholder host (`https://placeholder.openhab.org/`) passes through unchanged and without credentials. Only openHAB requests are rewritten and authenticated.
 2. If no credentials are stored, the request passes through unchanged.
@@ -246,7 +246,7 @@ Effects:
 - Phone: the Notifications section shows an explanation instead of controls; overview subtitle "Not available".
 - Watch: `FcmConfigWorker` and `FcmRegistrationWorker` skip when `bindingInstalled` is false.
 
-When enabled, `FcmConfigWorker` fetches `{server}/mobileaudio/fcm-config` via `ServerSelector` (200 → store Firebase client config and chain registration; 404/503 → clear config; 401/403 → fail; 5xx/network → retry). Registration uses `/mobileaudio/register`. See [[Notifications]].
+When enabled, `FcmConfigWorker` fetches `{server}/mobileaudio/fcm-config` via `ServerSelector` (200 → store Firebase client config and chain registration; 404/503 → clear config; 401/403 → fail; 5xx/network → retry). Registration uses `/mobileaudio/register`. See [Notifications](../features/Notifications.md).
 
 ## Settings Backup
 

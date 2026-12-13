@@ -1,7 +1,7 @@
 ---
 title: Icons
 tags: [reference, design]
-source: docs/icons/ICONS.md
+migrated-from: docs/icons/ICONS.md
 ---
 # Watch Tile Icon System
 
@@ -11,7 +11,7 @@ Every tile button is one composited image: ring, optional glow, label, icon grap
 
 The icon reference for a slot is resolved in this order (`TileItem.effectiveIcon`):
 
-1. Slot `icon` field (see [[Configuration Schema#Slot config fields]])
+1. Slot `icon` field (see [Configuration Schema: Slot config fields](Configuration%20Schema.md#slot-config-fields))
 2. Item `category` (the `<icon>` in the item definition)
 3. `"none"`
 
@@ -60,7 +60,7 @@ Resource IDs are `icon_{page}_{slot}` for regular slots and `icon_nav_{page}_{sl
 | State text | 14px bold, theme color (`#757575` when INACTIVE). Longer than 8 chars → first 7 + `…` |
 | Icon size | 96 − 2×(4+12) = 64px, minus 20px for a label and 20px for state text (min 8px) |
 
-The label is always drawn when non-blank: the slot `label`, else item label, else item name. State text rules are in [[Configuration Schema#State display]].
+The label is always drawn when non-blank: the slot `label`, else item label, else item name. State text rules are in [Configuration Schema: State display](Configuration%20Schema.md#state-display).
 
 ### SVG icons
 
@@ -93,7 +93,7 @@ When each state is used:
 | `stateDisplay: "color"` | ACTIVE / INACTIVE from the display item (`invertState` respected) |
 | `doubleTapStateDisplay: "color"` (and primary not color) | ACTIVE / INACTIVE from the double-tap item |
 | `stateDisplay: "value"` or `"none"` without a color source | NEUTRAL |
-| Navigation button | ACTIVE or NEUTRAL (see [[Tile Pages#Navigation button state]]) |
+| Navigation button | ACTIVE or NEUTRAL (see [Tile Pages: Navigation button state](Tile%20Pages.md#navigation-button-state)) |
 
 All states use the theme color; they differ in glow and opacity.
 
@@ -108,7 +108,7 @@ If an openHAB icon fetch fails, any cached entry for the same `iconRef` with a d
 
 ## Theme Color
 
-The accent color is the watch's `TileTheme` (see [[Design System#Theme Presets (shared between watch and phone)]]). It drives ring, glow, icon tint and state text. The tile reads it from `ThemeStore.cachedTheme` on every render; changing the theme changes the composite cache key, so icons re-render.
+The accent color is the watch's `TileTheme` (see [Design System: Theme Presets (shared between watch and phone)](Design%20System.md#theme-presets-shared-between-watch-and-phone)). It drives ring, glow, icon tint and state text. The tile reads it from `ThemeStore.cachedTheme` on every render; changing the theme changes the composite cache key, so icons re-render.
 
 ## Icon Sources
 
@@ -176,4 +176,4 @@ Good watch rendering:
 {"position": 4.0, "item": "Door_Lock", "icon": "material:lock", "label": "Door", "actionConfirmation": true}
 ```
 
-Slot 3 has no `icon`, so the item's category is used as an openHAB icon. These go in the `config` object of a `wear:tile-slot` (see [[Configuration Schema]]). `wearTile` item metadata is not read for the tile.
+Slot 3 has no `icon`, so the item's category is used as an openHAB icon. These go in the `config` object of a `wear:tile-slot` (see [Configuration Schema](Configuration%20Schema.md)). `wearTile` item metadata is not read for the tile.

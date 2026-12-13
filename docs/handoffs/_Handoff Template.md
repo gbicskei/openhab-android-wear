@@ -12,7 +12,7 @@ tags: [handoff]
 One or two sentences: what should be true when this is done.
 
 ## Context
-Why it matters, how the feature works today. Link vault notes.
+Why it matters, how the feature works today. Link vault notes with relative Markdown links, e.g. `[Tile Pages](../reference/Tile%20Pages.md#navigation-model)`.
 
 ## Evidence
 - `path/to/File.kt` → `symbol` (~line n): what the code does now
@@ -33,4 +33,4 @@ Why it matters, how the feature works today. Link vault notes.
 - Things not to touch
 
 ## Docs to update
-- [[Note]] section
+- `[Note](../folder/Note.md#section)`: what to change

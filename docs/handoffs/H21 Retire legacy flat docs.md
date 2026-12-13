@@ -1,7 +1,7 @@
 ---
 title: "H21 Retire legacy flat docs"
 id: H21
-status: open
+status: done
 priority: P2
 area: docs
 tags: [handoff, docs]
@@ -34,17 +34,17 @@ The vault uses wikilinks (`[[Note]]`, `[[Note#Heading]]`, `![[image.png]]`). Git
    - Validate afterwards. Every relative link must point to an existing file. Every anchor must match a heading slug in the target (same check as the earlier link validator, adapted to Markdown links).
 2. **Delete the flat `.md` files** in `docs/` root: `architecture`, `complications`, `configuration-schema`, `connection`, `design-system`, `development`, `distribution`, `features`, `migration-to-foundation`, `notifications`, `tile-pages`, `version-sync`, `voice-assistant-setup`, `voice-commands`. Keep `docs/icons/ICONS.md` unless the user agrees it's covered by `reference/Icons.md`.
 3. **Update references:**
-   - `README.md` doc table → vault paths (`docs/concepts/Architecture.md`, …), plus a link to `docs/Home.md`
+   - `README.md` doc table → vault paths (`docs/concepts/Architecture.md`, …), plus a link to `docs/README.md`
    - `.kiro/steering/project-context.md` paths
    - Remove the now-pointless `docs/migration-to-foundation.md` line from `.gitignore` (the vault note isn't WIP-secret; confirm with the user)
 4. Update `docs/project/wearOH README.md` so its doc table matches the new README.
 5. Stage only the docs, README, steering and `.gitignore` changes. Commit only when the user asks.
 
 ## Acceptance criteria
-- [ ] No `[[` or `![[` left in the vault outside code blocks
-- [ ] Link validator: 0 broken links/anchors/images
+- [x] No `[[` or `![[` left in the vault outside code blocks
+- [x] Link validator: 0 broken links/anchors/images
 - [ ] Notes open in Obsidian with working links (user check) and render on GitHub (check on the pushed branch)
-- [ ] No flat duplicates left; `privacy-policy.html`, `screenshots/`, `icons/` untouched
+- [x] No flat duplicates left; `privacy-policy.html`, `screenshots/`, `icons/` untouched
 
 ## Tests
 - Link validator script output in the report
@@ -53,4 +53,29 @@ The vault uses wikilinks (`[[Note]]`, `[[Note#Heading]]`, `![[image.png]]`). Git
 - Content changes to the notes
 
 ## Docs to update
-- [[Home]]: describe the layout and that links are standard Markdown
+- [Documentation index](../README.md): describe the layout and that links are standard Markdown
+
+## Resolution
+- **Status:** done on branch `docs/h21-retire-legacy`
+- **Links:** 290 wikilinks in 30 notes converted to relative Markdown links (one-off script, not committed):
+  - notes: `[Note](../folder/Note.md)`, spaces encoded as `%20`
+  - headings: GitHub anchor slugs, with `-1` suffixes for duplicate headings
+  - aliases kept
+  - images: `![alt](../attachments/x.png)`
+  - fenced code and inline code left unchanged
+- **Validator:** 33 files (vault + `README.md`), 305 relative links: 0 broken files or anchors.
+- **Deleted:**
+  - the 13 tracked flat notes in `docs/`
+  - `docs/icons/ICONS.md` (superseded by `reference/Icons.md`, which was migrated from it)
+  - the local untracked `docs/migration-to-foundation.md`
+  - Kept: `privacy-policy.html`, `screenshots/`, `icons/` (demo + CSS).
+- **References:**
+  - `README.md` Quick Start link and documentation table now point at the vault, plus a link to `docs/README.md`
+  - `.kiro/steering/project-context.md` includes the vault notes (local, gitignored)
+  - `.gitignore`: dropped the `docs/migration-to-foundation.md` line (kept `.obsidian/`)
+- **Index note:** `docs/Home.md` renamed to `docs/README.md`, so GitHub shows it when opening `docs/`.
+- **Frontmatter:** `source: docs/*.md` became `migrated-from:`, because those files no longer exist. `source:` now always names code.
+- **Obsidian:** `docs/.obsidian/app.json` set to `useMarkdownLinks: true`, `newLinkFormat: relative`, `attachmentFolderPath: attachments` (local, gitignored). Reload the vault if Obsidian was open.
+- **Pending user checks:**
+  - links open in Obsidian; jumping to headings by slug (`#live-vs-offline`) may only open the note in some Obsidian versions
+  - the docs render on GitHub on the pushed branch

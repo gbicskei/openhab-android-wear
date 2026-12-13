@@ -5,11 +5,11 @@ source: binding/README.md
 ---
 # MobileAudio Binding
 
-openHAB binding that acts as an audio sink for wearOH. It sends TTS text, audio URLs, and notifications directly to the watch via FCM. Watch-side handling is described in [[Notifications]].
+openHAB binding that acts as an audio sink for wearOH. It sends TTS text, audio URLs, and notifications directly to the watch via FCM. Watch-side handling is described in [Notifications](../features/Notifications.md).
 
 The binding source is not in this repository. This note follows `binding/README.md`, plus the endpoints the wearOH apps call (from watch/phone code).
 
-**Recommended:** keep the Firebase service account out of the bundle by placing it under `userdata/` (see [[#Firebase Service Account]]). A JAR built with an embedded credential must NOT be committed to this repository; distribute those via Google Drive only.
+**Recommended:** keep the Firebase service account out of the bundle by placing it under `userdata/` (see [Firebase Service Account](#firebase-service-account)). A JAR built with an embedded credential must NOT be committed to this repository; distribute those via Google Drive only.
 
 ## Compatibility
 
@@ -47,7 +47,7 @@ Adjust the userdata path and owner to your install. Changing `serviceAccountPath
 
 ## Firebase Client Config
 
-The watch has no bundled Firebase config. It initializes FCM from the client config the binding serves at `/mobileaudio/fcm-config` (see [[#Endpoints used by wearOH]]). The binding therefore needs the Android app's client values (`projectId`, `senderId`, `applicationId`, `apiKey`) for package `org.openhab.habdroid.wear`, from the same Firebase project as the service account. `binding/README.md` doesn't yet document how this config is supplied.
+The watch has no bundled Firebase config. It initializes FCM from the client config the binding serves at `/mobileaudio/fcm-config` (see [Endpoints used by wearOH](#endpoints-used-by-wearoh)). The binding therefore needs the Android app's client values (`projectId`, `senderId`, `applicationId`, `apiKey`) for package `org.openhab.habdroid.wear`, from the same Firebase project as the service account. `binding/README.md` doesn't yet document how this config is supplied.
 
 ## Thing Configuration
 
@@ -66,7 +66,7 @@ Available as Thing Actions in rules:
 
 The binding also registers as an openHAB audio sink, so `actions.Voice.say(text, voice, 'mobileaudio:device:MyWatch')` works with it (tag `audio-sink`). The watch reads the audio URL from `media-attachment-url`, falling back to `message`.
 
-The watch accepts FCM data messages with `type=notification` or `type=hideNotification`; the fields it reads are listed in [[Notifications#Payload fields]].
+The watch accepts FCM data messages with `type=notification` or `type=hideNotification`; the fields it reads are listed in [Notifications: Payload fields](../features/Notifications.md#payload-fields).
 
 ## Endpoints used by wearOH
 

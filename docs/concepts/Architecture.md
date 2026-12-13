@@ -1,7 +1,7 @@
 ---
 title: Architecture
 tags: [concept]
-source: docs/architecture.md
+migrated-from: docs/architecture.md
 ---
 # Architecture
 
@@ -28,7 +28,7 @@ wearOH is a **standalone watch app** that talks directly to an openHAB server: t
 └─────────────────┘
 ```
 
-Modules: `:watch` (Wear OS app), `:phone` (companion), `:shared` (sync contracts and models). Both apps use applicationId `org.openhab.habdroid.wear`. Source tree: [[wearOH README#Project Structure]].
+Modules: `:watch` (Wear OS app), `:phone` (companion), `:shared` (sync contracts and models). Both apps use applicationId `org.openhab.habdroid.wear`. Source tree: [wearOH README: Project Structure](../project/wearOH%20README.md#project-structure).
 
 ## Key Architecture Decisions
 
@@ -56,7 +56,7 @@ Supported setups:
 - Main Server: HTTP Basic
 - Config/local server: API token (Bearer) preferred, else Basic, else none
 
-**Local vs. cloud:** when the phone's "Allow watch to use this server" is on, the watch races the local and cloud URLs (`ServerSelector`, `HEAD /rest/`, local gets a 500ms head start) and caches the winner until the next reset. `AuthInterceptor` rewrites the Retrofit placeholder base URL to the winner and adds its auth header. `CachingDns` keeps a persisted DNS fallback, seeded from the phone. See [[Connection#Watch-Side Connection Handling]].
+**Local vs. cloud:** when the phone's "Allow watch to use this server" is on, the watch races the local and cloud URLs (`ServerSelector`, `HEAD /rest/`, local gets a 500ms head start) and caches the winner until the next reset. `AuthInterceptor` rewrites the Retrofit placeholder base URL to the winner and adds its auth header. `CachingDns` keeps a persisted DNS fallback, seeded from the phone. See [Connection: Watch-Side Connection Handling](Connection.md#watch-side-connection-handling).
 
 ### 3. Server-Side Configuration (UI Components)
 
@@ -68,7 +68,7 @@ Supported setups:
 - Several watches (or users via user keys) can share one server
 - The watch stays a read-only consumer
 
-**Legacy:** `wearTile` item metadata is still read as a fallback for complication discovery when no `wear:complication-list` exists. See [[Configuration Schema]].
+**Legacy:** `wearTile` item metadata is still read as a fallback for complication discovery when no `wear:complication-list` exists. See [Configuration Schema](../reference/Configuration%20Schema.md).
 
 ### 4. Credential Sync via the Data Layer
 
@@ -95,7 +95,7 @@ Supported setups:
 - Phone writes the settings fields and preserves the watch's status fields (`WatchSettingsDataItemClient.writeSettings`)
 - Watch `onDataChanged` ignores its own writes (DataItem URI host = local node id), applies phone writes with changed settings, and re-asserts stale status fields carried by a phone write
 - Watch writes status fields: `configTimestamp`, `screenWidthDp`, `appVersion`, `appVersionCode`, `hasSpeaker`
-- Watch-side settings edits (voice, notifications, theme, debug) are written back to the DataItem, so the phone sees them (the phone's Watch Settings screen picks them up when it opens; live refresh is [[H24 Phone Watch Settings live refresh]])
+- Watch-side settings edits (voice, notifications, theme, debug) are written back to the DataItem, so the phone sees them (the phone's Watch Settings screen picks them up when it opens; live refresh is [H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md))
 - Secrets stay in `ConnectionPayload`; the two payloads never overwrite each other's fields
 - Optional backup: `wearConfig` metadata on `{DeviceName}_Config` on the Config Server, written 2s after a change (schema `"2"`, no periodic writes)
 
@@ -114,7 +114,7 @@ Supported setups:
 - `FcmMessageListenerService` → `NotificationHandler` routes by tag: `audio-tts`, `audio-sink`, or a standard notification
 - `AudioUrlPlayer` downloads and plays audio-sink files; `AudioPlaybackService` keeps the process in the foreground during playback; `SpeakDisplayActivity` shows the text
 
-See [[Notifications]].
+See [Notifications](../features/Notifications.md).
 
 ### 7. Modern Tech Stack
 
@@ -148,7 +148,7 @@ See [[Notifications]].
 | Background | WorkManager 2.10.0 | FCM config and registration |
 | Updates | Play In-App Update 2.1.0 (phone) | Keeps the phone current |
 
-Full version list: [[Development#Tech Stack Versions]].
+Full version list: [Development: Tech Stack Versions](../development/Development.md#tech-stack-versions).
 
 ## Data Flow
 
@@ -247,7 +247,7 @@ Phone sees a watch node
   → blocked: Sync to Watch disabled + warning banner
 ```
 
-See [[Version Sync]].
+See [Version Sync](../development/Version%20Sync.md).
 
 ## Minimum Device Requirements
 
@@ -269,4 +269,4 @@ See [[Version Sync]].
 - openHAB credentials are only attached to openHAB requests; Google TTS calls use a client without the auth interceptor
 - Debug builds redact `Authorization` (watch also `Cookie`) and API keys in HTTP logs; `DebugSetupActivity` exists only in debug builds
 
-See [[Connection#Security]] for details.
+See [Connection: Security](Connection.md#security) for details.
