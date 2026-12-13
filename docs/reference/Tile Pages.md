@@ -129,7 +129,7 @@ Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), eve
 
 Safety stops (`LiveWindowPolicy`, checked every 5s while SSE/polling runs), so a missed leave can't keep the radio busy: screen off (`PowerManager.isInteractive`), no tile request or interaction for 60s, or a hard maximum of 10 minutes per session. After a stop, background tile requests don't restart SSE; the next tile enter does.
 
-The tile timeline sets a 30s freshness interval. The resource version is a timestamp, renewed on every `onTileRequest`.
+The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter events drive updates. SSE-triggered `requestUpdate` calls are coalesced to at most one per 2s (`UpdateCoalescer`, with a trailing run so the last change is shown). The resource version is a hash of what the icons depend on: per-slot icon ref, icon state, label, state text (and the item state for openHAB classic icons), theme, whether states are loaded, and the icon retry counter (`TileResourceVersion`). When nothing changed, the renderer skips the resources request.
 
 ### SSE scoping per page
 
