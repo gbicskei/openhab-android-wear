@@ -49,8 +49,7 @@ class CachingDns @Inject constructor(
             // Attempt system DNS resolution
             val addresses = Dns.SYSTEM.lookup(hostname)
             // Success — update cache
-            memoryCache[hostname] = addresses
-            persistToDisk(hostname, addresses)
+            recordResolved(hostname, addresses)
             AppLog.d(TAG, "DNS resolved $hostname → ${addresses.joinToString { it.hostAddress ?: "?" }}")
             addresses
         } catch (e: UnknownHostException) {
@@ -63,6 +62,13 @@ class CachingDns @Inject constructor(
                 AppLog.w(TAG, "DNS failed for $hostname, no cache available")
                 throw e
             }
+        }
+    }
+
+    /** Updates the cache; SharedPreferences is only written when the addresses changed (H25 B6). */
+    internal fun recordResolved(hostname: String, addresses: List<InetAddress>) {
+        if (memoryCache.put(hostname, addresses) != addresses) {
+            persistToDisk(hostname, addresses)
         }
     }
 

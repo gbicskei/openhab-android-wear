@@ -63,7 +63,7 @@ See [Watch App](../features/Watch%20App.md).
 | "Setup on Phone" opens the phone app (`/openhab/open-app`) | `MainActivity` |
 | `POST_NOTIFICATIONS` request on launch | `MainActivity` |
 | FCM token re-registration on resume | `FcmRegistrationWorker.scheduleIfNeeded` |
-| Rotary control: bezel, step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
+| Rotary control: bezel (40 px per step, accumulated), step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
 | Color picker: 10 presets, bezel brightness, On/Off, 400ms debounce | `ColorPickerActivity` / `ViewModel` |
 | Roller shutter: Up/Stop/Down, bezel position, 500ms debounce | `RollerShutterActivity` / `ViewModel` |
 | Choice picker: command options (state options fallback), closes after the send completes | `ChoicePickerActivity` / `ViewModel` |
@@ -110,6 +110,7 @@ See [Complications](../features/Complications.md).
 | Tap routing to control screens, read-only → detail | `ComplicationTapActivity` |
 | Fresh-value detail screen | `ComplicationDetailActivity` |
 | Refresh after commands and phone reload | `ComplicationRefresher` |
+| Complication document cached in memory and on disk (dropped on reload); items shared for 30s across complications | `OpenHabRepository.getComplicationConfigs` / `getItemForComplication`, `TtlCache` |
 | Legacy `wearTile` metadata discovery | `OpenHabRepository.getComplicationItems` |
 
 ## Notifications
@@ -185,9 +186,5 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 | Issue | Where |
 |-------|-------|
 | `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
-| Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B2) | `RotaryControlViewModel`, `ToggleControlActivity` |
-| Complications fetch the full complication document on every update ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B5) | `OpenHabComplicationService` |
-| Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
-| `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |
 | Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |
 | Sync to Watch stays disabled without a stored Main Server password ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) E) | `SetupUiState.canSendToWatch` |

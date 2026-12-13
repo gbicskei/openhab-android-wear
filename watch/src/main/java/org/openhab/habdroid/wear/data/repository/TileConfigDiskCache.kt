@@ -29,6 +29,7 @@ class TileConfigDiskCache @Inject constructor(
         private const val TAG = "TileConfigDiskCache"
         private const val FILE_NAME = "tile_config_cache.json"
         private const val VERSION_FILE_NAME = "tile_config_version.txt"
+        private const val COMPLICATION_DOC_FILE_NAME = "complication_list_doc.json"
     }
 
     private val cacheFile: File get() = File(context.filesDir, FILE_NAME)
@@ -95,6 +96,30 @@ class TileConfigDiskCache @Inject constructor(
             versionFile.readText().trim().toIntOrNull() ?: -1
         } catch (e: Exception) {
             -1
+        }
+    }
+
+    /** Raw wear:complication-list document as last fetched, or null if none is stored. */
+    fun loadComplicationDoc(): String? = try {
+        File(context.filesDir, COMPLICATION_DOC_FILE_NAME).takeIf { it.exists() }?.readText()
+    } catch (e: Exception) {
+        AppLog.w(TAG, "Failed to load complication document", e)
+        null
+    }
+
+    fun saveComplicationDoc(rawJson: String) {
+        try {
+            File(context.filesDir, COMPLICATION_DOC_FILE_NAME).writeText(rawJson)
+        } catch (e: Exception) {
+            AppLog.w(TAG, "Failed to save complication document", e)
+        }
+    }
+
+    fun clearComplicationDoc() {
+        try {
+            File(context.filesDir, COMPLICATION_DOC_FILE_NAME).delete()
+        } catch (e: Exception) {
+            AppLog.w(TAG, "Failed to clear complication document", e)
         }
     }
 

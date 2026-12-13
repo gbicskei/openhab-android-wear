@@ -190,3 +190,19 @@ Run once on a `master` build (before) and once on this branch (after, `after.txt
 - Airplane mode during a tile visit: "network blocked — paused" and no `isBlocked=true` DNS lines.
 
 **Known regression until H28:** after the 60s idle stop (B3) the tile shows the red dot and slot taps are no-ops, because tap gating still depends on `TileStateEventSource.isConnected`. [H28](H28%20Cold%20tile%20open%20and%20command%20latency.md) removes the gating and must land in the same branch.
+
+## Resolution (bundle C, branch `fix/bundle-c`)
+Status stays `open`: B1, B3, B4, B7, B8, B9 belong to bundle T.
+| Item | State | Commit |
+|------|-------|--------|
+| B2 control-screen SSE | done | `89e71a2` |
+| B5 complication document and item fetches | done | `a3ef576` |
+| B6 smaller items | partly done | `5fe8739` |
+- **B2:** `RotaryControlActivity` and `ToggleControlActivity` open item SSE only while STARTED and not ambient (`ControlLiveGate`, `AmbientLifecycleObserver`). New dependency `androidx.wear:wear` 1.3.0, pinned (was already transitive).
+- **B5:** the complication document is cached in memory and on disk and dropped on reload. `getItemForComplication` has a 30s `TtlCache` (failures not cached, cleared by `sendCommand`), so N complications fetch each item once.
+- **B6:** `CachingDns` writes SharedPreferences only when the addresses change. The phone Debug Log screen shows a battery hint for watch debug mode. **Not done:** the `serverSelector.reset()` before SSE reconnects (`TileStateEventSource`, bundle T) and the optional 24h debug auto-off (the handoff says ask first).
+- **Tests added:** `ControlLiveGateTest`, `TtlCacheTest`, `OpenHabRepositoryTest` (document cache, dedupe), `CachingDnsTest`. Run with `:watch:testDebugUnitTest :phone:testDebugUnitTest`; the final counts are in the bundle report.
+- **Manual device checks:**
+  - Open a rotary or toggle control, press the side button and confirm with the debug log that the item SSE stops. Check the same in ambient mode.
+  - With several complications on one item, confirm one item request per 30s window.
+  - Change the complication config on the phone and confirm the watch picks up the new document after the reload.
