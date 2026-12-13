@@ -326,6 +326,10 @@ class TileStateEventSource @Inject constructor(
         connectionJob = null
     }
 
+    /** Throwable of the last failed SSE session, input of [shouldResetServerSelector]. */
+    @Volatile
+    private var lastSessionFailure: Throwable? = null
+
     private fun startConnection() {
         // Safety rules and network awareness must be armed whenever a connection runs; both are
         // idempotent and torn down by stopInternal().
@@ -337,6 +341,8 @@ class TileStateEventSource @Inject constructor(
         }
         connectionJob = scope.launch {
             var consecutiveQuickFailures = 0
+            var connectionStart = true
+            lastSessionFailure = null
 
             // Main loop: try SSE, fall back to polling if unstable
             while (isActive) {
@@ -346,11 +352,13 @@ class TileStateEventSource @Inject constructor(
                     return@launch
                 }
 
-                // Only re-race local vs cloud on first attempt or after a long-lived session dies.
-                // Quick reconnects reuse the last known-good URL to avoid DNS failures.
-                if (consecutiveQuickFailures == 0) {
+                // Re-race local vs cloud only at the start of a connection or after a failure that
+                // suggests the network changed; timeouts and reconnects reuse the last good URL.
+                if (shouldResetServerSelector(connectionStart, lastSessionFailure)) {
                     serverSelector.reset()
                 }
+                connectionStart = false
+                lastSessionFailure = null
                 val baseUrl = (serverSelector.resolveUrl()).trimEnd('/')
 
                 if (consecutiveQuickFailures >= MAX_QUICK_FAILURES) {
@@ -358,6 +366,7 @@ class TileStateEventSource @Inject constructor(
                     val pollResult = pollLoop()
                     // Poll succeeded → network is back, reset and retry SSE
                     consecutiveQuickFailures = 0
+                    connectionStart = true // the network was down; the best server may differ now
                     if (pollResult == SseResult.CANCELLED) return@launch
                     AppLog.d(TAG, "Retrying SSE after successful poll")
                     delay(RECONNECT_DELAY_MS)
@@ -407,6 +416,7 @@ class TileStateEventSource @Inject constructor(
     private suspend fun runSseSession(baseUrl: String): SseResult {
         val _traceStart = System.currentTimeMillis()
         AppLog.d(TAG, "→ runSseSession()")
+        lastSessionFailure = null
         val topicFilter = buildTopicFilter()
         val url = "$baseUrl$EVENTS_PATH?topics=$topicFilter"
         AppLog.d(TAG, "Connecting SSE: $url")
@@ -461,6 +471,7 @@ class TileStateEventSource @Inject constructor(
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
                 AppLog.w(TAG, "SSE onFailure: ${t?.javaClass?.simpleName}: ${t?.message ?: "status ${response?.code}"}")
+                lastSessionFailure = t
                 channel.trySend(SseEvent.Failed(t))
             }
 

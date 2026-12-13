@@ -195,7 +195,7 @@ When out of sync, "Watch config out of sync" appears above **Sync to Watch** in 
 - Local gets a `LOCAL_PREFERENCE_MS = 500` head start: if it succeeds within 500 ms it wins. After that, the first **successful** probe wins.
 - A probe is successful for HTTP 100–499 (401 counts as reachable); 5xx and exceptions count as unreachable.
 - Neither reachable → cloud URL (the real request fails with a meaningful error).
-- `reset()` is called on phone connection sync, by `TileStateEventSource` before each non-quick reconnect, and by `FcmConfigWorker` / `FcmRegistrationWorker`.
+- `reset()` is called on phone connection sync, by `TileStateEventSource` at the start of a live connection and after a failure that suggests the network changed (unknown host, no route, connect refused or timed out; `shouldResetServerSelector`), not after event timeouts or long sessions, and by `FcmConfigWorker` / `FcmRegistrationWorker`.
 
 `resolveAuthHeader()`: local active → Bearer token > Basic(local user/pass) > none; cloud active → Basic(cloud user/pass) > none.
 
@@ -214,7 +214,7 @@ On the main `OkHttpClient` (`CachingDns`, 30 s timeouts; header logging in debug
 | Path | Server selection | Auth |
 |------|------------------|------|
 | Retrofit API (items, commands, tile config, complications) | `AuthInterceptor` | `AuthInterceptor` |
-| `TileStateEventSource` (tile SSE) | `reset()` + `resolveUrl()` per reconnect (quick reconnects reuse the last URL) | `resolveAuthHeader()` |
+| `TileStateEventSource` (tile SSE) | `reset()` + `resolveUrl()` at connection start and after network-change failures (other reconnects reuse the last URL) | `resolveAuthHeader()` |
 | `OpenHabRepository.observeItemState` (single-item SSE) | cached winner or `resolveUrl()` | `resolveAuthHeader()` |
 | `FcmConfigWorker`, `FcmRegistrationWorker` | `reset()` + `resolveUrl()` | `resolveAuthHeader()` |
 | `AudioUrlPlayer` | `resolveUrl()` | `resolveAuthHeader()`, `plainClient` |
