@@ -138,6 +138,8 @@ The pattern on the watch face is the per-type `text` from the complication docum
 
 ### QuantityFormatter
 
+Literal text before the specifier is kept (`Ladung %.1f %%` → `Ladung 0,8 %`) and `%%` is unescaped to `%` (no conversion). The number uses the device locale. The same formatter serves tile range values and the complication picker preview.
+
 openHAB returns QuantityType states in the item's unit; the pattern may target another compatible unit. Supported conversions:
 
 - SI metric prefixes on a shared base unit: `"3200 W"` + `"%.1f kW"` → `3.2 kW`

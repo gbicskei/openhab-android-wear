@@ -50,6 +50,7 @@ object QuantityFormatter {
 
         val targetUnit = extractPatternUnit(pattern)
         val numericFormat = extractNumericFormat(pattern)
+        val prefix = extractPatternPrefix(pattern)
 
         // Determine the value + unit to render.
         val (renderValue, renderUnit) = when {
@@ -73,7 +74,7 @@ object QuantityFormatter {
         }
 
         return formatNumber(renderValue, numericFormat).let { num ->
-            if (renderUnit.isNullOrBlank()) num else "$num $renderUnit"
+            prefix + if (renderUnit.isNullOrBlank()) num else "$num $renderUnit"
         }
     }
 
@@ -92,21 +93,32 @@ object QuantityFormatter {
         }
     }
 
+    /** Placeholder that protects a literal `%%` while scanning for format specifiers. */
+    private const val ESCAPED_PERCENT = '\u0000'
+    private val SPECIFIER = Regex("%[-+ 0,(#]*\\d*(?:\\.\\d+)?[a-zA-Z]")
+
+    /** Text before the first format specifier ("Ladung %.1f %%" -> "Ladung "), `%%` unescaped. */
+    private fun extractPatternPrefix(pattern: String): String {
+        val masked = pattern.replace("%%", ESCAPED_PERCENT.toString())
+        val specifier = SPECIFIER.find(masked) ?: return ""
+        return masked.substring(0, specifier.range.first).replace(ESCAPED_PERCENT, '%')
+    }
+
     /**
      * Extract the target unit from a pattern like "%.1f kW" -> "kW", "%.0f %unit%" -> "%unit%",
-     * "%d" -> null. The unit is whatever non-format text follows the format specifier.
+     * "%.1f %%" -> "%", "%d" -> null. The unit is whatever non-format text follows the format
+     * specifier, with the printf escape `%%` turned into a literal `%`.
      */
     private fun extractPatternUnit(pattern: String): String? {
-        // Match a printf-style specifier, then take the remainder as the unit.
-        val specifier = Regex("%[-+ 0,(#]*\\d*(?:\\.\\d+)?[a-zA-Z%]").find(pattern) ?: return null
-        // %% would be a literal percent, not a specifier followed by unit — handled by remainder.
-        val remainder = pattern.substring(specifier.range.last + 1).trim()
+        val masked = pattern.replace("%%", ESCAPED_PERCENT.toString())
+        val specifier = SPECIFIER.find(masked) ?: return null
+        val remainder = masked.substring(specifier.range.last + 1).replace(ESCAPED_PERCENT, '%').trim()
         return remainder.ifBlank { null }
     }
 
     /** Extract just the numeric format specifier, e.g. "%.1f kW" -> "%.1f", default "%s". */
     private fun extractNumericFormat(pattern: String): String {
-        val specifier = Regex("%[-+ 0,(#]*\\d*(?:\\.\\d+)?[dfeg]").find(pattern)
+        val specifier = Regex("%[-+ 0,(#]*\\d*(?:\\.\\d+)?[dfeg]").find(pattern.replace("%%", ESCAPED_PERCENT.toString()))
         return specifier?.value ?: "%s"
     }
 
