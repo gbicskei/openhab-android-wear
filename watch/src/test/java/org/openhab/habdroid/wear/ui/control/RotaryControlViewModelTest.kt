@@ -111,10 +111,44 @@ class RotaryControlViewModelTest {
         val vm = createViewModel("Dimmer1")
         advanceUntilIdle()
 
-        // Rotate by 180px = 10% of range (180/1800 * 100 = 10)
-        vm.onRotate(180f)
+        // 160px at 40px per step = 4 steps
+        vm.onRotate(160f)
 
-        assertEquals(60.0, vm.state.value.currentValue, 0.01)
+        assertEquals(54.0, vm.state.value.currentValue, 0.01)
+    }
+
+    @Test
+    fun `small crown events accumulate to one step`() = runTest(testDispatcher) {
+        coEvery { repository.getAvailableTileItems() } returns Result.success(emptyList())
+        coEvery { repository.getItem("Dimmer1") } returns Result.success(makeItem(state = "50"))
+
+        val vm = createViewModel("Dimmer1")
+        advanceUntilIdle()
+
+        repeat(3) { vm.onRotate(10f) }
+        assertEquals(50.0, vm.state.value.currentValue, 0.01)
+        vm.onRotate(10f)
+        assertEquals(51.0, vm.state.value.currentValue, 0.01)
+    }
+
+    @Test
+    fun `stepsFor keeps remainder semantics`() {
+        assertEquals(0, stepsFor(39f, 40f))
+        assertEquals(1, stepsFor(40f, 40f))
+        assertEquals(2, stepsFor(95f, 40f))
+        assertEquals(-2, stepsFor(-95f, 40f))
+    }
+
+    @Test
+    fun `formatCommand uses dot decimal separator in German locale`() {
+        val old = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(java.util.Locale.GERMANY)
+        try {
+            assertEquals("22.5", formatCommand(22.5))
+            assertEquals("22", formatCommand(22.0))
+        } finally {
+            java.util.Locale.setDefault(old)
+        }
     }
 
     @Test
@@ -126,7 +160,7 @@ class RotaryControlViewModelTest {
         advanceUntilIdle()
 
         // Large rotation that would exceed max
-        vm.onRotate(1800f) // full rotation = 100% of range
+        vm.onRotate(1800f)
 
         assertEquals(100.0, vm.state.value.currentValue, 0.01)
     }
@@ -155,10 +189,9 @@ class RotaryControlViewModelTest {
         val vm = createViewModel("Dimmer1")
         advanceUntilIdle()
 
-        // Rotate by small amount (180/1800 * 100 = 10, snaps to nearest 5)
-        vm.onRotate(130f) // ~7.2, rounds to nearest step = 55
+        vm.onRotate(130f) // 3 steps of 5
 
-        assertEquals(55.0, vm.state.value.currentValue, 0.01)
+        assertEquals(65.0, vm.state.value.currentValue, 0.01)
     }
 
     @Test
@@ -169,18 +202,18 @@ class RotaryControlViewModelTest {
         val vm = createViewModel("Dimmer1")
         advanceUntilIdle()
 
-        vm.onRotate(180f) // moves to 60
+        vm.onRotate(40f) // moves to 51
         advanceTimeBy(200) // not yet 500ms
 
-        vm.onRotate(180f) // moves to 70
+        vm.onRotate(40f) // moves to 52
         advanceTimeBy(200) // not yet 500ms
 
         // First command should have been cancelled
-        coVerify(exactly = 0) { repository.sendCommand("Dimmer1", "60") }
+        coVerify(exactly = 0) { repository.sendCommand("Dimmer1", "51") }
 
         advanceTimeBy(500) // debounce fires
 
-        coVerify(exactly = 1) { repository.sendCommand("Dimmer1", "70") }
+        coVerify(exactly = 1) { repository.sendCommand("Dimmer1", "52") }
     }
 
     @Test

@@ -71,9 +71,9 @@ Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close 
 
 - Shows logo, label and the current value in the theme color
 - Edge arc shows `(value − min) / (max − min)`, starting at the bottom and filling clockwise
-- **Bezel/crown**: one full rotation (about 1800 scroll px) covers the whole min–max range; the value is snapped to `step` and clamped
+- **Bezel/crown**: scroll pixels accumulate across events; every 40 px moves the value by one `step` (the remainder carries over), clamped to min–max
 - Min/max/step from `stateDescription`, defaults **0 / 100 / 1**
-- Command sent **500ms** after the last rotation. Whole numbers are sent as integers, others with one decimal
+- Command sent **500ms** after the last rotation. Whole numbers are sent as integers, others with one decimal and always a `.` separator (locale independent)
 - Opens instantly from the tile cache (label, icon, value), then refreshes from `GET /rest/items/{name}` and subscribes to SSE (`openhab/items/{name}/statechanged`) for live updates only while the activity is started and the watch is not in ambient mode (`ControlLiveGate`)
 - Value format: `stateDescription.pattern` when present (`%unit%` resolved from the item type: °C, %, °, W, kWh, hPa, km/h, m), otherwise `%` for Dimmer/Rollershutter and `°C` for `Number:Temperature`
 

@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.complication.ComplicationRefresher
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.ThemeStore
+import java.util.Locale
 import javax.inject.Inject
 
 data class RotaryControlState(
@@ -56,6 +57,17 @@ data class RotaryControlState(
         get() = ((currentValue - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
 }
 
+/** Pixels of crown rotation that equal one step (roughly one detent). */
+const val PX_PER_STEP = 40f
+
+/** Whole steps contained in [pendingPx]; truncates toward zero so the remainder carries over. */
+fun stepsFor(pendingPx: Float, pxPerStep: Float): Int = (pendingPx / pxPerStep).toInt()
+
+/** Command string for a numeric value; always uses `.` as decimal separator. */
+fun formatCommand(value: Double): String =
+    if (value == value.toLong().toDouble()) value.toLong().toString()
+    else String.format(Locale.ROOT, "%.1f", value)
+
 /**
  * Controls bezel-driven adjustment of range items (Dimmer, Number with min/max).
  * Loads item metadata for range bounds, debounces command sending on rotation.
@@ -76,6 +88,7 @@ class RotaryControlViewModel @Inject constructor(
 
     private var sendJob: Job? = null
     private var sseJob: Job? = null
+    private var pendingPixels = 0f
 
     init {
         loadCachedMetadata()
@@ -159,23 +172,21 @@ class RotaryControlViewModel @Inject constructor(
     }
 
     /**
-     * Called on each bezel rotation event.
-     * Scales the rotation delta proportionally to the item's range.
+     * Called on each bezel/crown rotation event.
+     * Pixels accumulate across events; every [PX_PER_STEP] pixels moves the value by one step,
+     * the remainder is kept for the next event.
      */
     fun onRotate(delta: Float) {
         val current = _state.value
         if (current.isLoading || current.error != null) return
 
-        val range = current.max - current.min
-        // Scale so a full bezel rotation (~1800px) covers the entire range
-        val scaledDelta = (delta / 1800f) * range
-        val newValue = (current.currentValue + scaledDelta)
-            .coerceIn(current.min, current.max)
+        pendingPixels += delta
+        val steps = stepsFor(pendingPixels, PX_PER_STEP)
+        if (steps == 0) return
+        pendingPixels -= steps * PX_PER_STEP
 
-        // Snap to step
-        val snapped = (Math.round((newValue - current.min) / current.step) * current.step + current.min)
+        val snapped = (current.currentValue + steps * current.step)
             .coerceIn(current.min, current.max)
-
         if (snapped == current.currentValue) return
 
         _state.value = current.copy(currentValue = snapped)
@@ -189,12 +200,7 @@ class RotaryControlViewModel @Inject constructor(
     }
 
     private suspend fun sendCommand(value: Double) {
-        val command = if (value == value.toLong().toDouble()) {
-            value.toLong().toString()
-        } else {
-            String.format("%.1f", value)
-        }
-        repository.sendCommand(itemName, command)
+        repository.sendCommand(itemName, formatCommand(value))
         complicationRefresher.requestUpdate()
     }
 

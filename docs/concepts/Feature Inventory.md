@@ -61,7 +61,7 @@ See [Watch App](../features/Watch%20App.md).
 | "Setup on Phone" opens the phone app (`/openhab/open-app`) | `MainActivity` |
 | `POST_NOTIFICATIONS` request on launch | `MainActivity` |
 | FCM token re-registration on resume | `FcmRegistrationWorker.scheduleIfNeeded` |
-| Rotary control: bezel, step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
+| Rotary control: bezel (40 px per step, accumulated), step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
 | Color picker: 10 presets, bezel brightness, On/Off, 400ms debounce | `ColorPickerActivity` / `ViewModel` |
 | Roller shutter: Up/Stop/Down, bezel position, 500ms debounce | `RollerShutterActivity` / `ViewModel` |
 | Choice picker: command options (state options fallback), closes after the send completes | `ChoicePickerActivity` / `ViewModel` |
@@ -190,7 +190,6 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 | Tile SSE starts on any tile request in a fresh process (`tileVisible` defaults to true) and keeps reconnecting/polling while Android blocks the cached process's network ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B3, B7) | `TileStateEventSource` |
 | Every state change re-renders the tile with a new resource version ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B4) | `OpenHabTileService` |
 | Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([H28 Cold tile open and command latency](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
-| Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
 | `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |
 | Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |
 | Sync to Watch stays disabled without a stored Main Server password ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) E) | `SetupUiState.canSendToWatch` |
