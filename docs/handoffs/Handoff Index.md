@@ -15,7 +15,7 @@ Self-contained work packages for implementation agents. Each handoff came out of
 
 ## Follow-ups
 
-Done on `fix/followups` (see Accepted). Still open:
+Done on `fix/followups` (see Accepted). H25, H26 and R02 are closed and their files removed. Still open:
 
 | Item | From | What |
 |------|------|------|
@@ -58,6 +58,7 @@ Implemented and accepted in review. H01–H23 and R01 came through `fix/handoff-
 | R02 (M1–M5) | bundles S and P | Settings DataItem per node, theme picker flush, assistant check timeout, real sync result on the Connection screen, closed responses; `GridPreviewActivity` debug-only |
 | H26 F | `d7436a2` | `hideLabel` slot field (phone switch, compositor, disk cache); nav slots without a label show the target page label |
 | H25 B6a | `5bc51dc` | `ServerSelector` reset only at connection start and after network-change failures |
+| Review fixes | `9ee6c0b`, `f23f9be` | Shared SSE client actually used (H25 B7 step 5); `playTestVoice` response closed |
 | R02 M6 + nits | `84d58e8`, `fef68c0` | Unknown local node id ignores events; preference stores written before publishing; one-liner nits (two skipped, see R02) |
 | T-1 | `f61ba74` | Status-dot redraws gated on `isLiveAllowed` and an interactive screen |
 | T-2 | `3fad77e` | `serverActivityTracker.begin()` inside the try/finally in `runSseSession` |

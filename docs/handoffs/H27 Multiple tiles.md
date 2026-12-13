@@ -25,7 +25,7 @@ Today the watch manifest declares a single tile service (`OpenHabTileService`, "
 1. **Shared tile logic.** Refactor `OpenHabTileService` into an abstract base with `abstract val tileKey: String` (`main`, `t1`…`t4`). Per-tile state lives in `TilePreferenceStore` under that key:
    - current page
    - the tile's root page (for `main` the root is `main`; for `tN` it's the assigned page)
-2. **Per-tile SSE and visibility.** `TileStateEventSource` becomes per-tile, or is keyed by tile, so two visible-in-history tiles don't fight over the watched set. Coordinate with [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md); only the visible tile may hold SSE.
+2. **Per-tile SSE and visibility.** `TileStateEventSource` becomes per-tile, or is keyed by tile, so two visible-in-history tiles don't fight over the watched set. Coordinate with H25 (battery drain, done: tile SSE only in the bounded live window); only the visible tile may hold SSE.
 3. **Config schema.** Add `tileSlot: Int?` (1–4) to the page config, written by the phone designer. The watch maps assigned pages to the `tN` services. Document it in [Configuration Schema: Page config fields](../reference/Configuration%20Schema.md#page-config-fields).
 4. **Phone designer.** On the page carousel, add "Show as separate tile" with slot assignment (max 4), and a hint that the user must then add the tile on the watch.
 5. **Manifest.** Declare 4 extra tile services with distinct labels ("wearOH 1"…, or the page label via `TileService` metadata if supported) and a preview. Keep them disabled by default; enable them once a page is assigned.

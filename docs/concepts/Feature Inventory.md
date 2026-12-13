@@ -185,6 +185,6 @@ Open after the follow-ups (`fix/followups`). Follow-ups are listed in the [Hando
 
 | Issue | Where |
 |-------|-------|
-| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) ([H26](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) D) | `IconPickerDialog`, `IconifyIcons` |
-| Debug mode stays on until turned off; it publishes the debug log every 2s ([H25](../handoffs/H25%20Reduce%20battery%20drain.md) B6) | `AppLog`, `DebugLogWriter` |
+| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) (H26 D; send a phone log with `IconPicker`/`IconifyIcons` lines) | `IconPickerDialog`, `IconifyIcons` |
+| Debug mode stays on until turned off; it publishes the debug log every 2s (H25 B6b, deferred until approved) | `AppLog`, `DebugLogWriter` |
 | Remote FCM registration through myopenHAB unverified ([H20](../handoffs/H20%20Verify%20remote%20push%20registration.md)) | `FcmConfigWorker`, `FcmRegistrationWorker` |
