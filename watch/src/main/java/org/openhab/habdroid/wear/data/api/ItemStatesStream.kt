@@ -172,6 +172,9 @@ class ItemStatesStream @Inject constructor(
             .url("$baseUrl$PATH")
             .header("Accept", "text/event-stream")
             .header("Cache-Control", "no-cache")
+            // Reverse proxies (nginx) buffer streamed responses unless told not to; a buffered stream
+            // never delivers the ready event and ends as a timeout.
+            .header("X-Accel-Buffering", "no")
             .build()
         val source = EventSources.createFactory(client).newEventSource(request, object : EventSourceListener() {
             override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
