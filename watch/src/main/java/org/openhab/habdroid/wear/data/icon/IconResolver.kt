@@ -60,7 +60,11 @@ class IconResolver @Inject constructor(
             is IconSource.OpenHab -> okHttpClient  // Goes through AuthInterceptor → ServerSelector
             is IconSource.Iconify, is IconSource.Material -> plainClient  // No auth needed
         }
-        val bytes = fetchBytes(url, client)
+        var bytes = fetchBytes(url, client)
+        if ((bytes == null || bytes.isEmpty()) && source is IconSource.Material) {
+            // Iconify is the picker's source; gstatic only serves the plain outlined style (older configs)
+            bytes = fetchBytes(buildMaterialFallbackUrl(source), client)
+        }
 
         if (bytes != null && bytes.isNotEmpty()) {
             cache.put(cacheKey, bytes)
@@ -134,10 +138,15 @@ class IconResolver @Inject constructor(
                 "$ICONIFY_BASE/${source.set}/${source.name}.svg"
             }
             is IconSource.Material -> {
-                val gstaticName = source.name.replace("-", "_")
-                "$MATERIAL_BASE/$gstaticName/default/48px.svg"
+                // Same source as the phone picker, so style suffixes (-outline, -rounded, -sharp) resolve
+                "$ICONIFY_BASE/material-symbols/${source.name.replace("_", "-")}.svg"
             }
         }
+    }
+
+    private fun buildMaterialFallbackUrl(source: IconSource.Material): String {
+        val gstaticName = source.name.replace("-", "_")
+        return "$MATERIAL_BASE/$gstaticName/default/48px.svg"
     }
 
     private fun fetchBytes(url: String, client: OkHttpClient): ByteArray? {

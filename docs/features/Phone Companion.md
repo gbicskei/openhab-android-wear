@@ -96,7 +96,7 @@ The same picker (Item tab only) is used for Action Item, State Item and Double T
 | Source | Stored as | Fetched from |
 |--------|-----------|--------------|
 | MDI | `iconify:mdi:{name}` | Iconify (`api.iconify.design`) |
-| Material | `material:{name}` | Iconify (`material-symbols`) in the picker; the watch preview loads it from Google Fonts |
+| Material | `material:{name}` | Iconify (`material-symbols`) in the picker, the preview and the watch |
 | openHAB | `{name}` | Config Server `/icon/{name}?format=svg` (fixed built-in list) |
 
 Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).

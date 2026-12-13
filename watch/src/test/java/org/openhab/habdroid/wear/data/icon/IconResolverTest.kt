@@ -111,12 +111,34 @@ class IconResolverTest {
         val svgBytes = "<svg>material</svg>".toByteArray()
         mockHttpResponse(
             plainClient,
-            "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/lock/default/48px.svg",
+            "https://api.iconify.design/material-symbols/lock.svg",
             svgBytes
         )
 
         val result = iconResolver.resolve("material:lock", "ON")
         assertNotNull(result)
+    }
+
+    @Test
+    fun `resolve fetches material style variant from Iconify`() = runTest {
+        val svgBytes = "<svg>rounded</svg>".toByteArray()
+        mockHttpResponse(plainClient, "https://api.iconify.design/material-symbols/mode-heat-rounded.svg", svgBytes)
+
+        val result = iconResolver.resolve("material:mode-heat-rounded", "ON")
+        assertEquals("<svg>rounded</svg>", String(result!!))
+    }
+
+    @Test
+    fun `resolve falls back to gstatic when Iconify has no material icon`() = runTest {
+        mockHttpResponse(
+            plainClient,
+            "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/legacy_name/default/48px.svg",
+            "<svg>legacy</svg>".toByteArray()
+        )
+        mockHttpError(plainClient, "https://api.iconify.design/material-symbols/legacy-name.svg", 404)
+
+        val result = iconResolver.resolve("material:legacy-name", "ON")
+        assertEquals("<svg>legacy</svg>", String(result!!))
     }
 
     @Test
