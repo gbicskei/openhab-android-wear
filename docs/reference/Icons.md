@@ -103,6 +103,9 @@ All states use the theme color; they differ in glow and opacity.
 |-------|------|-----|
 | Raw bytes (`IconResolver`) | LRU, 100 entries | openHAB: `{iconRef}_{state}`; Iconify/Material: `iconRef` |
 | Composited images (`IconCompositor`) | LRU, 128 entries | icon content hash, format, icon state, theme color, label, state text |
+| Disk (`IconDiskCache`, `cacheDir/tile_icons/`) | ~2 MB for raw and composited together, LRU eviction by file mtime (a read refreshes it) | SHA-256 of the memory key, prefixed `raw_` or `comp_` |
+
+Both memory caches fall through to the disk cache, so after the process dies a cold tile open makes no icon network calls, and a theme change re-composites from the stored raw bytes. The disk cache is cleared by `clearAndReload` (Sync to Watch, Reload Items, `/openhab/reload`). Disk errors are treated as cache misses.
 
 If an openHAB icon fetch fails, any cached entry for the same `iconRef` with a different state is reused. The fallback "?" image is cached under its own key.
 

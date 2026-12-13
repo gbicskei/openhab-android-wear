@@ -23,12 +23,14 @@ class IconResolverTest {
     private lateinit var okHttpClient: OkHttpClient
     private lateinit var plainClient: OkHttpClient
     private lateinit var iconResolver: IconResolver
+    private val diskDir = java.nio.file.Files.createTempDirectory("icons").toFile()
+    private val diskCache = IconDiskCache(diskDir, IconDiskCache.DEFAULT_MAX_BYTES)
 
     @Before
     fun setup() {
         okHttpClient = mockk()
         plainClient = mockk()
-        iconResolver = IconResolver(okHttpClient, plainClient)
+        iconResolver = IconResolver(okHttpClient, plainClient, diskCache)
     }
 
     // --- Source Parsing Tests ---
@@ -125,6 +127,17 @@ class IconResolverTest {
 
         val result = iconResolver.resolve("missing", "ON")
         assertNull(result)
+    }
+
+    @Test
+    fun `resolve is served from disk after a process restart without network`() = runTest {
+        val svgBytes = "<svg>disk</svg>".toByteArray()
+        mockHttpResponse(plainClient, "https://api.iconify.design/mdi/disk.svg", svgBytes)
+        assertNotNull(iconResolver.resolve("iconify:mdi:disk", "ON"))
+
+        // New resolver = new process: empty memory cache, mocks are strict so any network call fails
+        val restarted = IconResolver(mockk(), mockk(), IconDiskCache(diskDir, IconDiskCache.DEFAULT_MAX_BYTES))
+        assertEquals(String(svgBytes), String(restarted.resolve("iconify:mdi:disk", "ON")!!))
     }
 
     @Test

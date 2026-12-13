@@ -39,6 +39,8 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | Group state derived from members | `Item.isActive` |
 | Command/toggle taps never gated on liveness; retry with backoff and Sending/Sent/Failed toast | `routeTileTap`, `CommandRetryPolicy`, `TileActionReceiver` |
 | Dimmed icons until states load | `ItemCache.statesLoaded` |
+| Tile renders from cache first; states refresh in the background | `OpenHabTileService.refreshPageStatesInBackground` |
+| Icon disk cache (raw + composited, ~2 MB LRU, cleared on reload) | `IconDiskCache` |
 | SSE for the current page only, polling fallback | `TileStateEventSource` |
 | Inline state refresh scoped to the current page | `OpenHabRepository.refreshStates` |
 | Warm start from disk | `TileConfigDiskCache`, `ItemCache` |
@@ -187,7 +189,6 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 | `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
 | Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B2) | `RotaryControlViewModel`, `ToggleControlActivity` |
 | Complications fetch the full complication document on every update ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B5) | `OpenHabComplicationService` |
-| Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([H28 Cold tile open and command latency](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
 | Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
 | `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |
 | Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |

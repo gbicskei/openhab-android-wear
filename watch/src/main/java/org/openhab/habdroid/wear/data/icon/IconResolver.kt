@@ -21,15 +21,18 @@ import javax.inject.Singleton
  *
  * Third-party icons (Iconify, Material) use a plain client without auth headers.
  *
- * Raw bytes are cached in an LRU memory cache keyed by the full icon reference.
+ * Raw bytes are cached in an LRU memory cache keyed by the full icon reference, and on disk
+ * ([IconDiskCache]) so a cold start makes no icon network calls.
  */
 @Singleton
 class IconResolver @Inject constructor(
     private val okHttpClient: OkHttpClient,
-    @Named("plainClient") private val plainClient: OkHttpClient
+    @Named("plainClient") private val plainClient: OkHttpClient,
+    private val diskCache: IconDiskCache
 ) {
     companion object {
         private const val TAG = "IconResolver"
+        private const val DISK_NAMESPACE = "raw"
         private const val CACHE_SIZE = 100 // max cached icon byte arrays
         private const val PLACEHOLDER_BASE = "https://placeholder.openhab.org"
         private const val ICONIFY_BASE = "https://api.iconify.design"
@@ -60,6 +63,10 @@ class IconResolver @Inject constructor(
         // Check cache
         cache.get(cacheKey)?.let { if (it.isNotEmpty()) return it else cache.remove(cacheKey) }
 
+        diskCache.get(DISK_NAMESPACE, cacheKey)?.let {
+            cache.put(cacheKey, it)
+            return it
+        }
         if (negativeCache.isBlocked(cacheKey)) return fallbackFor(source, iconRef, state)
 
         // Fetch
@@ -73,6 +80,7 @@ class IconResolver @Inject constructor(
 
         if (bytes != null && bytes.isNotEmpty()) {
             cache.put(cacheKey, bytes)
+            diskCache.put(DISK_NAMESPACE, cacheKey, bytes)
             return bytes
         }
         negativeCache.recordFailure(cacheKey, result.httpCode)

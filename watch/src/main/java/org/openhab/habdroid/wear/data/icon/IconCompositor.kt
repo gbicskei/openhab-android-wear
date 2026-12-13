@@ -28,7 +28,7 @@ import javax.inject.Singleton
  * and compression work entirely.
  */
 @Singleton
-class IconCompositor @Inject constructor() {
+class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
 
     companion object {
         private const val TAG = "IconCompositor"
@@ -75,6 +75,7 @@ class IconCompositor @Inject constructor() {
         /** Fallback "?" text size in pixels */
         private const val FALLBACK_TEXT_SIZE = 32f
 
+        private const val DISK_NAMESPACE = "comp"
         /** Max cached composited icons (each ~3-5KB compressed, so ~500KB total max) */
         private const val CACHE_MAX_ENTRIES = 128
     }
@@ -128,11 +129,18 @@ class IconCompositor @Inject constructor() {
             return it
         }
 
+        val diskKey = key.toString()
+        diskCache.get(DISK_NAMESPACE, diskKey)?.let {
+            cache.put(key, it)
+            AppLog.d(TAG, "← composite() ${System.currentTimeMillis() - _traceStart}ms [disk hit]")
+            return it
+        }
         val result = render(bytes, format, state, themeColor, label, stateText) ?: run {
             AppLog.d(TAG, "← composite() ${System.currentTimeMillis() - _traceStart}ms [cache miss, render failed]")
             return null
         }
         cache.put(key, result)
+        diskCache.put(DISK_NAMESPACE, diskKey, result)
         AppLog.d(TAG, "← composite() ${System.currentTimeMillis() - _traceStart}ms [cache miss]")
         return result
     }

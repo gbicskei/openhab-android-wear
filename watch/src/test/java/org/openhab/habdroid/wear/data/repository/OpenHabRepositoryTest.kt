@@ -62,7 +62,8 @@ class OpenHabRepositoryTest {
             itemCache = itemCache,
             diskCache = diskCache,
             watchStatusWriter = watchStatusWriter,
-            themeStore = themeStore
+            themeStore = themeStore,
+            iconDiskCache = mockk(relaxed = true)
         )
     }
 

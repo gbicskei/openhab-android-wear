@@ -46,7 +46,8 @@ class OpenHabRepository @Inject constructor(
     private val itemCache: ItemCache,
     private val diskCache: TileConfigDiskCache,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
-    private val themeStore: ThemeStore
+    private val themeStore: ThemeStore,
+    private val iconDiskCache: org.openhab.habdroid.wear.data.icon.IconDiskCache
 ) {
     companion object {
         private const val TAG = "OpenHabRepo"
@@ -97,6 +98,7 @@ class OpenHabRepository @Inject constructor(
         AppLog.d(TAG, "→ clearAndReload()")
         try {
             itemCache.clear()
+            iconDiskCache.clear()
             val items = coldLoad()
             itemCache.put(items)
             itemCache.statesLoaded = true
