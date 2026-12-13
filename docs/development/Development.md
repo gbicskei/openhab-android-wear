@@ -96,6 +96,8 @@ Coverage areas:
 | phone | `ui.setup` | `ConfigOutOfSyncTest`, `SendToWatchTest`, `WatchVersionMismatchTest` |
 | phone | `ui.tiledesign.model` | `TileEditorModelsTest` |
 
+For manual device checks use the [Feature Test Setup](../reference/Feature%20Test%20Setup.md): phantom `FT_*` items plus tile pages and complications that exercise every feature.
+
 Not covered by tests: tile rendering (`OpenHabTileService`), the Data Layer clients themselves (only the pure decision logic is tested), notifications/FCM, Compose screens.
 
 CI: `.github/workflows/ci.yml` (GitHub Actions) runs on pushes to `master` and on pull requests: `:watch:assembleDebug :phone:assembleDebug`, both `testDebugUnitTest` tasks, and lint as an informational step (`continue-on-error`). Superseded pull-request runs are cancelled; master pushes always run.

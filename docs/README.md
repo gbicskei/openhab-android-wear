@@ -31,6 +31,8 @@ Layout: `concepts/` (overview and design), `features/`, `reference/` (formats an
 - [Tile Pages](reference/Tile%20Pages.md) — Tile layout geometry, page navigation, live updates, caching.
 - [Design System](reference/Design%20System.md) — Visual design system and themes.
 - [Icons](reference/Icons.md) — Icon resolution, compositing and theming.
+- [Feature Test Setup](reference/Feature%20Test%20Setup.md) — Demo/test openHAB config (items, tile pages, complications) covering every feature; copy-paste examples.
+- [Feature Test Files](reference/Feature%20Test%20Files.md) — Full contents of the feature-test items, seed script, tile config and import script.
 
 ## Development
 - [Development](development/Development.md) — Build, test, deploy, debug, tech stack versions.

@@ -5,7 +5,7 @@ migrated-from: docs/complications.md
 ---
 # Watch Face Complications
 
-Display openHAB item values directly on your watch face (temperature, switch state, energy readings, door status) without opening the app.
+Display openHAB item values directly on your watch face (temperature, switch state, energy readings, door status) without opening the app. A 10-slot example covering every type, unit conversion, `%%` patterns and read-only slots is in the [Feature Test Setup](../reference/Feature%20Test%20Setup.md#complications).
 
 ![complication](../attachments/complication.png)
 

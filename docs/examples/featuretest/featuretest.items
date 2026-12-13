@@ -1,0 +1,66 @@
+// ═══════════════════════════════════════════════════════════════
+// wearOH feature test items (user key: featuretest)
+// Phantom items: no channel links. Commands update the state through
+// autoupdate; sensor-like items are seeded once by FeatureTestSeed.js.
+// Tile/complication config: UI components namespace wear:tile:featuretest
+// ═══════════════════════════════════════════════════════════════
+
+Group   gFeatureTest        "wearOH Feature Test"
+
+// ─── Switches ───
+Group:Switch:OR(ON,OFF) FT_AllLights "All Lights [%s]"  <light>   (gFeatureTest)
+Switch  FT_Light1           "Light One"                 <light>     (gFeatureTest, FT_AllLights)
+Switch  FT_Light2           "Light Two"                 <light>     (gFeatureTest, FT_AllLights)
+Switch  FT_Lock             "Front Lock"                <lock>      (gFeatureTest)
+Switch  FT_Siren            "Siren"                     <siren>     (gFeatureTest)
+Switch  FT_ACPower          "AC Power"                  <climate>   (gFeatureTest)
+// Switch with command options: tile action "toggle" must bypass the choice picker
+Switch  FT_OptSwitch        "Option Switch"             <switch>    (gFeatureTest)  { commandDescription=""[options="ON=On,OFF=Off"] }
+// Command-only gate pattern: command item + separate state sensor (invertState)
+Switch  FT_Gate             "Gate Trigger"              <gate>      (gFeatureTest)
+Contact FT_GateState        "Gate State [%s]"           <gate>      (gFeatureTest)
+
+// ─── Dimmers ───
+Dimmer  FT_Dimmer1          "Dimmer One [%d %%]"        <slider>    (gFeatureTest)
+Dimmer  FT_Dimmer2          "Complement Auto [%d %%]"   <slider>    (gFeatureTest)
+Dimmer  FT_Dimmer3          "Complement Toggle [%d %%]" <slider>    (gFeatureTest)
+// Dimmer with command options: complement + Auto must still open Rotary (R01 F14)
+Dimmer  FT_DimmerOpt        "Dimmer Options [%d %%]"    <slider>    (gFeatureTest)  { commandDescription=""[options="0=Off,50=Half,100=Full"] }
+Group:Dimmer:AVG FT_GroupDimmer "Group Dimmer [%d %%]"  <slider>    (gFeatureTest)
+Dimmer  FT_DimmerG1         "Group Member 1"            <slider>    (gFeatureTest, FT_GroupDimmer)
+Dimmer  FT_DimmerG2         "Group Member 2"            <slider>    (gFeatureTest, FT_GroupDimmer)
+
+// ─── Color / Rollershutter ───
+Color   FT_Color1           "Color One"                 <colorlight> (gFeatureTest)
+Color   FT_Color2           "Complement Color"          <colorlight> (gFeatureTest)
+Rollershutter FT_Shutter1   "Blinds One [%d %%]"        <blinds>    (gFeatureTest)
+Rollershutter FT_Shutter2   "Complement Blinds [%d %%]" <blinds>    (gFeatureTest)
+
+// ─── Numbers ───
+// Range with min/max/step (forum: Xiaomi crown on a 16–32 step 1 setpoint)
+Number  FT_Setpoint         "Setpoint [%.0f]"           <heating>   (gFeatureTest)  { stateDescription=""[min=16, max=32, step=1] }
+Number  FT_ACSetpoint       "AC Setpoint [%.0f °C]"     <heating>   (gFeatureTest)  { stateDescription=""[min=16, max=30, step=1] }
+Number:Temperature FT_Temp  "Room Temp [%.1f °C]"       <temperature> (gFeatureTest) { unit="°C", stateDescription=""[min=15, max=30, step=0.5, pattern="%.1f °C"] }
+// Read-only sensors (display / complications)
+Number:Temperature FT_Outdoor "Outside [%.1f °C]"       <temperature> (gFeatureTest) { unit="°C" }
+// UoM conversion: state stored in W, displayed in kW (forum: 3200 W must show 3.2 kW)
+Number:Power FT_Power       "Solar Power [%.1f kW]"     <energy>    (gFeatureTest)  { unit="W", stateDescription=""[min=0, max=10000, readOnly=true] }
+// Escaped percent in the pattern (forum: "%%" must render as "%")
+Number:Dimensionless FT_Battery "Battery [%.1f %%]"     <battery>   (gFeatureTest)  { unit="%" }
+
+// ─── Strings ───
+String  FT_Scene            "Scene [%s]"                <cinema>    (gFeatureTest)  { commandDescription=""[options="Morning=Morning Light,Evening=Evening Mood,Night=Night Mode,Party=Party Mode"] }
+String  FT_Trigger          "Trigger [%s]"              <text>      (gFeatureTest)
+
+// ─── Contacts (display only on the tile) ───
+Contact FT_Door             "Front Door [%s]"           <door>      (gFeatureTest)
+Contact FT_Window           "Window [%s]"               <window>    (gFeatureTest)
+
+// ─── Plain switches for the layout pages ───
+Switch  FT_Sw1              "Sw 1"                      <switch>    (gFeatureTest)
+Switch  FT_Sw2              "Sw 2"                      <switch>    (gFeatureTest)
+Switch  FT_Sw3              "Sw 3"                      <switch>    (gFeatureTest)
+Switch  FT_Sw4              "Sw 4"                      <switch>    (gFeatureTest)
+Switch  FT_Sw5              "Sw 5"                      <switch>    (gFeatureTest)
+Switch  FT_Sw6              "Sw 6"                      <switch>    (gFeatureTest)
+Switch  FT_Sw7              "Sw 7"                      <switch>    (gFeatureTest)
