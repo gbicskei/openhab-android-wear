@@ -59,7 +59,8 @@ class TileStateEventSource @Inject constructor(
     private val itemCache: ItemCache,
     private val serverSelector: ServerSelector,
     private val cachingDns: CachingDns,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val serverActivityTracker: ServerActivityTracker
 ) {
     companion object {
         private const val TAG = "TileStateSSE"
@@ -111,7 +112,12 @@ class TileStateEventSource @Inject constructor(
     /** Callback for tile refresh (set by tile service). */
     private var tileChangedCallback: (() -> Unit)? = null
 
-    /** Timestamp of the last successful SSE event or poll. Used by the tile to show connection status. */
+    private val _sseConnected = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** Whether the tile's SSE stream is open right now (the tile's status dot: green/red). */
+    val sseConnected: kotlinx.coroutines.flow.StateFlow<Boolean> = _sseConnected
+
+    /** Timestamp of the last successful SSE event or poll. */
     @Volatile
     var lastSuccessMillis: Long = 0L
 
@@ -312,6 +318,7 @@ class TileStateEventSource @Inject constructor(
     }
 
     private fun stopInternal() {
+        _sseConnected.value = false
         unregisterNetworkCallback()
         watchdogJob?.cancel()
         watchdogJob = null
@@ -435,11 +442,15 @@ class TileStateEventSource @Inject constructor(
 
         val channel = Channel<SseEvent>(Channel.BUFFERED)
 
+        // The connect attempt counts as server communication until the first answer arrives
+        var connecting = true
+        serverActivityTracker.begin()
         val factory = EventSources.createFactory(sseClient)
         val eventSource = factory.newEventSource(request, object : EventSourceListener() {
             override fun onOpen(eventSource: EventSource, response: Response) {
                 AppLog.d(TAG, "SSE connected")
                 lastSuccessMillis = System.currentTimeMillis()
+                _sseConnected.value = true
                 channel.trySend(SseEvent.Connected)
             }
 
@@ -479,6 +490,8 @@ class TileStateEventSource @Inject constructor(
                 }
                 else -> { /* Connected or Data — continue */ }
             }
+            connecting = false
+            serverActivityTracker.end()
 
             // Main event loop
             while (true) {
@@ -510,6 +523,8 @@ class TileStateEventSource @Inject constructor(
             eventSource.cancel()
             return SseResult.CANCELLED
         } finally {
+            if (connecting) serverActivityTracker.end()
+            _sseConnected.value = false
             channel.close()
             AppLog.d(TAG, "← runSseSession() ${System.currentTimeMillis() - _traceStart}ms")
         }

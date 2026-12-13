@@ -122,7 +122,7 @@ class TileActionReceiver : ComponentActivity() {
         val appContext = applicationContext
         val command = intent.getStringExtra("command")
         CoroutineScope(Dispatchers.IO).launch {
-            showToast(appContext, "Sending…")
+            // Progress shows as the blinking status dot on the tile; only a failure gets a toast
             val sendResult: Result<Unit> = if (command != null) {
                 // Fixed command from tile builder: needs no state, so never wait for a refresh
                 AppLog.d(TAG, "Sending fixed command: $command")
@@ -130,7 +130,7 @@ class TileActionReceiver : ComponentActivity() {
             } else {
                 sendToggle(itemName)
             }
-            showToast(appContext, if (sendResult.isSuccess) "Sent" else "Failed")
+            if (sendResult.isFailure) showToast(appContext, "Failed")
             if (sendResult.isFailure) return@launch
 
             // Refresh all states from server (picks up side effects like mutual exclusion in scenes)

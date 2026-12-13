@@ -72,7 +72,7 @@ Notes:
 - `action: "toggle"` / `"command"` do not override Color and Rollershutter routing; `"command"` does not override command options. `"toggle"` does bypass the rotary and choice picker.
 - `stateDescription.readOnly` doesn't block taps; only `Contact` is display-only.
 - `actionConfirmation` shows a Yes/No dialog before toggle/command and double-tap actions. Control screens open without confirmation.
-- Slot taps never wait for liveness. The red/green dot is information only; fixed commands and toggles are sent as soon as a network is available (retried for up to 15s).
+- Slot taps never wait for liveness. The dot is information only (green/red: SSE stream open or not; blinking: talking to the server); fixed commands and toggles are sent as soon as a network is available (retried for up to 15s).
 
 ![confirmation](../attachments/confirmation.png)
 

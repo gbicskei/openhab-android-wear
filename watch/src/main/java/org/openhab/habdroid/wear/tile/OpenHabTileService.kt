@@ -20,6 +20,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -67,6 +70,8 @@ class OpenHabTileService : TileService() {
 
     @Inject
     lateinit var tileStateEventSource: TileStateEventSource
+    @Inject
+    lateinit var serverActivityTracker: org.openhab.habdroid.wear.data.api.ServerActivityTracker
 
     @Inject
     lateinit var themeStore: org.openhab.habdroid.wear.data.repository.ThemeStore
@@ -479,6 +484,12 @@ class OpenHabTileService : TileService() {
     private var stateRefreshJob: Job? = null
     private var stateRefreshNames: Set<String> = emptySet()
     private var networkChangeJob: Job? = null
+    private var statusDotJob: Job? = null
+
+    /** Redraws for status-dot changes; short window so a blink start isn't delayed much. */
+    private val statusDotCoalescer by lazy {
+        UpdateCoalescer(serviceScope, 300L, System::currentTimeMillis) { requestSelfUpdate() }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -493,9 +504,20 @@ class OpenHabTileService : TileService() {
                 }
             }
         }
+        // Status dot: colour follows the SSE state, blinking follows server communication.
+        // Redraw only while the tile is on screen, so background traffic doesn't wake the tile.
+        statusDotJob = serviceScope.launch {
+            combine(tileStateEventSource.sseConnected, serverActivityTracker.busy) { connected, busy ->
+                statusDot(connected, busy)
+            }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { if (tileStateEventSource.tileVisible) statusDotCoalescer.request() }
+        }
     }
 
     override fun onDestroy() {
+        statusDotJob?.cancel()
         networkChangeJob?.cancel()
         super.onDestroy()
     }
@@ -544,7 +566,12 @@ class OpenHabTileService : TileService() {
         val layout = if (items.isEmpty() && currentPage == TileItem.PAGE_MAIN) {
             buildEmptyState()
         } else {
-            buildPageLayout(items, pageLayout, currentPage, screenW, screenH, tileStateEventSource.isConnected, voiceEnabled)
+            buildPageLayout(
+                items, pageLayout, currentPage, screenW, screenH,
+                statusDot(tileStateEventSource.sseConnected.value, serverActivityTracker.busy.value),
+                supportsDynamicAnimation(requestParams.deviceConfiguration.rendererSchemaVersion),
+                voiceEnabled
+            )
         }
 
         val timeline = TimelineBuilders.Timeline.Builder()
@@ -614,7 +641,7 @@ class OpenHabTileService : TileService() {
      * Buttons are positioned at absolute screen coordinates.
      * Title and mic are overlays that don't affect button positioning.
      */
-    private fun buildPageLayout(items: List<TileItem>, pageLayout: Int, currentPage: String, screenW: Float, screenH: Float, isLive: Boolean, voiceEnabled: Boolean): LayoutElementBuilders.LayoutElement {
+    private fun buildPageLayout(items: List<TileItem>, pageLayout: Int, currentPage: String, screenW: Float, screenH: Float, dot: StatusDot, animate: Boolean, voiceEnabled: Boolean): LayoutElementBuilders.LayoutElement {
         val title = if (currentPage == TileItem.PAGE_MAIN) "openHAB"
             else repository.pageLabels[currentPage]?.takeIf { it.isNotBlank() }
                 ?: currentPage.replaceFirstChar { it.uppercase() }
@@ -735,7 +762,7 @@ class OpenHabTileService : TileService() {
         if (showTitle) {
             val titleCenterX = screenW / 2f
             val titleCenterY = 22f
-            val dotColor = if (isLive) 0xFF4CAF50.toInt() else 0xFFF44336.toInt()
+            val dotColor = dot.color
             val dotSize = 5f
             val logoDisplaySize = 36f
             val dotX = titleCenterX + (logoDisplaySize / 2f) - dotSize  // right edge of logo
@@ -762,6 +789,7 @@ class OpenHabTileService : TileService() {
                         .setHeight(dp(dotSize))
                         .setModifiers(
                             ModifiersBuilders.Modifiers.Builder()
+                                .apply { if (dot.blinking) setOpacity(blinkOpacity(animate)) }
                                 .setBackground(
                                     ModifiersBuilders.Background.Builder()
                                         .setColor(argb(dotColor))

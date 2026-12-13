@@ -69,7 +69,8 @@ object ItemStatesParser {
 @Singleton
 class ItemStatesStream @Inject constructor(
     private val serverSelector: ServerSelector,
-    private val cachingDns: CachingDns
+    private val cachingDns: CachingDns,
+    private val serverActivityTracker: ServerActivityTracker
 ) {
     companion object {
         private const val TAG = "ItemStatesStream"
@@ -113,7 +114,7 @@ class ItemStatesStream @Inject constructor(
         val start = System.currentTimeMillis()
         lastFailureUnsupported = false
         val result = try {
-            withTimeoutOrNull(timeoutMs) { collect(names) }
+            serverActivityTracker.track { withTimeoutOrNull(timeoutMs) { collect(names) } }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

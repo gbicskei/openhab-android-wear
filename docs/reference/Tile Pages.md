@@ -115,7 +115,17 @@ Nav slots don't need a backing item. If you want a state source, a `WT_` (Wear T
 
 ### Live vs. offline
 
-The tile is "live" when `TileStateEventSource.isConnected` is true: an SSE event, SSE open, or successful poll/refresh within the last 60s. The dot is information only (green live, red otherwise): it never gates taps. Command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
+The status dot next to the logo shows two independent things:
+
+| Dot | Meaning |
+|-----|---------|
+| Green | The tile's SSE stream is open (`TileStateEventSource.sseConnected`) |
+| Red | No SSE stream: not started yet, paused because the platform blocked the network, ended by a live-window rule, failed, or polling instead |
+| Blinking (either colour) | A request to the openHAB server is running (`ServerActivityTracker`): command, state refresh (batch stream and per-item), config load, icon from the server, SSE connect attempt. Shown for at least 1s so a fast request is visible. Where the renderer can't animate (schema < 1.200, or animations off) the dot is dimmed instead |
+
+Every change of either redraws the tile (coalesced to one update per 300ms), but only while the tile is on screen. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
+
+On the tested Galaxy Watch the platform blocks the app's network about 10s after the last tap (the process becomes *cached*), so the SSE stream and the green dot usually last only that long after an interaction; the tile keeps showing the last fetched states.
 
 Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), every item icon renders INACTIVE (dimmed).
 
@@ -171,7 +181,7 @@ See [Configuration Schema: Tap action routing (watch-side)](Configuration%20Sche
 
 ![confirmation](../attachments/confirmation.png)
 
-`TileActionReceiver` shows a "Sending…" toast, then "Sent" or "Failed". A command that fails with a connectivity error (`IOException`) is retried after 1s, 2s, 4s, 8s and abandoned once the next retry would start more than 15s after the first attempt (`CommandRetryPolicy`); HTTP errors aren't retried. A toggle on a stale tile (states invalidated by the last enter) fetches the item first with a 3s timeout and falls back to the cached state, then to `ON`.
+While `TileActionReceiver` sends, the status dot blinks; only a failure shows a toast ("Failed"). A command that fails with a connectivity error (`IOException`) is retried after 1s, 2s, 4s, 8s and abandoned once the next retry would start more than 15s after the first attempt (`CommandRetryPolicy`); HTTP errors aren't retried. A toggle on a stale tile (states invalidated by the last enter) fetches the item first with a 3s timeout and falls back to the cached state, then to `ON`.
 
 After a command from `TileActionReceiver`, the cache is updated optimistically (Dimmer `ON`/`OFF` stored as `100`/`0`), then after 500ms all states are refreshed and the tile is updated.
 

@@ -170,9 +170,15 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuthInterceptor, cachingDns: CachingDns): OkHttpClient {
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        cachingDns: CachingDns,
+        serverActivityTracker: org.openhab.habdroid.wear.data.api.ServerActivityTracker
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .dns(cachingDns)
+            // First, so the busy state covers the whole request including server selection
+            .addInterceptor(org.openhab.habdroid.wear.data.api.ServerActivityInterceptor(serverActivityTracker))
             .addInterceptor(authInterceptor)
             .apply {
                 if (BuildConfig.DEBUG) {

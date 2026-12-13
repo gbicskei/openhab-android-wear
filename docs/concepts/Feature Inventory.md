@@ -37,7 +37,7 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | Rollershutter toggle UP/DOWN at 50% | `QuickActionActivity.executeToggle` |
 | Range state formatting with pattern and unit conversion | `formatRangeState`, `QuantityFormatter` |
 | Group state derived from members | `Item.isActive` |
-| Command/toggle taps never gated on liveness; retry with backoff and Sending/Sent/Failed toast | `routeTileTap`, `CommandRetryPolicy`, `TileActionReceiver` |
+| Command/toggle taps never gated on liveness; retry with backoff; status dot blinks while sending, "Failed" toast | `routeTileTap`, `CommandRetryPolicy`, `TileActionReceiver` |
 | Dimmed icons until states load | `ItemCache.statesLoaded` |
 | Tile renders from cache first; states refresh in the background | `OpenHabTileService.refreshPageStatesInBackground` |
 | Icon disk cache (raw + composited, ~2 MB LRU, cleared on reload) | `IconDiskCache` |
