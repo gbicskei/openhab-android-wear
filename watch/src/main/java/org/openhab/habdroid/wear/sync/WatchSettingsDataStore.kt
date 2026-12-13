@@ -26,7 +26,9 @@ import javax.inject.Singleton
 /**
  * Bidirectional DataItem store for watch settings + status.
  *
- * Path: /openhab/watch-settings
+ * Path: /openhab/watch-settings. The watch writes its own item (URI host = its node id); the phone
+ * writes a separate one. The watch reads its own item as its state and treats the phone's item only
+ * as incoming changes (plus as a restore source when it has no item of its own).
  *
  * The watch owns the full state in memory. Every mutation writes the complete DataItem
  * atomically — no partial updates. The phone reads it instantly (offline-capable) and
@@ -351,7 +353,7 @@ class WatchSettingsDataStore @Inject constructor(
     private suspend fun publish(snapshot: WatchSettingsPayload) {
         try {
             val request = PutDataMapRequest.create(WatchSettingsPayload.DATA_PATH).apply {
-                snapshot.toDataMap(dataMap)
+                snapshot.copy(writtenAt = System.currentTimeMillis()).toDataMap(dataMap)
             }.asPutDataRequest().setUrgent()
             dataClient.putDataItem(request).await()
             AppLog.d(TAG, "DataItem written: configTs=${snapshot.configTimestamp}, theme=${snapshot.theme}")
@@ -363,18 +365,28 @@ class WatchSettingsDataStore @Inject constructor(
     // ─── Read ───
 
     /**
-     * Read the current DataItem from the Wearable DataClient.
+     * Read the authoritative DataItem from the Wearable DataClient.
+     * The watch's own item (URI host = [localNodeId]) is its state; the phone's item is only used
+     * when the watch has none, e.g. after a reinstall (see [WatchSettingsPayload.selectAuthoritative]).
      * Returns null if no DataItem exists yet.
      */
     private suspend fun readFromDataItem(): WatchSettingsPayload? {
         return try {
+            val localNode = localNodeId()
             val dataItems = dataClient.getDataItems(
                 android.net.Uri.parse("wear://${WatchSettingsPayload.DATA_PATH}")
             ).await()
-            val result = dataItems.firstOrNull()?.let { item ->
-                WatchSettingsPayload.fromDataMap(DataMapItem.fromDataItem(item).dataMap)
+            val result = try {
+                val items = dataItems.map { item ->
+                    WatchSettingsPayload.Companion.SettingsItem(
+                        host = item.uri.host,
+                        payload = WatchSettingsPayload.fromDataMap(DataMapItem.fromDataItem(item).dataMap)
+                    )
+                }
+                WatchSettingsPayload.selectAuthoritative(items, localNode)?.payload
+            } finally {
+                dataItems.release()
             }
-            dataItems.release()
             result
         } catch (e: Exception) {
             AppLog.w(TAG, "Failed to read DataItem", e)
@@ -382,7 +394,6 @@ class WatchSettingsDataStore @Inject constructor(
         }
     }
 }
-
 /**
  * Settings fields the user explicitly stored on the watch. A null field was never written, so the
  * store would only report its default.

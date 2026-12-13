@@ -173,7 +173,7 @@ The watch writes status fields back to the same DataItem: `configTimestamp`, `sc
 
 Sent separately in the connection payload (`PATH_CONNECTION`): credentials, local server, device name, `bindingInstalled`, and the Google TTS API key.
 
-Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores. Note: the phone's Watch Settings screen reads the DataItem when it opens and doesn't refresh while open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)).
+Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores.  The phone's Watch Settings screen updates live while open.
 
 ## Theme Picker (Tile Long-Press)
 

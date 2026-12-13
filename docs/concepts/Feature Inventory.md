@@ -182,8 +182,6 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 
 | Issue | Where |
 |-------|-------|
-| Phone Watch Settings reads the DataItem when it opens and doesn't refresh while open; a phone change made on a stale screen overwrites newer watch-side edits ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsViewModel` (phone) |
-| Phone and watch each write their own `/openhab/watch-settings` item (URI host = writer); both read host-less with `firstOrNull()`, so which item is read is undefined ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsDataItemClient.read`, `WatchSettingsDataStore.readFromDataItem` |
 | `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
 | A permanently failing tile icon is retried every 5s forever, also while the tile isn't visible ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B1) | `OpenHabTileService.onTileResourcesRequest` |
 | Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B2) | `RotaryControlViewModel`, `ToggleControlActivity` |

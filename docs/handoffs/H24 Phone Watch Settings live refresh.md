@@ -1,7 +1,7 @@
 ---
 title: "H24 Phone Watch Settings live refresh"
 id: H24
-status: open
+status: done
 priority: P2
 area: phone / sync
 tags: [handoff]
@@ -67,3 +67,15 @@ Checked on `fix/handoff-fixes` at `483cccd`.
 - [Phone Companion: Watch Settings](../features/Phone%20Companion.md#watch-settings), [Watch App: What Syncs From the Phone](../features/Watch%20App.md#what-syncs-from-the-phone), [Voice Commands: Sync Behavior](../features/Voice%20Commands.md#sync-behavior), [Architecture: 5. Watch as Source of Truth for Settings](../concepts/Architecture.md#5-watch-as-source-of-truth-for-settings): remove the "doesn't refresh while open" notes
 - [Connection: Watch Settings DataItem](../concepts/Connection.md#watch-settings-dataitem): document which item is authoritative
 - [Feature Inventory: Known Issues](../concepts/Feature%20Inventory.md#known-issues): remove the Watch Settings refresh row
+
+## Resolution
+
+- Branch `fix/bundle-s`, the H24 commit.
+- Phone: `WatchSettingsViewModel` collects `WatchSettingsDataItemClient.observeWatchChanges()` (DataClient listener, skips the phone's own writes, removed when the ViewModel is cleared) and replaces the snapshot/theme. Setters change one field on that latest snapshot.
+- Read by node: phone reads the watch's item (`getConnectedWatch()` node; fallback newest `writtenAt`), also in `WatchStatusReader`; watch reads its own item (`localNodeId`), and the phone's item only if it has none (reinstall, `b5c8e11` behaviour kept). Logic: `WatchSettingsPayload.selectAuthoritative()`.
+- `writtenAt` added to `WatchSettingsPayload`, set on every write by both sides, excluded from `settingsEqual()` and backup metadata, so A→B→A fires `onDataChanged`.
+- Echo rule (`classifyIncoming`) unchanged.
+- Skipped: optional item 7 (phone deleting its own item). Racing a delete against a concurrent phone write and the watch's reinstall restore source needs more care than the benefit justifies.
+- Known limit: a phone edit made in the instant before the watch's republish of an older state arrives can be briefly shown reverted in the UI; the next watch publish carries the applied value.
+- Tests: `SettingsItemSelectionTest` (selection, `writtenAt` exclusions, one-field update). `./gradlew --no-daemon :watch:assembleDebug :phone:assembleDebug :watch:assembleRelease :phone:assembleRelease :watch:testDebugUnitTest :phone:testDebugUnitTest` passed, 514 tests, 0 failures.
+- Manual device checks pending: all acceptance criteria on a watch (live refresh, other-field edit preserved, restart of either app, A→B→A, reopen shows watch edit, reinstall keeps settings).

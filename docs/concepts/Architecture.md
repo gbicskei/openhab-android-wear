@@ -95,7 +95,7 @@ Supported setups:
 - Phone writes the settings fields and preserves the watch's status fields (`WatchSettingsDataItemClient.writeSettings`)
 - Watch `onDataChanged` ignores its own writes (DataItem URI host = local node id), applies phone writes with changed settings, and re-asserts stale status fields carried by a phone write
 - Watch writes status fields: `configTimestamp`, `screenWidthDp`, `appVersion`, `appVersionCode`, `hasSpeaker`
-- Watch-side settings edits (voice, notifications, theme, debug) are written back to the DataItem, so the phone sees them (the phone's Watch Settings screen picks them up when it opens; live refresh is [H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md))
+- Watch-side settings edits (voice, notifications, theme, debug) are written back to the DataItem, so the phone sees them (the phone's Watch Settings screen updates live while open)
 - Secrets stay in `ConnectionPayload`; the two payloads never overwrite each other's fields
 - Optional backup: `wearConfig` metadata on `{DeviceName}_Config` on the Config Server, written 2s after a change (schema `"2"`, no periodic writes)
 
