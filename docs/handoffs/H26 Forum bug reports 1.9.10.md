@@ -1,7 +1,7 @@
 ---
 title: "H26 Forum bug reports 1.9.10"
 id: H26
-status: partial
+status: done
 priority: P1
 area: watch + phone
 tags: [handoff, bugs]
@@ -152,7 +152,7 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 - [x] C: a Material icon with a style suffix renders on the watch and in the phone preview
 - [ ] D: failed icon loads show a placeholder and are logged; the query is URL-encoded; the root cause is recorded
 - [x] E: Sync to Watch is enabled with a Main Server URL and no password
-- [ ] F: `hideLabel` works end to end; no visible "unknown"
+- [x] F: `hideLabel` works end to end; no visible "unknown"
 - [ ] Build and unit tests pass
 
 ## Out of scope
@@ -194,3 +194,14 @@ Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests,
 ## Status after integration
 
 Merged with bundles T, C, S and P on `fix/integration-bundles`. Done: A, B (bundle C), C, D code, E (bundle P). Open: F (`hideLabel`, unblocked now that bundle T's icon disk cache is merged) and D's root cause (needs a phone log). See the [Handoff Index](Handoff%20Index.md#follow-ups).
+
+## Resolution (follow-ups, branch `fix/followups`)
+
+F is done in `d7436a2`; the handoff is `done` except D's root cause, which stays a pending device check.
+
+- **F:** `hideLabel` (default false) on the slot config (`TileSlotConfig`, `TileItem`, `CachedTileItem` in the disk cache, phone `SlotConfig`/`TileSlotState`). The phone slot sheet has a "Show label" switch in Appearance (on = `hideLabel: false`) and the preview honours it. `IconCompositor.composite`/`fallback` take `hideLabel`; it skips the label, the icon gets the freed space, and the flag is part of the composite cache key and of `TileResourceVersion`. A navigation slot without an item or label shows the target page's label (page uid if the page has none) through the pure `resolveSlotLabel`; the `unknown` placeholder is never shown. Docs: [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields), [Icons](../reference/Icons.md), [Tile Pages](../reference/Tile%20Pages.md), [Phone Companion](../features/Phone%20Companion.md#slot-config-sheet).
+- **Tests:** `TileConfigDiskCacheTest` (round trip, old file without the field), `TileWatchSetTest` (`resolveSlotLabel`: configured label, nav page label, page uid fallback, item label/name, item-less non-nav), `IconCompositorTest` (cache key includes `hideLabel`), `TileRenderingTest` (resource version), `TileEditorModelsTest` (DTO round trip). A pixel-level check of the compositor isn't possible: Robolectric's bitmap shadow returns identical bytes.
+- **Manual checks pending:**
+  - Phone: switch "Show label" off for a slot, save and sync; the preview shows the icon without a label.
+  - Watch: that tile slot shows a larger icon and no label; a navigation slot without a label shows the target page's label, not "unknown".
+  - D (root cause): run 3+ icon searches in the phone picker; if icons stay as letters, send the `IconPicker`/`IconifyIcons` log lines.

@@ -1,7 +1,7 @@
 ---
 title: "R02 Re-review fix/handoff-fixes"
 id: R02
-status: partial
+status: done
 priority: P1
 area: review
 tags: [handoff, review]
@@ -144,3 +144,26 @@ Manual checks still needed:
 ## Status after integration
 
 M1 done in H24 (bundle S); M2–M5, `GridPreviewActivity` done (bundle P); steering include paths done in H21; M6 bullet 1 done in `b5c8e11`. Open: M6 bullets 2–3 and the nits. See the [Handoff Index](Handoff%20Index.md#follow-ups).
+
+## Resolution (follow-ups, branch `fix/followups`)
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| M6 bullet 2 | done | `84d58e8` | `classifyIncoming` returns IGNORE when the local node id is null; `localNodeId()` doesn't cache a failure, so the next event asks again. Test: `SettingsEchoTest.unknownLocalNodeIgnoresEverything` |
+| M6 bullet 3 | done | `84d58e8` | `onDataChanged` writes the preference stores before `applySettingsFromPhone` publishes |
+| Nits (one-liners) | done | `fef68c0` | See below |
+
+Nits done: `toggleDebugMode` publishes via `writeDebugMode`; `setTtsSpeechRate` publishes the coerced value; `WatchSettingsPayload` KDoc corrected ("phone never writes status fields" removed); `CancellationException` rethrown in the `WatchSettingsDataStore` catch blocks and in `HomeScreen.openWatchPlayStore`; the two stacked KDoc blocks on `QuickActionActivity.performTarget` merged; `ToggleControlActivity` uses `mutableIntStateOf`; `deploy-emulator.sh` (`|| true` on the emulator lookup, `grep -qw server_url`); `deploy-watch.sh` (`grep Success >/dev/null`); `ci.yml` comment; CHANGELOG 1.9.2 section order (mirror in `docs/project/Changelog.md` updated).
+
+Nits skipped:
+
+- `QuickActionActivity.fetchAndOpenControl` doesn't pass `tileOrder`: it changes which control opens on a cold cache and needs the routing reviewed, so it isn't a one-liner.
+- `PhoneDataLayerSender` generation counter for the capability cache: a design change, not a one-liner.
+
+M6 bullet 1 (the extra theme write at startup) was already done in `b5c8e11`.
+
+Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` (see the bundle report for counts). Manual checks pending:
+
+- Watch: change a setting on the phone, kill the watch app process right after; the change must survive the restart.
+- Watch: debug mode toggled on the watch settings screen shows up on the phone's Watch Settings; speech rate shows the coerced value.
+- `scripts/deploy-emulator.sh` with no emulator prints "No emulator found" instead of exiting silently.

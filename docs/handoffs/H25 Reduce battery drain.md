@@ -1,7 +1,7 @@
 ---
 title: "H25 Reduce battery drain"
 id: H25
-status: partial
+status: done
 priority: P1
 area: watch / tile / complications / controls
 tags: [handoff, battery, performance]
@@ -210,3 +210,17 @@ Status stays `open`: B1, B3, B4, B7, B8, B9 belong to bundle T.
 ## Status after integration
 
 Merged with bundles T, C, S and P on `fix/integration-bundles`. Done: B1–B5, B7–B9. Open: B6 (`ServerSelector` reset on reconnect; debug-mode auto-off after 24 h, needs approval) and the device measurements (step 1 baseline, B7 step 1). See the follow-ups in the [Handoff Index](Handoff%20Index.md#follow-ups).
+
+## Resolution (follow-ups, branch `fix/followups`)
+
+Code is done; B6b is deferred and the battery measurement is a pending device check.
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| B6a `ServerSelector` reset | done | `5bc51dc` | `TileStateEventSource` resets the selector at the start of a live connection (new window, resume, network change), after a poll recovery, and after a failure that suggests the network changed (unknown host, no route, connect refused or timed out), decided by the pure `shouldResetServerSelector`. Event timeouts and reconnects after a long session reuse the last URL. Tests: `ServerSelectorResetPolicyTest` |
+| B6b debug-mode auto-off after 24 h | deferred (needs user approval) | none | Not implemented. The phone Debug Log battery hint (bundle C) stays |
+
+Manual checks pending (device):
+
+- The batterystats baseline and after-fix comparison from step 1, and B7 step 1 (see the earlier Resolution).
+- Switch the watch from Wi-Fi to the Bluetooth proxy (or back) while the tile is live: the debug log should show the selector re-probing once; an event timeout alone must not re-probe.
