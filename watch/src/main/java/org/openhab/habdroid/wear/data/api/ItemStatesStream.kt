@@ -85,9 +85,23 @@ class ItemStatesStream @Inject constructor(
         /** HTTP codes that mean the server has no `/rest/events/states`. */
         internal fun isUnsupportedStatus(code: Int?): Boolean = code == 404 || code == 405 || code == 501
 
-        /** How long to skip the stream after a failed attempt. */
-        internal fun backoffFor(unsupported: Boolean): Long =
-            if (unsupported) RETRY_AFTER_UNSUPPORTED_MS else RETRY_AFTER_TRANSIENT_MS
+        /** Skip time after the second consecutive transient failure. */
+        internal const val RETRY_AFTER_TRANSIENT_2_MS = 2 * 60_000L
+
+        /** Skip time from the third consecutive transient failure on. */
+        internal const val RETRY_AFTER_TRANSIENT_3_MS = 10 * 60_000L
+
+        /**
+         * How long to skip the stream after a failed attempt. A transient failure (timeout, network
+         * error) skips 30s, 2 min after the second in a row and 10 min from the third on, so a
+         * proxy that never delivers the stream isn't retried every 30s; a success resets the count.
+         */
+        internal fun backoffFor(unsupported: Boolean, consecutiveTransientFailures: Int = 1): Long = when {
+            unsupported -> RETRY_AFTER_UNSUPPORTED_MS
+            consecutiveTransientFailures <= 1 -> RETRY_AFTER_TRANSIENT_MS
+            consecutiveTransientFailures == 2 -> RETRY_AFTER_TRANSIENT_2_MS
+            else -> RETRY_AFTER_TRANSIENT_3_MS
+        }
     }
 
     /** Set by [collect] when the failure shows the server doesn't support the stream. */
@@ -96,6 +110,10 @@ class ItemStatesStream @Inject constructor(
 
     @Volatile
     private var disabledUntilMillis = 0L
+
+    /** Transient failures since the last success, input of [backoffFor]. */
+    @Volatile
+    private var consecutiveTransientFailures = 0
 
     private sealed interface Msg {
         data class Ready(val connectionId: String) : Msg
@@ -122,11 +140,13 @@ class ItemStatesStream @Inject constructor(
             null
         }
         if (result == null) {
-            val backoff = backoffFor(lastFailureUnsupported)
+            consecutiveTransientFailures = if (lastFailureUnsupported) 0 else consecutiveTransientFailures + 1
+            val backoff = backoffFor(lastFailureUnsupported, consecutiveTransientFailures)
             disabledUntilMillis = System.currentTimeMillis() + backoff
             AppLog.d(TAG, "stream unavailable after ${System.currentTimeMillis() - start}ms " +
                 "(${if (lastFailureUnsupported) "unsupported" else "transient"}), per-item fetch for ${backoff / 1000}s")
         } else {
+            consecutiveTransientFailures = 0
             AppLog.d(TAG, "stream: ${result.size}/${names.size} states in ${System.currentTimeMillis() - start}ms")
         }
         return result
