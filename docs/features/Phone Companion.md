@@ -41,7 +41,7 @@ Deep links from the watch (`PhoneWearListenerService`):
   - **Watch Settings**. Enabled when a watch is connected.
   - **Debug Log**. Shown only when debug mode is on.
 
-**Sync to Watch** sends the full `ConnectionPayload` with `triggerReload = true`, so the watch clears its cache, reloads tile config and refreshes complications. It shows "Credentials & tile config synced" or the error. It is disabled when no watch is found, wearOH isn't installed on the watch, the versions mismatch, a send is running, or no main-server password is stored and no test has succeeded.
+**Sync to Watch** sends the full `ConnectionPayload` with `triggerReload = true`, so the watch clears its cache, reloads tile config and refreshes complications. It shows "Credentials & tile config synced" or the error. It is disabled when no watch is found, wearOH isn't installed on the watch, the versions mismatch, a send is running, or no Main Server URL is saved and no test has succeeded (a password is not required). When disabled for a reason other than a running send, the reason is shown under the button: "Connect a watch", "Install wearOH on the watch", "Update the watch app" or "Configure the server".
 
 ## Connection (Setup & Connection Test)
 
