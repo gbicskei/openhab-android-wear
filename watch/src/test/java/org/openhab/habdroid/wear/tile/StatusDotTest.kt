@@ -39,4 +39,13 @@ class StatusDotTest {
         assertEquals(DOT_STATIC_BUSY_OPACITY, blinkOpacity(animate = true).value, 0f)
         assertTrue(blinkOpacity(animate = true).dynamicValue != null)
     }
+
+    @Test
+    fun redrawOnlyWhileLiveAndScreenInteractive() {
+        assertTrue(shouldRedrawStatusDot(liveAllowed = true, screenInteractive = true))
+        // Tile still flagged visible after the screen went off, or session ended by a safety rule
+        assertFalse(shouldRedrawStatusDot(liveAllowed = true, screenInteractive = false))
+        assertFalse(shouldRedrawStatusDot(liveAllowed = false, screenInteractive = true))
+        assertFalse(shouldRedrawStatusDot(liveAllowed = false, screenInteractive = false))
+    }
 }

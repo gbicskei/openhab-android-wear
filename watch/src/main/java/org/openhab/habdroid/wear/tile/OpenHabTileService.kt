@@ -505,14 +505,19 @@ class OpenHabTileService : TileService() {
             }
         }
         // Status dot: colour follows the SSE state, blinking follows server communication.
-        // Redraw only while the tile is on screen, so background traffic doesn't wake the tile.
+        // Redraw only while a live session runs on an interactive screen (not merely "visible": the
+        // enter flag stays set after the screen turns off), so background traffic doesn't wake the tile.
         statusDotJob = serviceScope.launch {
             combine(tileStateEventSource.sseConnected, serverActivityTracker.busy) { connected, busy ->
                 statusDot(connected, busy)
             }
                 .distinctUntilChanged()
                 .drop(1)
-                .collect { if (tileStateEventSource.tileVisible) statusDotCoalescer.request() }
+                .collect {
+                    if (shouldRedrawStatusDot(tileStateEventSource.isLiveAllowed, tileStateEventSource.isScreenInteractive())) {
+                        statusDotCoalescer.request()
+                    }
+                }
         }
     }
 

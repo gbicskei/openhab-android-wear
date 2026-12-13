@@ -123,7 +123,7 @@ The status dot next to the logo shows two independent things:
 | Red | No SSE stream: not started yet, paused because the platform blocked the network, ended by a live-window rule, failed, or polling instead |
 | Blinking (either colour) | A request to the openHAB server is running (`ServerActivityTracker`): command, state refresh (batch stream and per-item), config load, icon from the server, SSE connect attempt. Shown for at least 1s so a fast request is visible. Where the renderer can't animate (schema < 1.200, or animations off) the dot is dimmed instead |
 
-Every change of either redraws the tile (coalesced to one update per 300ms), but only while the tile is on screen. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
+Every change of either redraws the tile (coalesced to one update per 300ms), but only while live updates are allowed (tile entered and no [live window](#live-updates-and-refresh) rule has ended the session) and the screen is interactive (`shouldRedrawStatusDot`). The tile-visible flag alone isn't enough: it stays set after the screen turns off. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
 
 On the tested Galaxy Watch the platform blocks the app's network about 10s after the last tap (the process becomes *cached*), so the SSE stream and the green dot usually last only that long after an interaction; the tile keeps showing the last fetched states.
 

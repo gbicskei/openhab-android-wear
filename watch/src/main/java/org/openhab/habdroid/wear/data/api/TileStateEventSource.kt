@@ -182,7 +182,7 @@ class TileStateEventSource @Inject constructor(
     val isLiveAllowed: Boolean
         get() = tileVisible && !sessionExpired
 
-    private fun isScreenInteractive(): Boolean =
+    fun isScreenInteractive(): Boolean =
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
 
     private val networkTracker = NetworkChangeTracker()

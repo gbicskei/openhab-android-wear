@@ -51,3 +51,11 @@ internal fun blinkOpacity(animate: Boolean): TypeBuilders.FloatProp {
     }
     return prop.build()
 }
+
+/**
+ * Whether a status-dot change should redraw the tile: only while live updates are allowed (tile
+ * entered, session not ended by a safety rule) and the screen is interactive. The "tile visible"
+ * flag alone stays true after the screen turns off, until a leave event or a safety stop.
+ */
+internal fun shouldRedrawStatusDot(liveAllowed: Boolean, screenInteractive: Boolean): Boolean =
+    liveAllowed && screenInteractive
