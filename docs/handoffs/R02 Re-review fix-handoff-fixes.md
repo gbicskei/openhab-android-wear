@@ -127,3 +127,4 @@ Fix:
 | M2 | done | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
 | M3 | done | `AssistantSetupViewModel.test()`: listener registration, send and await share one 5s timeout; `register()` rethrows `CancellationException`. No unit test: needs the static `Wearable` client |
 | M4 | done | Connection screen: "Synced" only for `SyncResult.Success`; `SyncResult.Error` rendered under the button; button disabled on `watchVersionMismatch`. UI only, no unit test; manual check on phone |
+| M5 | done | `ConnectionTester`: every `execute()` in `testConnection`, `testConfigConnection`, `testGoogleTts`, `fetchOpenHabVersion`, `fetchGoogleVoices`, `checkFcmReady` wrapped in `.use { }`. Tests: `ConnectionTesterResponseTest`. `playTestVoice` is still unclosed (not in R02's list) |
