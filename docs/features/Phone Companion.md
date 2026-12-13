@@ -99,7 +99,9 @@ The same picker (Item tab only) is used for Action Item, State Item and Double T
 | Material | `material:{name}` | Iconify (`material-symbols`) in the picker, the preview and the watch |
 | openHAB | `{name}` | Config Server `/icon/{name}?format=svg` (fixed built-in list) |
 
-Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).
+Search needs 2+ characters, is debounced 400 ms (the query is URL-encoded) and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).
+
+MDI and Material result pages load in one Iconify batch request (`/{prefix}.json?icons=a,b,c`); the SVGs are built from the returned bodies and rendered locally. Icons the batch doesn't return (aliases with rotate/flip, or a failed batch) fall back to the per-icon URL. A failed load shows the first letter instead of a blank box and is logged with the HTTP status (tag `IconPicker`, batch/search failures under `IconifyIcons`).
 
 ### Slot Config Sheet
 
