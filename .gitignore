@@ -27,3 +27,6 @@ tmp
 play-service-account.json
 # Obsidian vault settings
 .obsidian/
+
+# Kotlin compiler session data
+.kotlin/
