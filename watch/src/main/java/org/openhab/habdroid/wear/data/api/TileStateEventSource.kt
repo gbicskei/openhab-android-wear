@@ -148,6 +148,10 @@ class TileStateEventSource @Inject constructor(
             .dns(cachingDns)
             .readTimeout(0, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
+            // Keep-alive against proxies (myopenhab.org relay) closing idle connections between
+            // server heartbeats: HTTP/2 PING frames and TCP keep-alive (fix/sse-keepalive)
+            .pingInterval(5, TimeUnit.SECONDS)
+            .socketFactory(KeepAliveSocketFactory())
             .retryOnConnectionFailure(true)
             .build()
     }
