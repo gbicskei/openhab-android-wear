@@ -57,7 +57,7 @@ Implemented on `fix/handoff-fixes` and accepted in the R01 review (or done after
 | H17 | — (untracked `.kiro/`) | Steering facts corrected (include paths still stale, R02) |
 | H22 | `a6700a7`, `adc4074` | Assistant status in phone Misc; request failures handled |
 | H23 | `2817747`, `97ee9e0` | "wearOH not installed" detection; capability cache fixed |
-| H21 | `docs/h21-retire-legacy` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); README and steering point at the vault |
+| H21 | `38f7bdb` | Legacy flat docs removed; vault converted to standard relative Markdown links (GitHub-renderable); index renamed to `docs/README.md`; README and steering point at the vault |
 | R01 | `1cf4894..483cccd` | First review: must-fix 1–4 and follow-ups F1–F20 done; F4 → H24 |
 
 ## Decisions (agreed 2026-12-12)
