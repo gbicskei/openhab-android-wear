@@ -65,3 +65,9 @@ The tile renders every slot with a no-op clickable until `TileStateEventSource.i
 
 ## Docs to update
 - [Tile Pages: Live updates and refresh](../reference/Tile%20Pages.md#live-updates-and-refresh), [Tile Pages: Live vs. offline](../reference/Tile%20Pages.md#live-vs-offline), [Icons: Caching](../reference/Icons.md#caching), [Features: Interaction model](../concepts/Features.md#interaction-model), [Configuration Schema: Tap action routing (watch-side)](../reference/Configuration%20Schema.md#tap-action-routing-watch-side) (row 0), [Feature Inventory](../concepts/Feature%20Inventory.md)
+
+## Resolution
+
+### Manual device checks (deferred, not skipped)
+
+Step 1 (gate-open timeline, before and after) is deferred to a device run and doesn't block the implementation: `adb logcat -v time` from before reaching the gate until the gate opens, filtered on `TileNav`, `OpenHabRepo` and `TileStateSSE`; cold start with `adb shell am force-stop org.openhab.habdroid.wear`. Also: airplane mode on, tap a command, airplane mode off, confirm delivery. See [H25 Reduce battery drain](H25%20Reduce%20battery%20drain.md#manual-device-checks-deferred-not-skipped) for the shared battery checks.

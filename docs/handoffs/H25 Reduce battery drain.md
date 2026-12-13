@@ -164,3 +164,25 @@ Bundle T (branch `fix/bundle-t`), in progress; commit hashes are in the [Handoff
 - **B3 done.** `onRecentInteractionEventsAsync` ENTER/LEAVE handled next to the legacy callbacks (idempotent, 2s dedupe); `LiveWindowPolicy` stops SSE/polling on screen off, 60s without tile request/interaction, or 10 min max; a stopped session is only restarted by the next enter. Tests: `LiveWindowPolicyTest`. Until H28 removes the tap gating, a tile left open for >60s shows the red dot and taps are no-ops; this is why H28 must follow. Manual: verify on the watch which event delivery (legacy/batched) is seen.
 - **B4 done.** SSE updates coalesced to 1 per 2s (`UpdateCoalescer`); `resourceVersion` = hash of per-slot render inputs + theme (`TileResourceVersion`, retry counter included so icon retries still re-request resources); freshness interval **0** chosen (no periodic refresh). Tests: `TileRenderingTest`.
 - **B7 code done (steps 2–6; step 7 unchanged), device confirmation pending.** `tileVisible` defaults to false (only enter signals set it); live window bounded by `LiveWindowPolicy` (own updates don't extend it); `ConnectivityManager` callback pauses/resumes on `onBlockedStatusChanged`/`onLost`; polling covers the watched set with `PollBackoff` 15s/30s/60s; one reused SSE `OkHttpClient`; unused `subscribe()`/`unsubscribe()` ref counting deleted with its KDoc. Tests: `PollBackoffTest`, `LiveWindowPolicyTest`. Step 1 (confirm the aborts/`blocked=APP_BACKGROUND` on a master 1.9.10 build) and the screen-off, blocked-network and batterystats checks need the watch.
+
+### Manual device checks (deferred, not skipped)
+
+H25 step 1 (baseline vs. after batterystats) and B7 step 1 (confirm the aborts on a master 1.9.10 build) are deferred; they need the real watch and don't block H28.
+
+```bash
+adb shell dumpsys batterystats --reset
+# use the watch normally for 2-4 h, including screen-off periods
+adb shell dumpsys batterystats org.openhab.habdroid.wear > before.txt
+adb bugreport before.zip
+adb shell dumpsys netpolicy | grep UID=<wearOH uid>      # blocked=APP_BACKGROUND, procState=CAC
+adb logcat -d | grep -c "Software caused connection abort"
+adb logcat -d | grep -E "isBlocked=true|InetDiagMessage: Destroyed live tcp sockets"
+```
+
+Run once on a `master` build (before) and once on this branch (after, `after.txt`). Also check on the new build, and note whether legacy or batched tile events arrive (debug log "onTileEnterEvent" or "onRecentInteractionEvents"):
+
+- Screen off for 30 min: no `TileStateSSE`, poll or icon lines in the debug log.
+- A permanently failing icon: at most 3 retries per tile visit.
+- Airplane mode during a tile visit: "network blocked — paused" and no `isBlocked=true` DNS lines.
+
+**Known regression until H28:** after the 60s idle stop (B3) the tile shows the red dot and slot taps are no-ops, because tap gating still depends on `TileStateEventSource.isConnected`. [H28](H28%20Cold%20tile%20open%20and%20command%20latency.md) removes the gating and must land in the same branch.
