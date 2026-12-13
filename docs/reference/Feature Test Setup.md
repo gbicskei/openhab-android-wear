@@ -11,7 +11,7 @@ A ready-made openHAB configuration that exercises every tile and complication fe
 - **copy-paste examples** for your own items and slot configs;
 - the **manual test bed**: device checks in the handoffs refer to these items (`FT_Setpoint`, `FT_GroupDimmer`, …).
 
-Some rows describe behaviour from fix branches that aren't on `master` yet; they're marked *(after bundle T)* or *(after H26 A/B, bundle C)*. Until those are merged, the same items show the old behaviour, which is what they were built to catch.
+For a walkthrough of the same pages as task-based recipes, see the [User Guide](../features/User%20Guide.md#tile-recipes).
 
 Everything uses *phantom* items (no channel links): commands update the state through openHAB's autoupdate, and the sensor-like items are seeded once by a script. No bindings or devices are needed.
 
@@ -69,9 +69,9 @@ Layouts 6 and 7 are shown by `layouts` (6 buttons) and `main`, `controls`, `doub
 |------|------|--------|--------------|
 | 1 | `FT_Scene` | auto, value | String with command options → choice picker |
 | 2 | `FT_OptSwitch` | toggle, color | Switch with command options: explicit `toggle` bypasses the choice picker |
-| 3 | `FT_Setpoint` | auto, value | Number with min 16 / max 32 / step 1 → rotary, one crown detent per step *(after H26 A, bundle C)* |
+| 3 | `FT_Setpoint` | auto, value | Number with min 16 / max 32 / step 1 → rotary, one crown detent per step |
 | 4 | `FT_Temp` | auto, value | `Number:Temperature` with step 0.5 and pattern → rotary, decimal command |
-| 5 | `FT_GroupDimmer` | auto, value | `Group:Dimmer:AVG` → rotary; the button follows the group's own state *(after bundle T)* |
+| 5 | `FT_GroupDimmer` | auto, value | `Group:Dimmer:AVG` → rotary; the button follows the group's own state |
 | 6 | `FT_AllLights` | toggle, color | `Group:Switch:OR` toggle |
 | 7 | `FT_Door` | value | Contact: display only, no tap action |
 
@@ -126,7 +126,7 @@ The `complications` document fills all 10 slots:
 |------|------|-------|
 | 1 | `FT_Outdoor` | Temperature with per-type patterns (`%.0f°`, `%.1f °C`), ranged −20…40 |
 | 2 | `FT_Power` | Unit conversion: state `3200 W`, pattern `%.1f kW` → `3.2 kW`; read-only (tap shows detail) |
-| 3 | `FT_Battery` | Escaped percent: `%.1f %%` → `0,8 %` / `0.8 %`; long text with prefix `Ladung %.1f %%` *(after H26 B, bundle C)* |
+| 3 | `FT_Battery` | Escaped percent: `%.1f %%` → `0,8 %` / `0.8 %`; long text with prefix `Ladung %.1f %%` |
 | 4 | `FT_Light1` | Switch with active/inactive icons (`lightbulb-on` / `lightbulb-outline`) |
 | 5 | `FT_Dimmer1` | Dimmer with `%d%%`, ranged 0…100 |
 | 6 | `FT_Color1` | Color item (raw HSB unless a pattern is set) |

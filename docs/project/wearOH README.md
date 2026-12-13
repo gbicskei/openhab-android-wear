@@ -49,6 +49,8 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 
 ## Quick Start
 
+Installing from Google Play: see the [User Guide](../features/User%20Guide.md#getting-started).
+
 For development builds see [Development](../development/Development.md). Short version:
 
 ### Watch (standalone)
@@ -72,6 +74,7 @@ Items with `wearTile` metadata are supported as a fallback for complication disc
 
 | Document | Description |
 |----------|-------------|
+| [User Guide](../features/User%20Guide.md) | Setup from Google Play, tile and complication recipes, troubleshooting |
 | [Architecture](../concepts/Architecture.md) | System design, connectivity model, tech stack decisions |
 | [Features](../concepts/Features.md) | Detailed feature descriptions and UX flows |
 | [Connection](../concepts/Connection.md) | Server setup, credential sync, auth model, multi-user namespaces |

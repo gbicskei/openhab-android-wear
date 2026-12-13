@@ -4,7 +4,7 @@ tags: [index]
 ---
 # wearOH Documentation
 
-Documentation for the openHAB Wear OS app. Content is checked against `master` at `c55291a` (1.10.0, unreleased; last release 1.9.10).
+Documentation for the openHAB Wear OS app. Content is checked against `master` at `e6e0222` (1.10.1).
 
 This folder is an Obsidian vault, but it uses **standard relative Markdown links** (`[Note](../folder/Note.md#heading)`, headings as GitHub anchor slugs), so it reads the same on GitHub and in any Markdown viewer. Images live in `attachments/`. Frontmatter `source:` names the code a note describes; `migrated-from:` names the pre-vault doc it replaced.
 
@@ -19,6 +19,7 @@ Layout: `concepts/` (overview and design), `features/`, `reference/` (formats an
 - [Connection](concepts/Connection.md) — Server setup, credential sync, auth model, settings DataItem, backup.
 
 ## Features
+- [User Guide](features/User%20Guide.md) — Setup from Google Play, tile and complication recipes, troubleshooting. Start here.
 - [Watch App](features/Watch%20App.md) — Launcher menu, item control screens, settings, theme picker, about.
 - [Phone Companion](features/Phone%20Companion.md) — Every phone screen: connection, tile designer, complication editor, watch settings, debug log.
 - [Complications](features/Complications.md) — Watch face complications.
