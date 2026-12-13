@@ -121,11 +121,13 @@ Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), eve
 
 ### Render cycle
 
-1. `onTileEnterEvent` → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
+1. `onTileEnterEvent` or a batched `onRecentInteractionEventsAsync` ENTER (the platform sends one, the other or both; both feed the same handler) → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
 2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). If states are stale, refreshes them inline, scoped to the current page's items.
 3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails and the tile is visible, a self-update is scheduled with backoff (5s, 30s, 120s, then stop until the next enter, page change or reload; see [Icons: Rendering Pipeline](Icons.md#rendering-pipeline)).
 4. SSE state change → cache update → `requestUpdate`.
-5. `onTileLeaveEvent` → stops SSE, resets page to main.
+5. `onTileLeaveEvent` or batched LEAVE → stops SSE, resets page to main.
+
+Safety stops (`LiveWindowPolicy`, checked every 5s while SSE/polling runs), so a missed leave can't keep the radio busy: screen off (`PowerManager.isInteractive`), no tile request or interaction for 60s, or a hard maximum of 10 minutes per session. After a stop, background tile requests don't restart SSE; the next tile enter does.
 
 The tile timeline sets a 30s freshness interval. The resource version is a timestamp, renewed on every `onTileRequest`.
 

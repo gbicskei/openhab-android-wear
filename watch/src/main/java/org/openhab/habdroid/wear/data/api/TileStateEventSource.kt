@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.data.api
 
+import android.content.Context
+import android.os.PowerManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import org.openhab.habdroid.wear.util.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +58,8 @@ class TileStateEventSource @Inject constructor(
     private val repository: OpenHabRepository,
     private val itemCache: ItemCache,
     private val serverSelector: ServerSelector,
-    private val cachingDns: CachingDns
+    private val cachingDns: CachingDns,
+    @ApplicationContext private val context: Context
 ) {
     companion object {
         private const val TAG = "TileStateSSE"
@@ -79,6 +83,8 @@ class TileStateEventSource @Inject constructor(
 
         /** Connection is considered "live" if an event was received within this window */
         private const val CONNECTION_ALIVE_THRESHOLD_MS = 60_000L
+        /** How often the safety watchdog evaluates [LiveWindowPolicy] */
+        private const val WATCHDOG_INTERVAL_MS = 5_000L
     }
 
     /** Item names to watch for changes. Updated when tile items are loaded.
@@ -135,6 +141,59 @@ class TileStateEventSource @Inject constructor(
     var lastTileRequestMillis: Long = 0L
 
     private var connectionJob: Job? = null
+    private var watchdogJob: Job? = null
+
+    @Volatile
+    private var sessionStartMillis: Long = 0L
+
+    @Volatile
+    private var lastActivityMillis: Long = 0L
+
+    /** True after a safety rule ended the session; cleared by [beginSession] (next tile enter). */
+    @Volatile
+    var sessionExpired: Boolean = false
+        private set
+
+    /** Start a new live session (tile enter). Re-arms the safety rules. */
+    fun beginSession() {
+        val now = System.currentTimeMillis()
+        sessionStartMillis = now
+        lastActivityMillis = now
+        sessionExpired = false
+    }
+
+    /** Record a tile request or interaction; keeps the session from idling out. */
+    fun noteActivity() {
+        lastActivityMillis = System.currentTimeMillis()
+    }
+
+    /** Whether live updates may run now: tile visible and no safety rule has ended the session. */
+    val isLiveAllowed: Boolean
+        get() = tileVisible && !sessionExpired
+
+    private fun isScreenInteractive(): Boolean =
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
+
+    private fun startWatchdog() {
+        watchdogJob?.cancel()
+        watchdogJob = scope.launch {
+            while (isActive) {
+                delay(WATCHDOG_INTERVAL_MS)
+                val reason = LiveWindowPolicy.stopReason(
+                    now = System.currentTimeMillis(),
+                    sessionStart = sessionStartMillis,
+                    lastActivity = lastActivityMillis,
+                    screenInteractive = isScreenInteractive()
+                )
+                if (reason != null) {
+                    AppLog.d(TAG, "Live window ended: $reason — stopping SSE/polling")
+                    sessionExpired = true
+                    stopInternal()
+                    return@launch
+                }
+            }
+        }
+    }
     private val scope = CoroutineScope(Dispatchers.IO)
 
     /**
@@ -193,6 +252,8 @@ class TileStateEventSource @Inject constructor(
     }
 
     private fun stopInternal() {
+        watchdogJob?.cancel()
+        watchdogJob = null
         connectionJob?.cancel()
         connectionJob = null
     }

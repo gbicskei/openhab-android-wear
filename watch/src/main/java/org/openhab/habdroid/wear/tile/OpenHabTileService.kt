@@ -107,6 +107,7 @@ class OpenHabTileService : TileService() {
             val now = System.currentTimeMillis()
             val sinceLastRequest = now - tileStateEventSource.lastTileRequestMillis
             tileStateEventSource.lastTileRequestMillis = now
+            tileStateEventSource.noteActivity()
             AppLog.d("TileNav", "currentPage=$currentPage lastClickableId=${requestParams.currentState.lastClickableId} sinceLastRequest=${sinceLastRequest}ms")
 
             // Determine which page to show.
@@ -194,7 +195,7 @@ class OpenHabTileService : TileService() {
             if (pageItems.isNotEmpty()) {
                 val watchSet = buildWatchedItemsSet(pageItems)
                 tileStateEventSource.watchedItems = watchSet
-                if (tileStateEventSource.tileVisible) {
+                if (tileStateEventSource.isLiveAllowed) {
                     tileStateEventSource.start {
                         getUpdater(this@OpenHabTileService).requestUpdate(OpenHabTileService::class.java)
                     }
@@ -355,7 +356,37 @@ class OpenHabTileService : TileService() {
 
     override fun onTileEnterEvent(requestParams: EventBuilders.TileEnterEvent) {
         super.onTileEnterEvent(requestParams)
+        handleTileEnter()
+    }
+
+    /**
+     * Batched replacement for the deprecated enter/leave callbacks. Whether the platform sends the
+     * legacy messages, the batched events, or both depends on the device, so both paths feed the
+     * same idempotent handlers. The latest ENTER/LEAVE event decides the visibility.
+     */
+    override fun onRecentInteractionEventsAsync(
+        events: List<EventBuilders.TileInteractionEvent>
+    ): ListenableFuture<Void> {
+        val latest = events
+            .filter { it.eventType == EventBuilders.TileInteractionEvent.ENTER || it.eventType == EventBuilders.TileInteractionEvent.LEAVE }
+            .maxByOrNull { it.timestamp }
+        AppLog.d("TileNav", "onRecentInteractionEvents: ${events.size} events, latest=${latest?.eventType}")
+        when (latest?.eventType) {
+            EventBuilders.TileInteractionEvent.ENTER -> handleTileEnter()
+            EventBuilders.TileInteractionEvent.LEAVE -> handleTileLeave()
+        }
+        return super.onRecentInteractionEventsAsync(events)
+    }
+
+    private var lastEnterHandledMillis = 0L
+
+    private fun handleTileEnter() {
+        // The legacy and batched callbacks can both fire for one enter
+        val now = System.currentTimeMillis()
+        if (tileStateEventSource.tileVisible && now - lastEnterHandledMillis < 2_000L) return
+        lastEnterHandledMillis = now
         tileStateEventSource.tileVisible = true
+        tileStateEventSource.beginSession()
         AppLog.d("TileNav", "onTileEnterEvent — invalidating states")
         resetIconRetries()
         iconResolver.clearNegativeCache()
@@ -396,6 +427,10 @@ class OpenHabTileService : TileService() {
 
     override fun onTileLeaveEvent(requestParams: EventBuilders.TileLeaveEvent) {
         super.onTileLeaveEvent(requestParams)
+        handleTileLeave()
+    }
+
+    private fun handleTileLeave() {
         tileStateEventSource.tileVisible = false
         iconRetryJob?.cancel()
         // Stop SSE/polling when tile is no longer visible
