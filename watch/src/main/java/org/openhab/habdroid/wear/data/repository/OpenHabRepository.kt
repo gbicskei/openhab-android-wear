@@ -8,7 +8,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -53,7 +55,17 @@ class OpenHabRepository @Inject constructor(
 
         /** Max concurrent API requests (cloud relay throttle protection) */
         private const val MAX_CONCURRENT_REQUESTS = 3
+
+        /** Complications refreshing together share one item fetch within this window (H25 B5) */
+        const val COMPLICATION_ITEM_TTL_MS = 30_000L
     }
+
+    /** Parsed wear:complication-list document; null until fetched, cleared on reload (H25 B5) */
+    @Volatile
+    private var complicationConfigs: List<WearComplicationConfig>? = null
+
+    private val complicationItemCache = TtlCache<String, Item>(COMPLICATION_ITEM_TTL_MS)
+    private val complicationItemMutex = Mutex()
 
     /** Latest config version from server (set during cold load) */
     var lastConfigVersion: Int = 0
@@ -90,6 +102,7 @@ class OpenHabRepository @Inject constructor(
         AppLog.d(TAG, "→ clearAndReload()")
         try {
             itemCache.clear()
+            invalidateComplicationCaches()
             val items = coldLoad()
             itemCache.put(items)
             itemCache.statesLoaded = true
@@ -405,27 +418,48 @@ class OpenHabRepository @Inject constructor(
      * Returns empty list if the document doesn't exist.
      */
     suspend fun getComplicationConfigs(): Result<List<WearComplicationConfig>> = runCatching {
+        complicationConfigs?.let { return@runCatching it }
+        // Disk copy survives process restarts; it is only dropped on reload
+        diskCache.loadComplicationDoc()?.takeIf { it.isNotBlank() }?.let { stored ->
+            val parsed = runCatching {
+                parseComplicationDoc(kotlinx.serialization.json.Json.parseToJsonElement(stored).jsonObject)
+            }.getOrNull()
+            if (parsed != null) {
+                complicationConfigs = parsed
+                return@runCatching parsed
+            }
+        }
         val namespace = credentialStore.credentials.first()?.tileNamespace
             ?: SyncConstants.DEFAULT_TILE_NAMESPACE
         val rawDoc = try {
             apiService.getComplicationListRaw(namespace)
         } catch (e: retrofit2.HttpException) {
-            if (e.code() == 404) return@runCatching emptyList()
-            throw e
+            if (e.code() != 404) throw e
+            kotlinx.serialization.json.JsonObject(emptyMap())
         }
+        val parsed = parseComplicationDoc(rawDoc)
+        complicationConfigs = parsed
+        diskCache.saveComplicationDoc(rawDoc.toString())
+        parsed
+    }
 
-        val slotsObj = rawDoc["slots"]?.let {
-            kotlinx.serialization.json.Json.parseToJsonElement(it.toString()).jsonObject
+    /**
+     * Item fetch for complications. Complications that refresh together share one request per
+     * [COMPLICATION_ITEM_TTL_MS]; failures are never cached. Commands drop the cached entry.
+     */
+    suspend fun getItemForComplication(itemName: String): Result<Item> {
+        complicationItemCache.get(itemName)?.let { return Result.success(it) }
+        return complicationItemMutex.withLock {
+            // A concurrent complication may have fetched it while we waited for the lock
+            complicationItemCache.get(itemName)?.let { return@withLock Result.success(it) }
+            getItem(itemName).onSuccess { complicationItemCache.put(itemName, it) }
         }
-        val defaultSlots = slotsObj?.get("default")?.let {
-            kotlinx.serialization.json.Json.parseToJsonElement(it.toString()).jsonArray
-        } ?: return@runCatching emptyList()
+    }
 
-        defaultSlots.mapNotNull { element ->
-            val slotObj = element.jsonObject
-            val configObj = slotObj["config"]?.jsonObject ?: return@mapNotNull null
-            WearComplicationConfig.fromJson(configObj)
-        }
+    private fun invalidateComplicationCaches() {
+        complicationConfigs = null
+        complicationItemCache.clear()
+        diskCache.clearComplicationDoc()
     }
 
     /**
@@ -469,6 +503,8 @@ class OpenHabRepository @Inject constructor(
         try {
             val body = command.toRequestBody("text/plain".toMediaType())
             apiService.sendCommand(itemName, body)
+            // The next complication refresh must show the new state, not a cached one
+            complicationItemCache.clear()
         } finally {
             AppLog.d(TAG, "← sendCommand() ${System.currentTimeMillis() - _traceStart}ms")
         }
@@ -660,5 +696,14 @@ class OpenHabRepository @Inject constructor(
         } catch (_: Exception) {
             null
         }
+    }
+}
+
+/** Parses the wear:complication-list document into per-slot configs. */
+internal fun parseComplicationDoc(rawDoc: kotlinx.serialization.json.JsonObject): List<WearComplicationConfig> {
+    val defaultSlots = rawDoc["slots"]?.jsonObject?.get("default")?.jsonArray ?: return emptyList()
+    return defaultSlots.mapNotNull { element ->
+        val configObj = element.jsonObject["config"]?.jsonObject ?: return@mapNotNull null
+        WearComplicationConfig.fromJson(configObj)
     }
 }

@@ -186,6 +186,9 @@ Control activities share `ControlScreenComponents` (32 dp logo, 14 sp label, 32 
 
 - System-driven updates every **300 s** (`UPDATE_PERIOD_SECONDS`). The system may update less often (ambient, off-wrist).
 - Immediate refresh (`requestUpdateAll`) after picking an item, after a command from a control activity (`ComplicationRefresher`), and when the phone sends a reload (or a connection sync with `triggerReload`).
+- The `wear:complication-list` document is fetched once, then kept in memory and on disk (`complication_list_doc.json`). Only a reload drops it (`clearAndReload`, which phone Sync to Watch triggers).
+- Item states for complications are cached for **30 s** (`OpenHabRepository.getItemForComplication`), so N complications on the same item send one request per refresh cycle. Failures aren't cached, and any command clears the cache so the refresh after it shows the new state.
+- A refresh cycle therefore costs one item request per distinct item and no document request.
 - There is no background worker; updates come only from the system schedule and the immediate refreshes above.
 
 ## Architecture
@@ -196,7 +199,7 @@ Watch face picker → "wearOH Item"
   → pick → ComplicationPreferenceStore.setItemForSlot(complicationId, item)
   → OpenHabComplicationService.onComplicationRequest()
     → getItemForSlot() → null? → "Setup" prompt
-    → repository.getItem() + getComplicationConfigs()
+    → repository.getItemForComplication() + getComplicationConfigs() (cached)
     → build ComplicationData (ComplicationValueFormatter)
 
 Tap → ComplicationTapActivity → control activity / ComplicationDetailActivity

@@ -108,6 +108,7 @@ See [Complications](../features/Complications.md).
 | Tap routing to control screens, read-only → detail | `ComplicationTapActivity` |
 | Fresh-value detail screen | `ComplicationDetailActivity` |
 | Refresh after commands and phone reload | `ComplicationRefresher` |
+| Complication document cached in memory and on disk (dropped on reload); items shared for 30s across complications | `OpenHabRepository.getComplicationConfigs` / `getItemForComplication`, `TtlCache` |
 | Legacy `wearTile` metadata discovery | `OpenHabRepository.getComplicationItems` |
 
 ## Notifications
@@ -187,7 +188,7 @@ Found while documenting; not fixed in code. The issues listed by the 1.9.10 audi
 | `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
 | A permanently failing tile icon is retried every 5s forever, also while the tile isn't visible ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B1) | `OpenHabTileService.onTileResourcesRequest` |
 | Tile SSE starts on any tile request in a fresh process (`tileVisible` defaults to true) and keeps reconnecting/polling while Android blocks the cached process's network ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B3, B7) | `TileStateEventSource` |
-| Every state change re-renders the tile with a new resource version; complications fetch the full complication document on every update ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B4, B5) | `OpenHabTileService`, `OpenHabComplicationService` |
+| Every state change re-renders the tile with a new resource version ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B4) | `OpenHabTileService` |
 | Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([H28 Cold tile open and command latency](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
 | Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
 | `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |

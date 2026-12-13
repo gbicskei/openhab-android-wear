@@ -259,4 +259,60 @@ class OpenHabRepositoryTest {
 
         assertEquals("24", itemCache.getExtraItemState("AC_Setpoint"))
     }
+
+    // --- complication cache (H25 B5) ---
+
+    private fun complicationDoc(item: String) = kotlinx.serialization.json.Json.parseToJsonElement(
+        """{"slots":{"default":[{"config":{"item":"$item","label":"L"}}]}}"""
+    ) as kotlinx.serialization.json.JsonObject
+
+    @Test
+    fun `complication document is fetched once until reload`() = runTest {
+        coEvery { apiService.getComplicationListRaw(any()) } returns complicationDoc("A")
+        every { diskCache.loadComplicationDoc() } returns null
+
+        assertEquals("A", repository.getComplicationConfigs().getOrThrow().single().item)
+        assertEquals("A", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 1) { apiService.getComplicationListRaw(any()) }
+        verify(exactly = 1) { diskCache.saveComplicationDoc(any()) }
+
+        // Reload invalidates memory and disk copies
+        coEvery { apiService.getTileComponents(any()) } returns emptyList()
+        coEvery { apiService.getComplicationListRaw(any()) } returns complicationDoc("B")
+        repository.clearAndReload()
+        verify { diskCache.clearComplicationDoc() }
+        assertEquals("B", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 2) { apiService.getComplicationListRaw(any()) }
+    }
+
+    @Test
+    fun `complication document is read from disk without a request`() = runTest {
+        every { diskCache.loadComplicationDoc() } returns complicationDoc("D").toString()
+
+        assertEquals("D", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 0) { apiService.getComplicationListRaw(any()) }
+    }
+
+    @Test
+    fun `complications on the same item fetch it once and failures are not cached`() = runTest {
+        coEvery { apiService.getItem("Temp") } returns makeItem("Temp", "21")
+
+        repository.getItemForComplication("Temp")
+        repository.getItemForComplication("Temp")
+        coVerify(exactly = 1) { apiService.getItem("Temp") }
+
+        coEvery { apiService.getItem("Down") } throws java.io.IOException("offline")
+        assertTrue(repository.getItemForComplication("Down").isFailure)
+        coEvery { apiService.getItem("Down") } returns makeItem("Down", "ON")
+        assertTrue(repository.getItemForComplication("Down").isSuccess)
+    }
+
+    @Test
+    fun `sending a command drops cached complication items`() = runTest {
+        coEvery { apiService.getItem("Light") } returns makeItem("Light", "OFF")
+        repository.getItemForComplication("Light")
+        repository.sendCommand("Light", "ON")
+        repository.getItemForComplication("Light")
+        coVerify(exactly = 2) { apiService.getItem("Light") }
+    }
 }
