@@ -78,6 +78,8 @@ Implemented by `ui/setup/SetupScreen.kt` + `SetupViewModel`. Sections from top t
 
 Why both modes exist: openHAB 5+ disables Basic Auth for the REST API by default (`allowBasicAuth`), so an API token is the usual choice; Basic Auth works when it is enabled. myopenhab.org cannot be used as Config Server for writes (the help text in the app states the cloud relay does not support REST write operations).
 
+**Single-URL hint.** When the Main Server URL is a public hostname (not `localhost`, a private/link-local IP, a single-label name or `.local`/`.lan`/`.home`) and "Allow watch to use this server" is off or there is no Config Server, a one-line tip appears under the toggle: "Tip: allow the watch to use your local server for faster access at home." (`shouldShowLocalServerTip`, `ConnectionHints.kt`). Without a local URL the watch reaches the server through its public address at home, which is slow or fails without NAT loopback.
+
 The tile designer requires a Config Server **with credentials** (Basic or token); otherwise it shows "Local server not configured — required for tile designer". There is no read-only fallback to the Main Server. The home screen's "Content Design" card is disabled until the Config Server test succeeded or a Config Server password/token is stored.
 
 ### Other
@@ -153,7 +155,9 @@ Connection data goes over **MessageClient** to `/openhab/connection` (`SyncConst
 
 ## Watch Settings DataItem
 
-All non-secret settings plus watch status live in one DataItem at `/openhab/watch-settings` (`WatchSettingsPayload.DATA_PATH`), persisted by Play Services on both sides and readable offline. Last writer wins.
+All non-secret settings plus watch status live in one DataItem at `/openhab/watch-settings` (`WatchSettingsPayload.DATA_PATH`), persisted by Play Services on both sides and readable offline.
+
+**Two items, one authoritative.** A DataItem URI host is the writing node, so the phone (`wear://<phoneNode>/openhab/watch-settings`) and the watch (`wear://<watchNode>/…`) each own a separate item. The **watch's item is authoritative**: the phone reads it (node from `PhoneDataLayerSender.getConnectedWatch()`; if unknown, the newest item by `writtenAt`), and the watch reads its own item as its state. The phone's item is only incoming changes for the watch, and a restore source when the watch has no item of its own (reinstall). The choice is `WatchSettingsPayload.selectAuthoritative()`. Every write by either side sets `writtenAt` (millis), which is not a setting (excluded from `settingsEqual()` and the server backup); it makes a repeated value (A→B→A) a real DataItem change so `onDataChanged` fires. The phone's item is not deleted after the watch applies it (the optional cleanup was not done).
 
 | Group | Fields | Writer |
 |-------|--------|--------|
@@ -162,10 +166,11 @@ All non-secret settings plus watch status live in one DataItem at `/openhab/watc
 | Appearance / debug | `theme` (""), `debugMode` (false) | phone and watch |
 | Status | `configTimestamp` (holds the loaded `configVersion`), `screenWidthDp`, `appVersion`, `appVersionCode`, `hasSpeaker` | watch only |
 
-- **Phone writes** (`WatchSettingsDataItemClient.writeSettings()`): reads the current item, copies the watch-owned status fields into the new payload, writes with `setUrgent()`.
+- **Phone writes** (`WatchSettingsDataItemClient.writeSettings()`): reads the watch's item, copies the watch-owned status fields into the new payload, writes with `setUrgent()`.
 - **Watch writes** (write-back): changes made on the watch (Settings › Voice / Notifications, theme picker, debug mode) update `WatchSettingsDataStore` and publish the full item, so the phone sees them. All mutations run under one lock, in order, and only after `initialize()`. The theme picker publishes 300 ms after the crown stops.
 - **Watch applies** (`onDataChanged`): an event whose URI host is the watch's own node id is its own write and is ignored. A phone write with different settings is applied to `WatchSettingsDataStore`, the voice/notification preference stores, `ThemeStore`, `AppLog.debugMode`, `CredentialStore.debugMode`, and the tile is refreshed. A phone write with the same settings but stale status fields (stale read-modify-write) makes the watch re-publish its state.
 - **Watch startup** (`WatchSettingsDataStore.initialize()`): reads the existing item, takes the settings fields from the watch preference stores (what the watch actually uses), refreshes `appVersion`/`appVersionCode`/`hasSpeaker` (`FEATURE_AUDIO_OUTPUT`), writes it, writes again after 3 s to override a racing phone write, then deletes the legacy `/openhab/status` item.
+- **Phone Watch Settings screen**: `WatchSettingsViewModel` collects `WatchSettingsDataItemClient.observeWatchChanges()` (a `DataClient.OnDataChangedListener` that skips the phone's own writes and is removed when the ViewModel is cleared) and replaces its snapshot, so a phone edit is built on the latest watch state.
 - **Phone listener** (`PhoneWearListenerService`, DATA_CHANGED filter `/openhab/watch-settings`): forwards `appVersion` to `WatchVersionHolder` and `theme` to `ThemeHolder`, which stores it (upper-cased) as the phone's selected theme. The phone UI accent follows this theme.
 
 ## Config Sync Detection

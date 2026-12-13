@@ -69,6 +69,8 @@ class AssistantSetupViewModel @Inject constructor(
                 ).await()
                 delay(1000L)
                 test()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLog.d(TAG, "Register failed: ${e.message}")
                 _state.update { it.copy(statusMessage = "Register failed: ${e.message}") }
@@ -99,15 +101,18 @@ class AssistantSetupViewModel @Inject constructor(
                         parseAssistantStatus(String(event.data, Charsets.UTF_8))?.let { response.complete(it) }
                     }
                 }
-                // Register the listener before sending, so a fast reply is not missed. A failed send throws
-                // here and is handled by the catch below.
-                messageClient.addListener(listener).await()
-                messageClient.sendMessage(
-                    node.id,
-                    SyncConstants.PATH_ASSISTANT_STATUS_REQUEST,
-                    ByteArray(0)
-                ).await()
-                val result = withTimeoutOrNull(5000L) { response.await() }
+                // Register the listener before sending, so a fast reply is not missed. Registration, send
+                // and await share one timeout so a stalled Data Layer call cannot leave isTesting stuck.
+                // A failed send throws here and is handled by the catch below.
+                val result = withTimeoutOrNull(5000L) {
+                    messageClient.addListener(listener).await()
+                    messageClient.sendMessage(
+                        node.id,
+                        SyncConstants.PATH_ASSISTANT_STATUS_REQUEST,
+                        ByteArray(0)
+                    ).await()
+                    response.await()
+                }
                 if (result != null) {
                     _state.update { it.copy(isTesting = false, testResult = result) }
                 } else {

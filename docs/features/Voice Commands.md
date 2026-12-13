@@ -109,7 +109,7 @@ Voice settings are part of `WatchSettingsPayload`, stored in the DataItem `/open
 2. Phone writes the full payload to the DataItem
 3. Watch `onDataChanged` ignores its own writes (DataItem source node = watch); a phone write with changed settings is applied to `VoicePreferenceStore` and the tile is refreshed
 
-Changes made on the watch's own Settings screen are written back to the DataItem, so the phone shows them the next time its Watch Settings screen opens (the open screen doesn't refresh live, see [H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)).
+Changes made on the watch's own Settings screen are written back to the DataItem, so the phone shows them, including on an open Watch Settings screen (it updates live).
 
 When server backup is enabled on the phone, settings are saved as `wearConfig` item metadata (debounced 2s after a change made on the phone).
 

@@ -22,7 +22,7 @@ class IconCompositorTest {
 
     @Before
     fun setup() {
-        compositor = IconCompositor()
+        compositor = IconCompositor(IconDiskCache(java.nio.file.Files.createTempDirectory("icons").toFile(), IconDiskCache.DEFAULT_MAX_BYTES))
     }
 
     // --- SVG Rendering Tests ---

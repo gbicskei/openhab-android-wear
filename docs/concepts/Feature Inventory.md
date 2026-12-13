@@ -37,8 +37,10 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | Rollershutter toggle UP/DOWN at 50% | `QuickActionActivity.executeToggle` |
 | Range state formatting with pattern and unit conversion | `formatRangeState`, `QuantityFormatter` |
 | Group state derived from members | `Item.isActive` |
-| Taps disabled while offline (60s) | `TileStateEventSource.isConnected` |
+| Command/toggle taps never gated on liveness; retry with backoff; status dot blinks while sending, "Failed" toast | `routeTileTap`, `CommandRetryPolicy`, `TileActionReceiver` |
 | Dimmed icons until states load | `ItemCache.statesLoaded` |
+| Tile renders from cache first; states refresh in the background | `OpenHabTileService.refreshPageStatesInBackground` |
+| Icon disk cache (raw + composited, ~2 MB LRU, cleared on reload) | `IconDiskCache` |
 | SSE for the current page only, polling fallback | `TileStateEventSource` |
 | Inline state refresh scoped to the current page | `OpenHabRepository.refreshStates` |
 | Warm start from disk | `TileConfigDiskCache`, `ItemCache` |
@@ -61,7 +63,7 @@ See [Watch App](../features/Watch%20App.md).
 | "Setup on Phone" opens the phone app (`/openhab/open-app`) | `MainActivity` |
 | `POST_NOTIFICATIONS` request on launch | `MainActivity` |
 | FCM token re-registration on resume | `FcmRegistrationWorker.scheduleIfNeeded` |
-| Rotary control: bezel, step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
+| Rotary control: bezel (40 px per step, accumulated), step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
 | Color picker: 10 presets, bezel brightness, On/Off, 400ms debounce | `ColorPickerActivity` / `ViewModel` |
 | Roller shutter: Up/Stop/Down, bezel position, 500ms debounce | `RollerShutterActivity` / `ViewModel` |
 | Choice picker: command options (state options fallback), closes after the send completes | `ChoicePickerActivity` / `ViewModel` |
@@ -71,7 +73,7 @@ See [Watch App](../features/Watch%20App.md).
 | Settings: Voice, Notifications, Theme, Debug Mode status; changes written back to the settings DataItem | `SettingsActivity`, `WatchSettingsDataStore.updateSettings` |
 | About: version, user key, config version | `AboutActivity` |
 | ADB credential injection (debug builds only) | `DebugSetupActivity` (`watch/src/debug`) |
-| Grid preview debug screen | `GridPreviewActivity` |
+| Grid preview debug screen (debug builds only) | `GridPreviewActivity` (`watch/src/debug`) |
 | Debug logging, published to the phone in debug mode | `AppLog`, `DebugLogWriter` |
 
 ## Voice
@@ -108,6 +110,7 @@ See [Complications](../features/Complications.md).
 | Tap routing to control screens, read-only → detail | `ComplicationTapActivity` |
 | Fresh-value detail screen | `ComplicationDetailActivity` |
 | Refresh after commands and phone reload | `ComplicationRefresher` |
+| Complication document cached in memory and on disk (dropped on reload); items shared for 30s across complications | `OpenHabRepository.getComplicationConfigs` / `getItemForComplication`, `TtlCache` |
 | Legacy `wearTile` metadata discovery | `OpenHabRepository.getComplicationItems` |
 
 ## Notifications
@@ -178,19 +181,16 @@ None known. The unreachable code listed by the 1.9.10 audit was removed (H16) or
 
 ## Known Issues
 
-Found while documenting; not fixed in code. The issues listed by the 1.9.10 audit are fixed on `fix/handoff-fixes` ([Handoff Index](../handoffs/Handoff%20Index.md)).
+Open after the 1.10.0 fixes (`fix/integration-bundles`). Follow-ups are listed in the [Handoff Index](../handoffs/Handoff%20Index.md#follow-ups).
 
 | Issue | Where |
 |-------|-------|
-| Phone Watch Settings reads the DataItem when it opens and doesn't refresh while open; a phone change made on a stale screen overwrites newer watch-side edits ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsViewModel` (phone) |
-| Phone and watch each write their own `/openhab/watch-settings` item (URI host = writer); both read host-less with `firstOrNull()`, so which item is read is undefined ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)) | `WatchSettingsDataItemClient.read`, `WatchSettingsDataStore.readFromDataItem` |
-| `GridPreviewActivity` (debug grid visualizer) is declared in the main manifest and ships in release builds ([R02 Re-review fix-handoff-fixes](../handoffs/R02%20Re-review%20fix-handoff-fixes.md)) | watch `AndroidManifest.xml` |
-| A permanently failing tile icon is retried every 5s forever, also while the tile isn't visible ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B1) | `OpenHabTileService.onTileResourcesRequest` |
-| Control screens keep their SSE open after the user leaves them (only stopped on destroy) ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B2) | `RotaryControlViewModel`, `ToggleControlActivity` |
-| Tile SSE starts on any tile request in a fresh process (`tileVisible` defaults to true) and keeps reconnecting/polling while Android blocks the cached process's network ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B3, B7) | `TileStateEventSource` |
-| Every state change re-renders the tile with a new resource version; complications fetch the full complication document on every update ([H25 Reduce battery drain](../handoffs/H25%20Reduce%20battery%20drain.md) B4, B5) | `OpenHabTileService`, `OpenHabComplicationService` |
-| Cold tile open: taps (including fixed commands) are disabled until a state refresh succeeds; the refresh blocks the first render; icons are cached in memory only ([H28 Cold tile open and command latency](../handoffs/H28%20Cold%20tile%20open%20and%20command%20latency.md)) | `OpenHabTileService`, `IconResolver`, `IconCompositor` |
-| Rotary crown drops small rotations (no accumulation); decimal commands use the device locale (`22,5`) ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) A) | `RotaryControlViewModel` |
-| `%%` in a pattern is shown literally on complications and tile range values ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) B) | `QuantityFormatter` |
-| Material icons with style suffixes (`-outline`, `-rounded`, `-sharp`) show in the picker but not on the watch or in the phone preview ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) C) | `IconResolver`, `WatchPreview` |
-| Sync to Watch stays disabled without a stored Main Server password ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) E) | `SetupUiState.canSendToWatch` |
+| Tile slots can't hide their label; an empty label falls back to the item label ([H26 Forum bug reports 1.9.10](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) F) | `TileItem.effectiveLabel`, `IconCompositor` |
+| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) ([H26](../handoffs/H26%20Forum%20bug%20reports%201.9.10.md) D) | `IconPickerDialog`, `IconifyIcons` |
+| `ServerSelector` is reset before every non-quick SSE reconnect, re-probing both servers ([H25](../handoffs/H25%20Reduce%20battery%20drain.md) B6) | `TileStateEventSource` |
+| Debug mode stays on until turned off; it publishes the debug log every 2s ([H25](../handoffs/H25%20Reduce%20battery%20drain.md) B6) | `AppLog`, `DebugLogWriter` |
+| Settings sync: with an unknown local node id the watch compares its own echo by content; a phone change is published before the preference stores are written ([R02](../handoffs/R02%20Re-review%20fix-handoff-fixes.md) M6) | `WatchSettingsDataStore.classifyIncoming`, `WearDataLayerListenerService` |
+| Status-dot redraws are gated on `tileVisible`, which stays true on watches without leave events, so background traffic can redraw the tile (bounded) | `OpenHabTileService` |
+| A slow `/rest/events/states` (e.g. behind a buffering proxy) costs up to 4s every 30s before the per-item fallback; the request doesn't send `X-Accel-Buffering: no` | `ItemStatesStream` |
+| Group topics are subscribed only for a slot's primary and state item, not for double-tap, action or nested-group items | `TileStateEventSource.buildTopicFilter` |
+| Remote FCM registration through myopenHAB unverified ([H20](../handoffs/H20%20Verify%20remote%20push%20registration.md)) | `FcmConfigWorker`, `FcmRegistrationWorker` |

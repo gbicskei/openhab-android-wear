@@ -1,7 +1,7 @@
 ---
 title: "R02 Re-review fix/handoff-fixes"
 id: R02
-status: open
+status: partial
 priority: P1
 area: review
 tags: [handoff, review]
@@ -54,7 +54,7 @@ Effects:
 - **A→B→A still fails in practice.** The phone rewrites its own unchanged item, so no `onDataChanged` fires on the watch.
 - **Re-asserts don't fix the phone's copy.** The watch's stale-status re-assert and its 3s re-write only rewrite the watch's own item.
 
-Fix (in [H24 Phone Watch Settings live refresh](H24%20Phone%20Watch%20Settings%20live%20refresh.md)). Add this to H24's required changes:
+Fix (in H24 (done)). Add this to H24's required changes:
 
 1. **Read by node.** The phone reads `wear://<watchNodeId>/openhab/watch-settings` for status and settings. The watch reads `wear://<localNodeId>/…` for its own state and treats the phone's item only as incoming changes.
 2. **Make every phone write a change.** Each phone write carries a `writeNonce` (or `writtenAt`) field, so repeating a value still fires `onDataChanged`.
@@ -119,3 +119,28 @@ Fix:
 1. M2–M6 and the steering include paths, on `fix/handoff-fixes`, as commits prefixed `R02:`. Optionally the nits and `GridPreviewActivity`.
 2. Add M1's points 1–4 to H24 (handoff only, no code).
 3. Build + tests as before; set R02 to `done` with an item → commit table.
+
+## Resolution (bundle P, branch `fix/bundle-p`)
+
+Status stays `open`: bundle P covers M2–M5 and `GridPreviewActivity` (all done below). M6 bullets 2–3 and the nits are outside bundle P and not done.
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| M2 | done | `6056857` | `ThemePickerViewModel` keeps `pendingTheme`; `onCleared()` publishes it via an injected application scope (`@Named("appScope")`). Tests: `ThemePickerViewModelTest` |
+| M3 | done | `e16e429` | `AssistantSetupViewModel.test()`: listener registration, send and await share one 5s timeout; `register()` rethrows `CancellationException`. No unit test: needs the static `Wearable` client |
+| M4 | done | `275640d` | Connection screen: "Synced" only for `SyncResult.Success`; `SyncResult.Error` rendered under the button; button disabled on `watchVersionMismatch`. UI only, no unit test; manual check on phone |
+| M5 | done | `9693956` | `ConnectionTester`: every `execute()` in `testConnection`, `testConfigConnection`, `testGoogleTts`, `fetchOpenHabVersion`, `fetchGoogleVoices`, `checkFcmReady` wrapped in `.use { }`. Tests: `ConnectionTesterResponseTest`. `playTestVoice` is still unclosed (not in R02's list) |
+| GridPreviewActivity | done | `5efeb8e` | Moved to `watch/src/debug` (source and manifest entry); Known Issues row removed |
+
+
+Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests, 0 failures); both apps assembleDebug/assembleRelease build.
+
+Manual checks still needed:
+- M2: change the theme in the picker and leave at once; the watch should get the new theme.
+- M3: with the watch unreachable, open the assistant check; it must stop after about 5s.
+- M4: sync while blocked or failed; the Connection screen must show the error, not "Synced".
+- GridPreviewActivity: not present in a release build of the watch app.
+
+## Status after integration
+
+M1 done in H24 (bundle S); M2–M5, `GridPreviewActivity` done (bundle P); steering include paths done in H21; M6 bullet 1 done in `b5c8e11`. Open: M6 bullets 2–3 and the nits. See the [Handoff Index](Handoff%20Index.md#follow-ups).

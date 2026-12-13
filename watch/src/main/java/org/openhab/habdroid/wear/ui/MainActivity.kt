@@ -105,6 +105,7 @@ fun MainScreen(
 ) {
     val reloadState by viewModel.reloadState.collectAsState()
     val serverOnline by viewModel.serverOnline.collectAsState()
+    val notConfigured by viewModel.notConfigured.collectAsState()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -137,6 +138,15 @@ fun MainScreen(
         ) {
             item {
                 ListHeader { AppLogoHeader(serverOnline = serverOnline) }
+            }
+            if (notConfigured) {
+                item {
+                    Text(
+                        text = "Not set up",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
             }
             item {
                 Button(

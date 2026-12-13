@@ -133,4 +133,47 @@ class QuantityFormatterTest {
         // A unit we don't model, with %unit% → keep the state's unit verbatim
         assertEquals("42 foo", QuantityFormatter.format("42 foo", "%.0f %unit%"))
     }
+
+    // ─── Escaped percent and literal prefix (H26 B) ───
+
+    private fun <T> withLocale(locale: java.util.Locale, block: () -> T): T {
+        val old = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(locale)
+        try { return block() } finally { java.util.Locale.setDefault(old) }
+    }
+
+    @Test
+    fun `escaped percent pattern on unitless state in German`() {
+        withLocale(java.util.Locale.GERMANY) {
+            assertEquals("0,8 %", QuantityFormatter.format("0.8", "%.01f %%"))
+        }
+    }
+
+    @Test
+    fun `escaped percent pattern on unitless state in English`() {
+        withLocale(java.util.Locale.US) {
+            assertEquals("0.8 %", QuantityFormatter.format("0.8", "%.01f %%"))
+        }
+    }
+
+    @Test
+    fun `escaped percent with percent state unit`() {
+        withLocale(java.util.Locale.US) {
+            assertEquals("80 %", QuantityFormatter.format("80 %", "%.0f %%"))
+        }
+    }
+
+    @Test
+    fun `literal prefix is kept`() {
+        withLocale(java.util.Locale.GERMANY) {
+            assertEquals("Ladung 0,8 %", QuantityFormatter.format("0.8", "Ladung %.1f %%"))
+        }
+    }
+
+    @Test
+    fun `literal prefix with unit placeholder`() {
+        withLocale(java.util.Locale.US) {
+            assertEquals("Power 4200 W", QuantityFormatter.format("4200 W", "Power %.0f %unit%"))
+        }
+    }
 }

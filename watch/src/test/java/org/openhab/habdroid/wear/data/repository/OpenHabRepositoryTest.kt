@@ -23,6 +23,7 @@ import org.openhab.habdroid.wear.shared.model.ServerCredentials
 
 class OpenHabRepositoryTest {
 
+    private lateinit var itemStatesStream: org.openhab.habdroid.wear.data.api.ItemStatesStream
     private lateinit var apiService: OpenHabApiService
     private lateinit var credentialStore: CredentialStore
     private lateinit var serverSelector: org.openhab.habdroid.wear.data.api.ServerSelector
@@ -55,6 +56,9 @@ class OpenHabRepositoryTest {
         every { diskCache.load() } returns null
         coEvery { themeStore.getTheme() } returns TileTheme.AMBER
 
+        // Stream unavailable → the per-item fetch path is exercised
+        itemStatesStream = mockk()
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns null
         repository = OpenHabRepository(
             apiService = apiService,
             credentialStore = credentialStore,
@@ -62,7 +66,9 @@ class OpenHabRepositoryTest {
             itemCache = itemCache,
             diskCache = diskCache,
             watchStatusWriter = watchStatusWriter,
-            themeStore = themeStore
+            themeStore = themeStore,
+            iconDiskCache = mockk(relaxed = true),
+            itemStatesStream = itemStatesStream
         )
     }
 
@@ -87,6 +93,17 @@ class OpenHabRepositoryTest {
     )
 
     // --- coldLoad: configVersion gating ---
+
+    @Test
+    fun `ping and coldLoad fail with NotConfigured and make no request when no credentials`() = runTest {
+        every { credentialStore.credentials } returns flowOf(null)
+
+        assertTrue(repository.ping().exceptionOrNull() is NotConfiguredException)
+        assertTrue(repository.getAvailableTileItems().exceptionOrNull() is NotConfiguredException)
+
+        coVerify(exactly = 0) { apiService.getItems(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { apiService.getTileComponents(any()) }
+    }
 
     @Test
     fun `coldLoad uses disk cache when configVersion matches`() = runTest {
@@ -193,6 +210,31 @@ class OpenHabRepositoryTest {
     }
 
     @Test
+    fun `refreshStates uses the states stream and skips per-item fetches`() = runTest {
+        itemCache.put(listOf(
+            TileItem(item = makeItem("Light1", "OFF"), page = "main", slot = 1),
+            TileItem(item = makeItem("Light2", "OFF"), page = "main", slot = 2)
+        ))
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns mapOf("Light1" to "ON", "Light2" to "ON")
+        assertTrue(repository.refreshStates().isSuccess)
+        coVerify(exactly = 0) { apiService.getItem(any(), any()) }
+        assertEquals("ON", itemCache.get()!![0].item.state)
+        assertEquals("ON", itemCache.get()!![1].item.state)
+    }
+    @Test
+    fun `refreshStates fetches only the items the stream missed`() = runTest {
+        itemCache.put(listOf(
+            TileItem(item = makeItem("Light1", "OFF"), page = "main", slot = 1),
+            TileItem(item = makeItem("Light2", "OFF"), page = "main", slot = 2)
+        ))
+        coEvery { itemStatesStream.fetchStates(any(), any()) } returns mapOf("Light1" to "ON")
+        coEvery { apiService.getItem("Light2") } returns makeItem("Light2", "ON")
+        assertTrue(repository.refreshStates().isSuccess)
+        coVerify(exactly = 0) { apiService.getItem("Light1") }
+        coVerify { apiService.getItem("Light2") }
+        assertEquals("ON", itemCache.get()!![1].item.state)
+    }
+    @Test
     fun `refreshStates filters out unknown from neededNames`() = runTest {
         // A nav-only TileItem has item.name = "unknown"
         val items = listOf(
@@ -258,5 +300,61 @@ class OpenHabRepositoryTest {
         repository.refreshStates()
 
         assertEquals("24", itemCache.getExtraItemState("AC_Setpoint"))
+    }
+
+    // --- complication cache (H25 B5) ---
+
+    private fun complicationDoc(item: String) = kotlinx.serialization.json.Json.parseToJsonElement(
+        """{"slots":{"default":[{"config":{"item":"$item","label":"L"}}]}}"""
+    ) as kotlinx.serialization.json.JsonObject
+
+    @Test
+    fun `complication document is fetched once until reload`() = runTest {
+        coEvery { apiService.getComplicationListRaw(any()) } returns complicationDoc("A")
+        every { diskCache.loadComplicationDoc() } returns null
+
+        assertEquals("A", repository.getComplicationConfigs().getOrThrow().single().item)
+        assertEquals("A", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 1) { apiService.getComplicationListRaw(any()) }
+        verify(exactly = 1) { diskCache.saveComplicationDoc(any()) }
+
+        // Reload invalidates memory and disk copies
+        coEvery { apiService.getTileComponents(any()) } returns emptyList()
+        coEvery { apiService.getComplicationListRaw(any()) } returns complicationDoc("B")
+        repository.clearAndReload()
+        verify { diskCache.clearComplicationDoc() }
+        assertEquals("B", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 2) { apiService.getComplicationListRaw(any()) }
+    }
+
+    @Test
+    fun `complication document is read from disk without a request`() = runTest {
+        every { diskCache.loadComplicationDoc() } returns complicationDoc("D").toString()
+
+        assertEquals("D", repository.getComplicationConfigs().getOrThrow().single().item)
+        coVerify(exactly = 0) { apiService.getComplicationListRaw(any()) }
+    }
+
+    @Test
+    fun `complications on the same item fetch it once and failures are not cached`() = runTest {
+        coEvery { apiService.getItem("Temp") } returns makeItem("Temp", "21")
+
+        repository.getItemForComplication("Temp")
+        repository.getItemForComplication("Temp")
+        coVerify(exactly = 1) { apiService.getItem("Temp") }
+
+        coEvery { apiService.getItem("Down") } throws java.io.IOException("offline")
+        assertTrue(repository.getItemForComplication("Down").isFailure)
+        coEvery { apiService.getItem("Down") } returns makeItem("Down", "ON")
+        assertTrue(repository.getItemForComplication("Down").isSuccess)
+    }
+
+    @Test
+    fun `sending a command drops cached complication items`() = runTest {
+        coEvery { apiService.getItem("Light") } returns makeItem("Light", "OFF")
+        repository.getItemForComplication("Light")
+        repository.sendCommand("Light", "ON")
+        repository.getItemForComplication("Light")
+        coVerify(exactly = 2) { apiService.getItem("Light") }
     }
 }

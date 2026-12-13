@@ -23,12 +23,14 @@ class IconResolverTest {
     private lateinit var okHttpClient: OkHttpClient
     private lateinit var plainClient: OkHttpClient
     private lateinit var iconResolver: IconResolver
+    private val diskDir = java.nio.file.Files.createTempDirectory("icons").toFile()
+    private val diskCache = IconDiskCache(diskDir, IconDiskCache.DEFAULT_MAX_BYTES)
 
     @Before
     fun setup() {
         okHttpClient = mockk()
         plainClient = mockk()
-        iconResolver = IconResolver(okHttpClient, plainClient)
+        iconResolver = IconResolver(okHttpClient, plainClient, diskCache)
     }
 
     // --- Source Parsing Tests ---
@@ -111,7 +113,7 @@ class IconResolverTest {
         val svgBytes = "<svg>material</svg>".toByteArray()
         mockHttpResponse(
             plainClient,
-            "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/lock/default/48px.svg",
+            "https://api.iconify.design/material-symbols/lock.svg",
             svgBytes
         )
 
@@ -120,11 +122,44 @@ class IconResolverTest {
     }
 
     @Test
+    fun `resolve fetches material style variant from Iconify`() = runTest {
+        val svgBytes = "<svg>rounded</svg>".toByteArray()
+        mockHttpResponse(plainClient, "https://api.iconify.design/material-symbols/mode-heat-rounded.svg", svgBytes)
+
+        val result = iconResolver.resolve("material:mode-heat-rounded", "ON")
+        assertEquals("<svg>rounded</svg>", String(result!!))
+    }
+
+    @Test
+    fun `resolve falls back to gstatic when Iconify has no material icon`() = runTest {
+        mockHttpResponse(
+            plainClient,
+            "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/legacy_name/default/48px.svg",
+            "<svg>legacy</svg>".toByteArray()
+        )
+        mockHttpError(plainClient, "https://api.iconify.design/material-symbols/legacy-name.svg", 404)
+
+        val result = iconResolver.resolve("material:legacy-name", "ON")
+        assertEquals("<svg>legacy</svg>", String(result!!))
+    }
+
+    @Test
     fun `resolve returns null on HTTP error`() = runTest {
         mockHttpError(okHttpClient, "https://placeholder.openhab.org/icon/missing?format=svg&state=ON", 404)
 
         val result = iconResolver.resolve("missing", "ON")
         assertNull(result)
+    }
+
+    @Test
+    fun `resolve is served from disk after a process restart without network`() = runTest {
+        val svgBytes = "<svg>disk</svg>".toByteArray()
+        mockHttpResponse(plainClient, "https://api.iconify.design/mdi/disk.svg", svgBytes)
+        assertNotNull(iconResolver.resolve("iconify:mdi:disk", "ON"))
+
+        // New resolver = new process: empty memory cache, mocks are strict so any network call fails
+        val restarted = IconResolver(mockk(), mockk(), IconDiskCache(diskDir, IconDiskCache.DEFAULT_MAX_BYTES))
+        assertEquals(String(svgBytes), String(restarted.resolve("iconify:mdi:disk", "ON")!!))
     }
 
     @Test

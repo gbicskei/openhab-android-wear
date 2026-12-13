@@ -61,6 +61,8 @@ Complication tap (`ComplicationTapActivity`): read-only complications open the d
 
 After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
+Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
+
 ### RotaryControl (range / dimmer)
 
 `RotaryControlActivity`, `RotaryControlViewModel`
@@ -69,10 +71,10 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
 - Shows logo, label and the current value in the theme color
 - Edge arc shows `(value − min) / (max − min)`, starting at the bottom and filling clockwise
-- **Bezel/crown**: one full rotation (about 1800 scroll px) covers the whole min–max range; the value is snapped to `step` and clamped
+- **Bezel/crown**: scroll pixels accumulate across events; every 40 px moves the value by one `step` (the remainder carries over), clamped to min–max
 - Min/max/step from `stateDescription`, defaults **0 / 100 / 1**
-- Command sent **500ms** after the last rotation. Whole numbers are sent as integers, others with one decimal
-- Opens instantly from the tile cache (label, icon, value), then refreshes from `GET /rest/items/{name}` and subscribes to SSE (`openhab/items/{name}/statechanged`) for live updates while visible
+- Command sent **500ms** after the last rotation. Whole numbers are sent as integers, others with one decimal and always a `.` separator (locale independent)
+- Opens instantly from the tile cache (label, icon, value), then refreshes from `GET /rest/items/{name}` and subscribes to SSE (`openhab/items/{name}/statechanged`) for live updates only while the activity is started and the watch is not in ambient mode (`ControlLiveGate`)
 - Value format: `stateDescription.pattern` when present (`%unit%` resolved from the item type: °C, %, °, W, kWh, hPa, km/h, m), otherwise `%` for Dimmer/Rollershutter and `°C` for `Number:Temperature`
 
 ### ColorPicker (Color items)
@@ -118,7 +120,7 @@ After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 - Label, current value (server-formatted `transformedState`, falling back to On/Off/Open/Closed), and a 52dp power toggle button
 - `ON` or `OPEN` counts as on; the value is highlighted in the theme color when on
 - Tap sends `ON`/`OFF`; the screen closes once the send has completed. On failure it stays open with the error and restores the previous state, unless a newer state arrived via SSE meanwhile
-- Live updates via SSE while visible
+- Live updates via SSE only while the activity is started and not ambient (`ControlLiveGate`)
 
 ## Settings
 
@@ -173,7 +175,7 @@ The watch writes status fields back to the same DataItem: `configTimestamp`, `sc
 
 Sent separately in the connection payload (`PATH_CONNECTION`): credentials, local server, device name, `bindingInstalled`, and the Google TTS API key.
 
-Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores. Note: the phone's Watch Settings screen reads the DataItem when it opens and doesn't refresh while open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)).
+Watch-side changes (Settings › Voice / Notifications, theme, debug) are written back to the same DataItem, so the phone shows them. On startup the watch publishes the settings from its preference stores.  The phone's Watch Settings screen updates live while open.
 
 ## Theme Picker (Tile Long-Press)
 
@@ -216,7 +218,7 @@ It saves `serverUrl`/`username`/`password` and finishes. With no `url` it logs a
 
 ### GridPreviewActivity
 
-Debug view of the concentric reference grid:
+Debug view of the concentric reference grid (`debug` source set, debug builds only):
 
 ```bash
 adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity

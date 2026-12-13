@@ -1,7 +1,7 @@
 ---
 title: "H26 Forum bug reports 1.9.10"
 id: H26
-status: open
+status: partial
 priority: P1
 area: watch + phone
 tags: [handoff, bugs]
@@ -149,9 +149,9 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 ## Acceptance criteria
 - [ ] A: slow crown turns move one step per detent; no jumps; commands contain `.` in a German locale
 - [ ] B: `%.01f %%` renders `0,8 %` (de) on complications, the tile and the picker
-- [ ] C: a Material icon with a style suffix renders on the watch and in the phone preview
+- [x] C: a Material icon with a style suffix renders on the watch and in the phone preview
 - [ ] D: failed icon loads show a placeholder and are logged; the query is URL-encoded; the root cause is recorded
-- [ ] E: Sync to Watch is enabled with a Main Server URL and no password
+- [x] E: Sync to Watch is enabled with a Main Server URL and no password
 - [ ] F: `hideLabel` works end to end; no visible "unknown"
 - [ ] Build and unit tests pass
 
@@ -161,3 +161,36 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 
 ## Docs to update
 - [Watch App: RotaryControl (range / dimmer)](../features/Watch%20App.md#rotarycontrol-range--dimmer), [Complications: Value Formatting](../features/Complications.md#value-formatting), [Icons: Icon Resolution](../reference/Icons.md#icon-resolution), [Phone Companion: Icon Picker](../features/Phone%20Companion.md#icon-picker), [Phone Companion: Home](../features/Phone%20Companion.md#home), [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields)
+
+## Resolution (bundle C, branch `fix/bundle-c`)
+This handoff stays `open`: C, D, E belong to bundle P, and F is skipped.
+| Item | State | Commit |
+|------|-------|--------|
+| A rotary crown and command locale | done | `bc1c9ee` |
+| B `%%` in patterns | done | `b1648ca` |
+| F slot label (`hideLabel`) | skipped | none |
+- **A:** crown pixels accumulate (40 px per step) and commands use `Locale.ROOT`. Optional haptics and arc drag not done. Tests: accumulation, `stepsFor`, German-locale command (`RotaryControlViewModelTest`). Manual: check slow, medium and fast crown turns on the watch, and a decimal step item with the watch set to German.
+- **B:** `%%` is unescaped and the literal prefix is kept. Tests: 5 new `QuantityFormatterTest` cases (de/en, `%` state unit, prefix). Manual: check a complication with the pattern `%.01f %%` on the watch.
+- **F skipped:** it needs bundle T's icon disk cache on master, which isn't merged (master is at `32429de`). Do it after T merges.
+
+## Resolution (bundle P: C, D, E on `fix/bundle-p`)
+
+A, B and F belong to bundle C (not touched here), so the status stays `open` until that bundle lands. Per item: A, B, F open (bundle C); C, D, E as below.
+
+| Item | Status | Commit | Summary |
+|------|--------|--------|---------|
+| C | done | `7dcd7b3` | Watch `IconResolver`, `WatchPreview` and `ComplicationEditorScreen` load `material:{name}` from Iconify (`material-symbols`), the picker's source. The watch falls back to gstatic for names Iconify doesn't know. Stored format unchanged. Tests: `IconResolverTest` (style variant URL, gstatic fallback) |
+| D | done except root cause | `116f11a` | One Iconify batch request per result page (`IconifyIcons.fetchBatch`), SVGs rendered locally, per-icon URL as fallback; first-letter placeholder and a log line with the HTTP status on failure; query URL-encoded. Tests: `IconifyIconsTest`. **Root cause not recorded yet**: needs a phone log (tags `IconPicker`, `IconifyIcons`) after a few searches |
+| E | done | `3ebfac6` | `canSendToWatch` needs a saved Main Server URL (`hasStoredServerUrl`) or a successful test, not a password. Home shows the reason under a disabled button. Tests: `CanSendToWatchTest` |
+
+Manual checks still needed:
+
+- C: pick a Material icon with `-rounded`/`-sharp`/`-outline`, sync, and check the tile on the watch and the phone preview.
+- D: run 3+ searches in the picker; icons should render. If any stay as letters, send the `IconPicker`/`IconifyIcons` log lines so the cause can be recorded here.
+- E: with a Main Server without a password, restart the phone app; Sync to Watch should be enabled without pressing Test Connection.
+
+Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` green (531 tests, 0 failures); both apps assembleDebug/assembleRelease build.
+
+## Status after integration
+
+Merged with bundles T, C, S and P on `fix/integration-bundles`. Done: A, B (bundle C), C, D code, E (bundle P). Open: F (`hideLabel`, unblocked now that bundle T's icon disk cache is merged) and D's root cause (needs a phone log). See the [Handoff Index](Handoff%20Index.md#follow-ups).

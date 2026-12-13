@@ -158,12 +158,6 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />
 
-        <!-- Debug: grid preview -->
-        <activity
-            android:name=".ui.GridPreviewActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.DeviceDefault" />
-
         <!-- Speak Display Activity (shows message text during TTS/audio playback) -->
         <activity
             android:name=".notification.SpeakDisplayActivity"

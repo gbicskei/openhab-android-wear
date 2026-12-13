@@ -115,19 +115,31 @@ Nav slots don't need a backing item. If you want a state source, a `WT_` (Wear T
 
 ### Live vs. offline
 
-The tile is "live" when `TileStateEventSource.isConnected` is true: an SSE event, SSE open, or successful poll/refresh within the last 60s. When not live, all slot buttons (including nav buttons) get a no-op clickable and the dot is red. Mic and back still work.
+The status dot next to the logo shows two independent things:
+
+| Dot | Meaning |
+|-----|---------|
+| Green | The tile's SSE stream is open (`TileStateEventSource.sseConnected`) |
+| Red | No SSE stream: not started yet, paused because the platform blocked the network, ended by a live-window rule, failed, or polling instead |
+| Blinking (either colour) | A request to the openHAB server is running (`ServerActivityTracker`): command, state refresh (batch stream and per-item), config load, icon from the server, SSE connect attempt. Shown for at least 1s so a fast request is visible. Where the renderer can't animate (schema < 1.200, or animations off) the dot is dimmed instead |
+
+Every change of either redraws the tile (coalesced to one update per 300ms), but only while the tile is on screen. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
+
+On the tested Galaxy Watch the platform blocks the app's network about 10s after the last tap (the process becomes *cached*), so the SSE stream and the green dot usually last only that long after an interaction; the tile keeps showing the last fetched states.
 
 Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), every item icon renders INACTIVE (dimmed).
 
 ### Render cycle
 
-1. `onTileEnterEvent` → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
-2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). If states are stale, refreshes them inline, scoped to the current page's items.
-3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails, a self-update is scheduled after 5s.
+1. `onTileEnterEvent` or a batched `onRecentInteractionEventsAsync` ENTER (the platform sends one, the other or both; both feed the same handler) → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
+2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). Returns at once with the cached states (dimmed while `statesLoaded` is false). If states are stale, a background refresh scoped to the current page's items starts and calls `requestUpdate` when it's done; the render never waits for it.
+3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails and the tile is visible, a self-update is scheduled with backoff (5s, 30s, 120s, then stop until the next enter, page change or reload; see [Icons: Rendering Pipeline](Icons.md#rendering-pipeline)).
 4. SSE state change → cache update → `requestUpdate`.
-5. `onTileLeaveEvent` → stops SSE, resets page to main.
+5. `onTileLeaveEvent` or batched LEAVE → stops SSE, resets page to main.
 
-The tile timeline sets a 30s freshness interval. The resource version is a timestamp, renewed on every `onTileRequest`.
+Safety stops (`LiveWindowPolicy`, checked every 5s while SSE/polling runs), so a missed leave can't keep the radio busy: screen off (`PowerManager.isInteractive`), no tile request or interaction for 60s, or a hard maximum of 10 minutes per session. After a stop, background tile requests don't restart SSE; the next tile enter does.
+
+The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter events drive updates. SSE-triggered `requestUpdate` calls are coalesced to at most one per 2s (`UpdateCoalescer`, with a trailing run so the last change is shown). The resource version is a hash of what the icons depend on: per-slot icon ref, icon state, label, state text (and the item state for openHAB classic icons), theme, whether states are loaded, and the icon retry counter (`TileResourceVersion`). When nothing changed, the renderer skips the resources request.
 
 ### SSE scoping per page
 
@@ -138,10 +150,25 @@ The tile timeline sets a 30s freshness interval. The resource version is a times
 | Event timeout (no ALIVE/event) | 30s → reconnect + background refresh |
 | Reconnect delay | 1s |
 | Quick failure | connection dies within 10s |
-| Polling fallback | after 3 consecutive quick failures; first poll immediately, then every 15s; returns to SSE after one successful poll |
+| Polling fallback | after 3 consecutive quick failures; first poll immediately, then after 15s, 30s, 60s (stays at 60s); polls only the watched set (current page); returns to SSE after one successful poll |
+| Live window | tile must be visible and inside the safety limits above. `tileVisible` defaults to false; the enter event sets it, and so does an *implicit enter*: a request from the platform or a tap while the screen is on and no session runs (some devices, e.g. a Galaxy Watch on Wear OS 5, never deliver enter/leave events to the tile). A tap after the 60s idle stop therefore re-arms the session. Requests the tile makes itself (SSE updates, icon retry) neither start a session nor extend the 60s idle limit |
+| Blocked network | `ConnectivityManager` default-network callback: on `onBlockedStatusChanged(blocked = true)` or `onLost`, SSE/polling pauses (debug log "network blocked — paused") and resumes when the network is available again |
+| Network handover | While live, a change of the default network (`NetworkChangeTracker`: a different network, or the same one after `onLost`) drops pooled connections, restarts the live SSE and makes the tile cancel its in-flight state refresh and retry it at once on the new network, instead of waiting for the timeouts |
+| HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
+| Batch states | `/rest/events/states` for the current page; on failure the per-item fetch is used. It's skipped for 10 min only when the server doesn't support it (404/405/501, or no `ready` event); after a timeout or network error only for 30s |
+| Watched set | real item names of the current page (display, command, double-tap items, group members); navigation-button placeholders are left out. After a tap, only these items are refreshed |
+| Group state | A group's own state change arrives on `openhab/items/{group}/{member}/statechanged` (`GroupItemStateChangedEvent`), so the SSE filter also subscribes `openhab/items/{group}/*/statechanged` for groups and applies the payload to the group. Control screens subscribe the same way |
 | SSE connect timeout | 10s, `CachingDns` |
 
-After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched individually. Polling and post-command refreshes fetch states for all cached tile items.
+### Fetching states (`refreshStates`)
+`OpenHabRepository.refreshStates` fetches the visible page's states in two steps:
+
+1. **One connection** (`ItemStatesStream`): `GET /rest/events/states` (SSE), read the `ready` event (data = connection id), then `POST /rest/events/states/{connectionId}` with the item names (page items plus group members) as a JSON array. The server sends their current states right away; the read ends when all names arrived or nothing new comes for 0.8s, with a 4s budget in total. If the stream fails (e.g. a server without it), it is skipped for 10 minutes.
+2. **Per-item fallback** for names the stream didn't answer (or when it is unavailable): `GET /rest/items/{name}` with concurrency 6 for a page refresh (3 for a refresh of all items), a 5s timeout per call and one retry.
+
+The tile's own live SSE (`/rest/events` with topic filter, above) is unchanged; the stream above is a short-lived request/response for the initial and reconnect states only. Verify the stream on your openHAB 5.x server with a debug log: `ItemStatesStream: stream: N/M states in …ms`.
+
+After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched individually. Polling fetches the watched set; post-command refreshes fetch states for all cached tile items. Control screens have their own SSE (`OpenHabRepository.observeItemState`); `TileStateEventSource` is the tile's only, and has no ref counting.
 
 ## Tap behavior
 
@@ -155,13 +182,15 @@ See [Configuration Schema: Tap action routing (watch-side)](Configuration%20Sche
 
 ![confirmation](../attachments/confirmation.png)
 
+While `TileActionReceiver` sends, the status dot blinks; only a failure shows a toast ("Failed"). A command that fails with a connectivity error (`IOException`) is retried after 1s, 2s, 4s, 8s and abandoned once the next retry would start more than 15s after the first attempt (`CommandRetryPolicy`); HTTP errors aren't retried. A toggle on a stale tile (states invalidated by the last enter) fetches the item first with a 3s timeout and falls back to the cached state, then to `ON`.
+
 After a command from `TileActionReceiver`, the cache is updated optimistically (Dimmer `ON`/`OFF` stored as `100`/`0`), then after 500ms all states are refreshed and the tile is updated.
 
 ## Caching
 
 | Layer | Class | Behavior |
 |-------|-------|----------|
-| Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the inline refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
+| Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the dimmed render and the background refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
 | Disk | `TileConfigDiskCache` | `tile_config_cache.json` + `tile_config_version.txt` in `filesDir`. Loaded on process restart (warm start) before any network call. States from disk are treated as stale. |
 | Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load (not used for rendering). |
 
@@ -207,4 +236,4 @@ Security page (layout: 3):
 - Mic button only on main; back button on every sub-page.
 
 ## Debug tools
-`GridPreviewActivity` is a 3×3 grid visualizer for layout work (`adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity`). It is declared in the main manifest, so it ships in release builds too.
+`GridPreviewActivity` is a 3×3 grid visualizer for layout work (`adb shell am start -n org.openhab.habdroid.wear/.ui.GridPreviewActivity`). It lives in the `debug` source set and exists only in debug builds.

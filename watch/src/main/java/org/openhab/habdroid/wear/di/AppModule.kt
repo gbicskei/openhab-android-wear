@@ -10,6 +10,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -42,6 +45,12 @@ private val Context.notificationDataStore: DataStore<Preferences> by preferences
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+
+    /** Process-lifetime scope for work that must outlive a screen or ViewModel. */
+    @Provides
+    @Singleton
+    @Named("appScope")
+    fun provideAppScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Provides
     @Singleton
@@ -170,9 +179,15 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuthInterceptor, cachingDns: CachingDns): OkHttpClient {
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        cachingDns: CachingDns,
+        serverActivityTracker: org.openhab.habdroid.wear.data.api.ServerActivityTracker
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .dns(cachingDns)
+            // First, so the busy state covers the whole request including server selection
+            .addInterceptor(org.openhab.habdroid.wear.data.api.ServerActivityInterceptor(serverActivityTracker))
             .addInterceptor(authInterceptor)
             .apply {
                 if (BuildConfig.DEBUG) {

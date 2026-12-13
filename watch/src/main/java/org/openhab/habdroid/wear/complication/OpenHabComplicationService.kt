@@ -58,7 +58,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
         }
 
         // 3. Fetch item state from server
-        val itemResult = repository.getItem(itemName)
+        val itemResult = repository.getItemForComplication(itemName)
         val item = itemResult.getOrNull()
         if (item == null) {
             val error = itemResult.exceptionOrNull()

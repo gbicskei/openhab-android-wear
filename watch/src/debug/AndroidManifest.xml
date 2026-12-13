@@ -8,5 +8,11 @@
             android:exported="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />
+
+        <!-- Debug only: 3x3 grid visualizer -->
+        <activity
+            android:name=".ui.GridPreviewActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault" />
     </application>
 </manifest>

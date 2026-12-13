@@ -41,7 +41,7 @@ Deep links from the watch (`PhoneWearListenerService`):
   - **Watch Settings**. Enabled when a watch is connected.
   - **Debug Log**. Shown only when debug mode is on.
 
-**Sync to Watch** sends the full `ConnectionPayload` with `triggerReload = true`, so the watch clears its cache, reloads tile config and refreshes complications. It shows "Credentials & tile config synced" or the error. It is disabled when no watch is found, wearOH isn't installed on the watch, the versions mismatch, a send is running, or no main-server password is stored and no test has succeeded.
+**Sync to Watch** sends the full `ConnectionPayload` with `triggerReload = true`, so the watch clears its cache, reloads tile config and refreshes complications. It shows "Credentials & tile config synced" or the error. It is disabled when no watch is found, wearOH isn't installed on the watch, the versions mismatch, a send is running, or no Main Server URL is saved and no test has succeeded (a password is not required). When disabled for a reason other than a running send, the reason is shown under the button: "Connect a watch", "Install wearOH on the watch", "Update the watch app" or "Configure the server".
 
 ## Connection (Setup & Connection Test)
 
@@ -96,10 +96,12 @@ The same picker (Item tab only) is used for Action Item, State Item and Double T
 | Source | Stored as | Fetched from |
 |--------|-----------|--------------|
 | MDI | `iconify:mdi:{name}` | Iconify (`api.iconify.design`) |
-| Material | `material:{name}` | Iconify (`material-symbols`) in the picker; the watch preview loads it from Google Fonts |
+| Material | `material:{name}` | Iconify (`material-symbols`) in the picker, the preview and the watch |
 | openHAB | `{name}` | Config Server `/icon/{name}?format=svg` (fixed built-in list) |
 
-Search needs 2+ characters, is debounced 400 ms and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).
+Search needs 2+ characters, is debounced 400 ms (the query is URL-encoded) and returns up to 60 Iconify results. See [Icons](../reference/Icons.md).
+
+MDI and Material result pages load in one Iconify batch request (`/{prefix}.json?icons=a,b,c`); the SVGs are built from the returned bodies and rendered locally. Icons the batch doesn't return (aliases with rotate/flip, or a failed batch) fall back to the per-icon URL. A failed load shows the first letter instead of a blank box and is logged with the HTTP status (tag `IconPicker`, batch/search failures under `IconifyIcons`).
 
 ### Slot Config Sheet
 
@@ -136,7 +138,7 @@ Migration helper: reads items with `wearTile` metadata (`/rest/items?metadata=we
 
 ## Watch Settings
 
-`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the locally cached DataItem when the screen opens; it doesn't refresh while open, so watch-side edits made meanwhile show on the next open ([H24 Phone Watch Settings live refresh](../handoffs/H24%20Phone%20Watch%20Settings%20live%20refresh.md)). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
+`ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the watch's locally cached DataItem when the screen opens, and watch-side edits made while it is open appear at once (a DataClient listener in the ViewModel; a phone edit changes one field on top of the latest watch state). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
 
 Overview cards: **Voice**, **Notifications**, **Theme**, **Misc**.
 
@@ -164,6 +166,7 @@ A failed request (watch drops mid-check) shows "Test failed: …" instead of cra
 `ui/debug/DebugLogScreen.kt` + `DebugLogViewModel`. Reached from the home card when debug mode is on.
 
 - **Sources**: phone `AppLog` (warnings/errors always; debug/info only in debug mode) and watch entries from the DataItem `/openhab/debug_log`. The watch publishes warnings and errors immediately and debug/info debounced (2 s), only while debug mode is on. Uncaught watch exceptions are logged as `CRASH`. `DebugLogReader` listens from app start (`PhoneCompanionApp` injects it eagerly) and merges entries, de-duplicated by timestamp + tag + message.
+- **Battery hint**: a line above the filter field reminds that watch debug mode costs battery (it captures every log line and publishes it every 2 s), so testers switch it off after reporting.
 - **Retention**: in-memory ring buffer of 15 minutes / 5000 entries (`DebugLog`). The phone persists 24 hours to `files/debug_log.json` (`DebugLogPersistence`).
 - **UI**: filter by tag or message, entries tinted by level with watch/phone icon, tap to expand stack traces, 50 entries per page (more load when scrolling to the top), auto-scroll while at the bottom.
 - **Actions**: Pause/Resume, **Export** (share sheet with a header: phone/watch versions, watch screen width, theme and config version, server URLs, auth type, "watch uses config server", user key, device name, binding status, Google TTS configured/not; no passwords or tokens), **Clear** (also deletes the watch DataItem).

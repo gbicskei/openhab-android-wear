@@ -47,13 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import coil.network.HttpException
 import coil.request.ImageRequest
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.URL
-
+import org.openhab.habdroid.wear.phone.util.AppLog
 /**
  * Icon picker bottom sheet with search and source selector.
  *
@@ -92,7 +89,7 @@ fun IconPickerDialog(
                 if (searchQuery.length >= 2) {
                     isSearching = true
                     delay(400)
-                    searchResults = searchIconify(searchQuery, "mdi")
+                    searchResults = IconifyIcons.search(searchQuery, "mdi")
                     isSearching = false
                 } else if (searchQuery.isEmpty()) {
                     searchResults = DEFAULT_MDI_ICONS
@@ -103,7 +100,7 @@ fun IconPickerDialog(
                 if (searchQuery.length >= 2) {
                     isSearching = true
                     delay(400)
-                    searchResults = searchIconify(searchQuery, "material-symbols")
+                    searchResults = IconifyIcons.search(searchQuery, "material-symbols")
                     isSearching = false
                 } else if (searchQuery.isEmpty()) {
                     searchResults = DEFAULT_MATERIAL_ICONS
@@ -117,6 +114,15 @@ fun IconPickerDialog(
                 isSearching = false
             }
         }
+    }
+
+    // One batch request per result page instead of one request per icon (H26 D).
+    // Keyed by "{prefix}:{name}"; null while the page is loading.
+    var iconSvgs by remember { mutableStateOf<Map<String, ByteArray>?>(null) }
+    LaunchedEffect(searchResults, selectedSource) {
+        val prefix = selectedSource.iconifyPrefix ?: return@LaunchedEffect
+        iconSvgs = null
+        iconSvgs = IconifyIcons.fetchBatch(prefix, searchResults).mapKeys { "$prefix:${it.key}" }
     }
 
     // Load defaults on first open
@@ -217,6 +223,7 @@ fun IconPickerDialog(
                         source = selectedSource,
                         iconBaseUrl = iconBaseUrl,
                         iconAuthHeader = iconAuthHeader,
+                        iconSvgs = iconSvgs,
                         onSelect = { iconName ->
                             val formatted = when (selectedSource) {
                                 IconSource.MDI -> "iconify:mdi:$iconName"
@@ -238,6 +245,7 @@ private fun IconGrid(
     source: IconSource,
     iconBaseUrl: String?,
     iconAuthHeader: String?,
+    iconSvgs: Map<String, ByteArray>?,
     onSelect: (String) -> Unit
 ) {
     LazyVerticalGrid(
@@ -247,21 +255,20 @@ private fun IconGrid(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         items(icons) { iconName ->
-            val (url, needsAuth) = when (source) {
-                IconSource.MDI -> {
-                    "https://api.iconify.design/mdi/$iconName.svg" to false
-                }
-                IconSource.MATERIAL -> {
-                    "https://api.iconify.design/material-symbols/$iconName.svg" to false
-                }
-                IconSource.OPENHAB -> {
+            val prefix = source.iconifyPrefix
+            // Iconify: batch bytes when available, per-icon URL if the batch missed it or failed
+            val (data, needsAuth) = when {
+                prefix != null && iconSvgs == null -> null to false
+                prefix != null -> (iconSvgs?.get("$prefix:$iconName") ?: IconifyIcons.iconUrl(prefix, iconName)) to false
+                else -> {
                     val u = if (iconBaseUrl != null) "${iconBaseUrl.trimEnd('/')}/icon/$iconName?format=svg" else null
                     u to true
                 }
             }
 
             IconCell(
-                iconUrl = url,
+                iconData = data,
+                cacheKey = "${prefix ?: "oh"}:$iconName",
                 label = iconName.replace("-", " ").replace("_", " "),
                 needsAuth = needsAuth,
                 authHeader = iconAuthHeader,
@@ -273,7 +280,8 @@ private fun IconGrid(
 
 @Composable
 private fun IconCell(
-    iconUrl: String?,
+    iconData: Any?,
+    cacheKey: String,
     label: String,
     needsAuth: Boolean,
     authHeader: String?,
@@ -287,11 +295,17 @@ private fun IconCell(
             .padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (iconUrl != null) {
+        var failed by remember(iconData) { mutableStateOf(false) }
+        if (iconData != null && !failed) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(iconUrl)
+                    .data(iconData)
+                    .memoryCacheKey(cacheKey)
                     .decoderFactory(SvgDecoder.Factory())
+                    .listener(onError = { _, result ->
+                        val status = (result.throwable as? HttpException)?.response?.code
+                        AppLog.w(TAG, "Icon load failed: $cacheKey (HTTP ${status ?: "-"})", result.throwable)
+                    })
                     .crossfade(true)
                     .apply {
                         if (needsAuth && authHeader != null) {
@@ -301,7 +315,8 @@ private fun IconCell(
                     .build(),
                 contentDescription = label,
                 modifier = Modifier.size(36.dp),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                onError = { failed = true }
             )
         } else {
             Box(
@@ -327,28 +342,13 @@ private fun IconCell(
     }
 }
 
-private enum class IconSource { MDI, MATERIAL, OPENHAB }
+private const val TAG = "IconPicker"
 
-/**
- * Search icons via Iconify API.
- * @param query Search term
- * @param prefix Icon set prefix ("mdi" or "material-symbols")
- * @return List of icon names without the prefix
- */
-private suspend fun searchIconify(query: String, prefix: String): List<String> = withContext(Dispatchers.IO) {
-    try {
-        val url = "https://api.iconify.design/search?query=$query&prefix=$prefix&limit=60"
-        val response = URL(url).readText()
-        val json = JSONObject(response)
-        val icons = json.optJSONArray("icons") ?: return@withContext emptyList()
-        (0 until icons.length()).map { i ->
-            icons.getString(i).removePrefix("$prefix:")
-        }
-    } catch (_: Exception) {
-        emptyList()
-    }
+private enum class IconSource(val iconifyPrefix: String?) {
+    MDI("mdi"),
+    MATERIAL("material-symbols"),
+    OPENHAB(null)
 }
-
 /** Popular MDI icons shown by default */
 private val DEFAULT_MDI_ICONS = listOf(
     "lightbulb", "lightbulb-group", "lightbulb-outline",
