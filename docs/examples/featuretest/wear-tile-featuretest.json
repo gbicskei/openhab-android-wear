@@ -1,0 +1,1331 @@
+[
+  {
+    "uid": "main",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Main",
+      "layout": 7.0,
+      "configVersion": 1.0,
+      "theme": "",
+      "pageOrder": "main,controls,doubletap,more,secure,layouts,l1,l2,l3,l4,l5"
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Light1",
+            "label": "Light",
+            "icon": "light",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Dimmer1",
+            "label": "Dimmer",
+            "icon": "slider",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Color1",
+            "label": "Color",
+            "icon": "colorlight",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Shutter1",
+            "label": "Blinds",
+            "icon": "blinds",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": true,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:controls",
+            "label": "Controls",
+            "icon": "iconify:mdi:tune",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 6.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:doubletap",
+            "label": "Dbl tap",
+            "icon": "iconify:mdi:gesture-double-tap",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 7.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:more",
+            "label": "More",
+            "icon": "iconify:mdi:dots-horizontal",
+            "stateDisplay": "none"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "controls",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Controls",
+      "layout": 7.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Scene",
+            "label": "Scene",
+            "icon": "iconify:mdi:palette",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_OptSwitch",
+            "label": "Opt toggle",
+            "icon": "switch",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Setpoint",
+            "label": "Setpoint",
+            "icon": "heating",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Temp",
+            "label": "Temp",
+            "icon": "temperature",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_GroupDimmer",
+            "label": "Grp dim",
+            "icon": "slider",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 6.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_AllLights",
+            "label": "All lights",
+            "icon": "light",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 7.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Door",
+            "label": "Door",
+            "icon": "door",
+            "stateDisplay": "value"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "doubletap",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Double tap",
+      "layout": 7.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_ACPower",
+            "label": "AC",
+            "icon": "iconify:mdi:air-conditioner",
+            "action": "toggle",
+            "stateDisplay": "color",
+            "doubleTapItem": "FT_ACSetpoint",
+            "doubleTapStateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": true,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Dimmer2",
+            "label": "Comp auto",
+            "icon": "slider",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": true,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Dimmer3",
+            "label": "Comp tgl",
+            "icon": "slider",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": true,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_DimmerOpt",
+            "label": "Comp opt",
+            "icon": "slider",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": true,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Color2",
+            "label": "Comp col",
+            "icon": "colorlight",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 6.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": true,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Shutter2",
+            "label": "Comp shut",
+            "icon": "blinds",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 7.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": true,
+            "invertState": false,
+            "item": "FT_Light2",
+            "label": "DT cmd",
+            "icon": "light",
+            "action": "toggle",
+            "stateDisplay": "color",
+            "doubleTapItem": "FT_Scene",
+            "doubleTapAction": "command",
+            "doubleTapCommand": "Party",
+            "doubleTapStateDisplay": "value"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "more",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "More",
+      "layout": 7.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": true,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": true,
+            "item": "FT_Gate",
+            "label": "Gate",
+            "icon": "iconify:mdi:gate",
+            "action": "command",
+            "actionCommand": "ON",
+            "stateItem": "FT_GateState",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": true,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Lock",
+            "label": "Lock",
+            "icon": "material:lock",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Trigger",
+            "label": "Run",
+            "icon": "iconify:mdi:play",
+            "action": "command",
+            "actionCommand": "run",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Light1",
+            "label": "Light 2nd",
+            "icon": "iconify:mdi:lightbulb-outline",
+            "action": "toggle",
+            "stateDisplay": "none"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": true,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:layouts",
+            "label": "Layouts",
+            "icon": "iconify:mdi:view-grid",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 6.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:layouts",
+            "label": "Same tgt",
+            "icon": "material:apps",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 7.0,
+            "actionConfirmation": true,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:secure",
+            "label": "Secure",
+            "icon": "iconify:mdi:shield-lock",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "secure",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Secure",
+      "layout": 2.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": true,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Siren",
+            "label": "Siren",
+            "icon": "siren",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Missing",
+            "label": "Missing",
+            "icon": "iconify:mdi:help-circle",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "layouts",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layouts",
+      "layout": 6.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:l1",
+            "label": "L1",
+            "icon": "iconify:mdi:numeric-1-box",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:l2",
+            "label": "L2",
+            "icon": "iconify:mdi:numeric-2-box",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:l3",
+            "label": "L3",
+            "icon": "iconify:mdi:numeric-3-box",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:l4",
+            "label": "L4",
+            "icon": "iconify:mdi:numeric-4-box",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "action": "page:l5",
+            "label": "L5",
+            "icon": "iconify:mdi:numeric-5-box",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 6.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Window",
+            "label": "Window",
+            "icon": "window",
+            "stateDisplay": "value"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "l1",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layout 1",
+      "layout": 1.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw1",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "l2",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layout 2",
+      "layout": 2.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw1",
+            "label": "",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw2",
+            "label": "Iconify",
+            "icon": "iconify:mdi:lamp",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "l3",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layout 3",
+      "layout": 3.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw1",
+            "label": "S1",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw2",
+            "label": "S2",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw3",
+            "label": "S3",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw4",
+            "label": "Hidden",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "l4",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layout 4",
+      "layout": 4.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw1",
+            "label": "Material",
+            "icon": "material:lightbulb",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw2",
+            "label": "None",
+            "action": "toggle",
+            "stateDisplay": "none"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw3",
+            "label": "Value",
+            "action": "toggle",
+            "stateDisplay": "value"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": true,
+            "item": "FT_Sw4",
+            "label": "Inverted",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "l5",
+    "component": "wear:tile-page",
+    "config": {
+      "label": "Layout 5",
+      "layout": 5.0,
+      "configVersion": 0.0
+    },
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 1.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw1",
+            "label": "S1",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 2.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw2",
+            "label": "S2",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 3.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw3",
+            "label": "S3",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 4.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw4",
+            "label": "S4",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        },
+        {
+          "component": "wear:tile-slot",
+          "config": {
+            "position": 5.0,
+            "actionConfirmation": false,
+            "aggregateState": false,
+            "complementAction": false,
+            "doubleTapConfirmation": false,
+            "invertState": false,
+            "item": "FT_Sw5",
+            "label": "S5",
+            "action": "toggle",
+            "stateDisplay": "color"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "uid": "complications",
+    "component": "wear:complication-list",
+    "config": {},
+    "tags": [],
+    "props": {
+      "parameters": [],
+      "parameterGroups": []
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 1.0,
+            "item": "FT_Outdoor",
+            "label": "Outside",
+            "icon": "iconify:mdi:thermometer",
+            "shortText": {
+              "title": "Out",
+              "text": "%.0f°"
+            },
+            "longText": {
+              "title": "Outside",
+              "text": "%.1f °C"
+            },
+            "rangedValue": {
+              "title": "Out",
+              "text": "%.0f",
+              "min": -20.0,
+              "max": 40.0
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:thermometer"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "RANGED_VALUE",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 2.0,
+            "item": "FT_Power",
+            "label": "Solar",
+            "icon": "iconify:mdi:solar-power",
+            "shortText": {
+              "title": "Sol",
+              "text": "%.1fkW"
+            },
+            "longText": {
+              "title": "Solar",
+              "text": "%.1f kW"
+            },
+            "rangedValue": {
+              "title": "Sol",
+              "text": "%.1f kW",
+              "min": 0.0,
+              "max": 10000.0
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:solar-power"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "RANGED_VALUE",
+              "MONOCHROMATIC_IMAGE"
+            ],
+            "readOnly": true
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 3.0,
+            "item": "FT_Battery",
+            "label": "Battery",
+            "icon": "iconify:mdi:battery",
+            "shortText": {
+              "title": "Bat",
+              "text": "%.1f %%"
+            },
+            "longText": {
+              "title": "Battery",
+              "text": "Ladung %.1f %%"
+            },
+            "rangedValue": {
+              "title": "Bat",
+              "text": "%.0f",
+              "min": 0.0,
+              "max": 100.0
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:battery"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "RANGED_VALUE",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 4.0,
+            "item": "FT_Light1",
+            "label": "Light",
+            "icon": "iconify:mdi:lightbulb",
+            "shortText": {
+              "title": "Light",
+              "text": ""
+            },
+            "longText": {
+              "title": "Light One",
+              "text": ""
+            },
+            "rangedValue": {
+              "title": "",
+              "text": ""
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:lightbulb",
+              "activeIcon": "iconify:mdi:lightbulb-on",
+              "inactiveIcon": "iconify:mdi:lightbulb-outline"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 5.0,
+            "item": "FT_Dimmer1",
+            "label": "Dimmer",
+            "icon": "iconify:mdi:brightness-6",
+            "shortText": {
+              "title": "Dim",
+              "text": "%d%%"
+            },
+            "longText": {
+              "title": "Dimmer",
+              "text": "%d %%"
+            },
+            "rangedValue": {
+              "title": "Dim",
+              "text": "%d",
+              "min": 0.0,
+              "max": 100.0
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:brightness-6"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "RANGED_VALUE",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 6.0,
+            "item": "FT_Color1",
+            "label": "Color",
+            "icon": "iconify:mdi:palette",
+            "shortText": {
+              "title": "Col",
+              "text": ""
+            },
+            "longText": {
+              "title": "Color",
+              "text": ""
+            },
+            "rangedValue": {
+              "title": "",
+              "text": ""
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:palette"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 7.0,
+            "item": "FT_Shutter1",
+            "label": "Blinds",
+            "icon": "iconify:mdi:blinds",
+            "shortText": {
+              "title": "Blind",
+              "text": "%d%%"
+            },
+            "longText": {
+              "title": "Blinds",
+              "text": "%d %%"
+            },
+            "rangedValue": {
+              "title": "Bl",
+              "text": "%d",
+              "min": 0.0,
+              "max": 100.0
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:blinds"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "RANGED_VALUE",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 8.0,
+            "item": "FT_Scene",
+            "label": "Scene",
+            "icon": "iconify:mdi:palette-swatch",
+            "shortText": {
+              "title": "Scene",
+              "text": ""
+            },
+            "longText": {
+              "title": "Scene",
+              "text": ""
+            },
+            "rangedValue": {
+              "title": "",
+              "text": ""
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:palette-swatch"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 9.0,
+            "item": "FT_Door",
+            "label": "Door",
+            "icon": "iconify:mdi:door",
+            "shortText": {
+              "title": "Door",
+              "text": ""
+            },
+            "longText": {
+              "title": "Front Door",
+              "text": ""
+            },
+            "rangedValue": {
+              "title": "",
+              "text": ""
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:door",
+              "activeIcon": "iconify:mdi:door-open",
+              "inactiveIcon": "iconify:mdi:door-closed"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "MONOCHROMATIC_IMAGE"
+            ]
+          }
+        },
+        {
+          "component": "wear:complication-slot",
+          "config": {
+            "slotNumber": 10.0,
+            "item": "FT_Lock",
+            "label": "Lock RO",
+            "icon": "iconify:mdi:lock",
+            "shortText": {
+              "title": "Lock",
+              "text": ""
+            },
+            "longText": {
+              "title": "Front Lock",
+              "text": ""
+            },
+            "rangedValue": {
+              "title": "",
+              "text": ""
+            },
+            "monochromaticImage": {
+              "monochromaticImage": "iconify:mdi:lock",
+              "activeIcon": "iconify:mdi:lock",
+              "inactiveIcon": "iconify:mdi:lock-open"
+            },
+            "supportedTypes": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "MONOCHROMATIC_IMAGE"
+            ],
+            "readOnly": true
+          }
+        }
+      ]
+    }
+  }
+]

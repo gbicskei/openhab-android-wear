@@ -273,6 +273,8 @@ AC power toggles on single tap; double tap opens the setpoint rotary control; th
 }
 ```
 
+A complete working set of pages (every action, double tap, complement, navigation, layout and state display) is in the [Feature Test Setup](Feature%20Test%20Setup.md).
+
 ## Complication List Schema
 
 Single document at `/rest/ui/components/{namespace}/complications`:

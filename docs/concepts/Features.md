@@ -5,7 +5,7 @@ migrated-from: docs/features.md
 ---
 # Features
 
-Overview of what wearOH does, with links to the detailed notes. A flat checklist of every feature with its implementing class is in [Feature Inventory](Feature%20Inventory.md).
+Overview of what wearOH does, with links to the detailed notes. A flat checklist of every feature with its implementing class is in [Feature Inventory](Feature%20Inventory.md). To see them all on a watch, install the [Feature Test Setup](../reference/Feature%20Test%20Setup.md).
 
 | Area | Summary | Details |
 |------|---------|---------|
