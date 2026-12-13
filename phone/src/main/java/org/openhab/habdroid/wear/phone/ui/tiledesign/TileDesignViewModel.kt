@@ -3,7 +3,6 @@ package org.openhab.habdroid.wear.phone.ui.tiledesign
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -31,8 +29,6 @@ import org.openhab.habdroid.wear.phone.ui.tiledesign.model.StateDisplay
 import org.openhab.habdroid.wear.phone.ui.tiledesign.model.TileEditorState
 import org.openhab.habdroid.wear.phone.ui.tiledesign.model.TilePageState
 import org.openhab.habdroid.wear.phone.ui.tiledesign.model.TileSlotState
-import org.openhab.habdroid.wear.phone.ui.tiledesign.model.WearTilePageDto
-import org.openhab.habdroid.wear.shared.sync.SyncConstants
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 

@@ -34,7 +34,6 @@
     <!-- Required to register as system assistant (granted via ADB during setup) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
-
     <application
         android:name=".OpenHabWearApp"
         android:allowBackup="true"
@@ -144,7 +143,6 @@
             android:exported="false"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />
-
 
         <!-- About screen -->
         <activity

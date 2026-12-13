@@ -733,9 +733,10 @@ class WatchSettingsViewModel @Inject constructor(
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val url = "https://texttospeech.googleapis.com/v1/voices?key=$apiKey&languageCode=$languageCode"
             val request = okhttp3.Request.Builder().url(url).build()
-            val response = okHttpClient.newCall(request).execute()
-            if (!response.isSuccessful) return@withContext emptyList()
-            val body = response.body?.string() ?: return@withContext emptyList()
+            val body = okHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withContext emptyList()
+                response.body?.string() ?: return@withContext emptyList()
+            }
             val nameRegex = """"name"\s*:\s*"([^"]+)"""".toRegex()
             nameRegex.findAll(body)
                 .map { it.groupValues[1] }

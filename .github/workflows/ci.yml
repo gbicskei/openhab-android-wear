@@ -9,8 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded PR runs are cancelled; every master push is built
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

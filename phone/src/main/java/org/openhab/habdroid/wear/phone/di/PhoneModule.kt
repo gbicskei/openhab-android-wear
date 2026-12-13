@@ -1,6 +1,6 @@
 package org.openhab.habdroid.wear.phone.di
-import android.util.Log
 
+import android.util.Log
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

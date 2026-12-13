@@ -40,7 +40,6 @@ class OpenHabRepository @Inject constructor(
     private val apiService: OpenHabApiService,
     private val credentialStore: CredentialStore,
     private val serverSelector: ServerSelector,
-    private val tilePreferenceStore: TilePreferenceStore,
     private val itemCache: ItemCache,
     private val diskCache: TileConfigDiskCache,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,

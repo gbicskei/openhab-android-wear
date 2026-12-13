@@ -289,10 +289,10 @@ class ConnectionTester @Inject constructor(
                 .header("Accept", "application/json")
                 .build()
 
-            val response = okHttpClient.newCall(request).execute()
-            if (!response.isSuccessful) return@withContext null
-
-            val body = response.body?.string() ?: return@withContext null
+            val body = okHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withContext null
+                response.body?.string() ?: return@withContext null
+            }
             // Extract configVersion from the config object
             val versionRegex = """"configVersion"\s*:\s*(\d+(?:\.\d+)?)""".toRegex()
             versionRegex.find(body)?.groupValues?.get(1)?.toDoubleOrNull()?.toInt()
