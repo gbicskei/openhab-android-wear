@@ -163,7 +163,12 @@ Users whose Main Server needs no Basic auth (a LAN or VPN URL without auth) neve
 - [Watch App: RotaryControl (range / dimmer)](../features/Watch%20App.md#rotarycontrol-range--dimmer), [Complications: Value Formatting](../features/Complications.md#value-formatting), [Icons: Icon Resolution](../reference/Icons.md#icon-resolution), [Phone Companion: Icon Picker](../features/Phone%20Companion.md#icon-picker), [Phone Companion: Home](../features/Phone%20Companion.md#home), [Configuration Schema: Slot config fields](../reference/Configuration%20Schema.md#slot-config-fields)
 
 ## Resolution (bundle C, branch `fix/bundle-c`)
-- **A done** (`bc1c9ee`): crown pixels accumulate, 40 px per step, command formatted with `Locale.ROOT`. Tests: accumulation, `stepsFor`, German-locale command. Optional haptics and arc drag not done. Manual: check slow/medium/fast crown turns on the watch.
-- **B done** (`b1648ca`): `%%` unescaped, literal prefix kept. Tests: de/en, `%` state unit, prefix.
-- **F skipped**: needs bundle T's icon disk cache on master, which is not merged yet (master still at `32429de`). Do it after T merges.
-- C, D, E belong to bundle P. This handoff stays `open`.
+This handoff stays `open`: C, D, E belong to bundle P, and F is skipped.
+| Item | State | Commit |
+|------|-------|--------|
+| A rotary crown and command locale | done | `bc1c9ee` |
+| B `%%` in patterns | done | `b1648ca` |
+| F slot label (`hideLabel`) | skipped | none |
+- **A:** crown pixels accumulate (40 px per step) and commands use `Locale.ROOT`. Optional haptics and arc drag not done. Tests: accumulation, `stepsFor`, German-locale command (`RotaryControlViewModelTest`). Manual: check slow, medium and fast crown turns on the watch, and a decimal step item with the watch set to German.
+- **B:** `%%` is unescaped and the literal prefix is kept. Tests: 5 new `QuantityFormatterTest` cases (de/en, `%` state unit, prefix). Manual: check a complication with the pattern `%.01f %%` on the watch.
+- **F skipped:** it needs bundle T's icon disk cache on master, which isn't merged (master is at `32429de`). Do it after T merges.
