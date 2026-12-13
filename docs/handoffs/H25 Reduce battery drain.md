@@ -224,3 +224,5 @@ Manual checks pending (device):
 
 - The batterystats baseline and after-fix comparison from step 1, and B7 step 1 (see the earlier Resolution).
 - Switch the watch from Wi-Fi to the Bluetooth proxy (or back) while the tile is live: the debug log should show the selector re-probing once; an event timeout alone must not re-probe.
+
+- **Correction (review of `fix/followups`):** until the follow-up fix, `runSseSession` still built a new `OkHttpClient` per session and shadowed the shared `sseClient`; it now uses the shared client with the `Authorization` header set on the request.

@@ -167,3 +167,5 @@ Tests run: `:watch:testDebugUnitTest :phone:testDebugUnitTest` (see the bundle r
 - Watch: change a setting on the phone, kill the watch app process right after; the change must survive the restart.
 - Watch: debug mode toggled on the watch settings screen shows up on the phone's Watch Settings; speech rate shows the coerced value.
 - `scripts/deploy-emulator.sh` with no emulator prints "No emulator found" instead of exiting silently.
+
+- **Also fixed in review:** `ConnectionTester.playTestVoice` closes its response.
