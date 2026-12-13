@@ -46,7 +46,7 @@ for attempt in $(seq 1 $MAX_ATTEMPTS); do
     echo "[${attempt}/${MAX_ATTEMPTS}] Watch found (transport_id=$TRANSPORT_ID)"
     echo "Installing..."
 
-    if adb -t "$TRANSPORT_ID" install -r "$APK" 2>&1 | tee /dev/stderr | grep -q "Success"; then
+    if adb -t "$TRANSPORT_ID" install -r "$APK" 2>&1 | tee /dev/stderr | grep "Success" >/dev/null; then
         echo ""
         echo "Install successful!"
         echo "Launching main menu..."

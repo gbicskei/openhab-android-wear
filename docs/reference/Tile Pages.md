@@ -123,7 +123,7 @@ The status dot next to the logo shows two independent things:
 | Red | No SSE stream: not started yet, paused because the platform blocked the network, ended by a live-window rule, failed, or polling instead |
 | Blinking (either colour) | A request to the openHAB server is running (`ServerActivityTracker`): command, state refresh (batch stream and per-item), config load, icon from the server, SSE connect attempt. Shown for at least 1s so a fast request is visible. Where the renderer can't animate (schema < 1.200, or animations off) the dot is dimmed instead |
 
-Every change of either redraws the tile (coalesced to one update per 300ms), but only while the tile is on screen. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
+Every change of either redraws the tile (coalesced to one update per 300ms), but only while live updates are allowed (tile entered and no [live window](#live-updates-and-refresh) rule has ended the session) and the screen is interactive (`shouldRedrawStatusDot`). The tile-visible flag alone isn't enough: it stays set after the screen turns off. The dot never gates taps: command and toggle slots are always clickable, so a tap on a cold tile is sent as soon as a network is available (see [Tap behavior](#tap-behavior)).
 
 On the tested Galaxy Watch the platform blocks the app's network about 10s after the last tap (the process becomes *cached*), so the SSE stream and the green dot usually last only that long after an interaction; the tile keeps showing the last fetched states.
 
@@ -155,15 +155,15 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | Blocked network | `ConnectivityManager` default-network callback: on `onBlockedStatusChanged(blocked = true)` or `onLost`, SSE/polling pauses (debug log "network blocked — paused") and resumes when the network is available again |
 | Network handover | While live, a change of the default network (`NetworkChangeTracker`: a different network, or the same one after `onLost`) drops pooled connections, restarts the live SSE and makes the tile cancel its in-flight state refresh and retry it at once on the new network, instead of waiting for the timeouts |
 | HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
-| Batch states | `/rest/events/states` for the current page; on failure the per-item fetch is used. It's skipped for 10 min only when the server doesn't support it (404/405/501, or no `ready` event); after a timeout or network error only for 30s |
+| Batch states | `/rest/events/states` for the current page; on failure the per-item fetch is used. It's skipped for 10 min only when the server doesn't support it (404/405/501, or no `ready` event); after a timeout or network error the skip escalates with consecutive failures: 30s, then 2 min, then 10 min (`ItemStatesStream.backoffFor`), and a success resets it. The request sends `X-Accel-Buffering: no` and `Cache-Control: no-cache` so nginx doesn't buffer the stream |
 | Watched set | real item names of the current page (display, command, double-tap items, group members); navigation-button placeholders are left out. After a tap, only these items are refreshed |
-| Group state | A group's own state change arrives on `openhab/items/{group}/{member}/statechanged` (`GroupItemStateChangedEvent`), so the SSE filter also subscribes `openhab/items/{group}/*/statechanged` for groups and applies the payload to the group. Control screens subscribe the same way |
+| Group state | A group's own state change arrives on `openhab/items/{group}/{member}/statechanged` (`GroupItemStateChangedEvent`), so the SSE filter also subscribes `openhab/items/{group}/*/statechanged` for groups and applies the payload to the group. That covers displayed items, state items, group members that are groups themselves, and groups used as `doubleTapItem` or `actionItem` (`groupItemNames`; a double-tap or action item whose type isn't cached after a warm start is treated as a possible group, which is harmless for plain items). Control screens subscribe the same way |
 | SSE connect timeout | 10s, `CachingDns` |
 
 ### Fetching states (`refreshStates`)
 `OpenHabRepository.refreshStates` fetches the visible page's states in two steps:
 
-1. **One connection** (`ItemStatesStream`): `GET /rest/events/states` (SSE), read the `ready` event (data = connection id), then `POST /rest/events/states/{connectionId}` with the item names (page items plus group members) as a JSON array. The server sends their current states right away; the read ends when all names arrived or nothing new comes for 0.8s, with a 4s budget in total. If the stream fails (e.g. a server without it), it is skipped for 10 minutes.
+1. **One connection** (`ItemStatesStream`): `GET /rest/events/states` (SSE), read the `ready` event (data = connection id), then `POST /rest/events/states/{connectionId}` with the item names (page items plus group members) as a JSON array. The server sends their current states right away; the read ends when all names arrived or nothing new comes for 0.8s, with a 4s budget in total. If the stream fails because the server doesn't have it, it is skipped for 10 minutes; after repeated timeouts or network errors the skip grows from 30s to 2 min to 10 min.
 2. **Per-item fallback** for names the stream didn't answer (or when it is unavailable): `GET /rest/items/{name}` with concurrency 6 for a page refresh (3 for a refresh of all items), a 5s timeout per call and one retry.
 
 The tile's own live SSE (`/rest/events` with topic filter, above) is unchanged; the stream above is a short-lived request/response for the initial and reconnect states only. Verify the stream on your openHAB 5.x server with a debug log: `ItemStatesStream: stream: N/M states in …ms`.
@@ -192,7 +192,7 @@ After a command from `TileActionReceiver`, the cache is updated optimistically (
 |-------|-------|----------|
 | Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the dimmed render and the background refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
 | Disk | `TileConfigDiskCache` | `tile_config_cache.json` + `tile_config_version.txt` in `filesDir`. Loaded on process restart (warm start) before any network call. States from disk are treated as stale. |
-| Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load (not used for rendering). |
+| Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load. Used as the label of navigation buttons that have no item and no label (`resolveSlotLabel`). |
 
 Config is only re-fetched on an explicit reload, which clears memory and disk cache and runs a cold load:
 

@@ -14,8 +14,9 @@ import kotlinx.serialization.Serializable
  *   them via onDataChanged) and by the watch when the user changes them on the watch (write-back).
  * - **Status** (watch writes, phone reads): configTimestamp, screenWidthDp, appVersion, hasSpeaker
  *
- * The phone NEVER writes status fields. The watch recognises its own writes by the DataItem's
- * source node, not by comparing contents.
+ * The phone's item carries the settings fields; the watch applies only those and re-asserts its
+ * own status fields if a phone write carried stale ones. The watch recognises its own writes by
+ * the DataItem's source node, not by comparing contents.
  *
  * This structure also serves as the server backup format (settings fields only, no status).
  */

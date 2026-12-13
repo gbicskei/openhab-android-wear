@@ -283,7 +283,7 @@ class OpenHabTileService : TileService() {
         // reference the same item with different labels/commands; keying by item name
         // would collide and make both buttons render the same (last-registered) image.
         val resourceId = iconResourceId(tileItem)
-        val label = tileItem.effectiveLabel
+        val label = resolveSlotLabel(tileItem, repository.pageLabels)
 
         // Determine state text: from whichever source has VALUE display
         val stateText = when {
@@ -305,7 +305,7 @@ class OpenHabTileService : TileService() {
         }
 
 
-        return SlotRender(resourceId, iconRef, state, iconState, label, stateText)
+        return SlotRender(resourceId, iconRef, state, iconState, label, stateText, tileItem.hideLabel)
     }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
@@ -329,11 +329,11 @@ class OpenHabTileService : TileService() {
                 val rawBytes = iconResolver.resolve(iconRef, state)
                 val composited = if (rawBytes != null) {
                     val format = iconResolver.detectFormat(rawBytes)
-                    iconCompositor.composite(rawBytes, format, iconState, themeColor, label, stateText)
+                    iconCompositor.composite(rawBytes, format, iconState, themeColor, label, stateText, render.hideLabel)
                 } else null
 
                 val imageBytes = composited
-                    ?: iconCompositor.fallback(iconState, themeColor, label, stateText)
+                    ?: iconCompositor.fallback(iconState, themeColor, label, stateText, render.hideLabel)
 
                 if (imageBytes != null) {
                     resources.addIdToImageMapping(
@@ -505,14 +505,19 @@ class OpenHabTileService : TileService() {
             }
         }
         // Status dot: colour follows the SSE state, blinking follows server communication.
-        // Redraw only while the tile is on screen, so background traffic doesn't wake the tile.
+        // Redraw only while a live session runs on an interactive screen (not merely "visible": the
+        // enter flag stays set after the screen turns off), so background traffic doesn't wake the tile.
         statusDotJob = serviceScope.launch {
             combine(tileStateEventSource.sseConnected, serverActivityTracker.busy) { connected, busy ->
                 statusDot(connected, busy)
             }
                 .distinctUntilChanged()
                 .drop(1)
-                .collect { if (tileStateEventSource.tileVisible) statusDotCoalescer.request() }
+                .collect {
+                    if (shouldRedrawStatusDot(tileStateEventSource.isLiveAllowed, tileStateEventSource.isScreenInteractive())) {
+                        statusDotCoalescer.request()
+                    }
+                }
         }
     }
 

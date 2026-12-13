@@ -65,7 +65,8 @@ data class TileSlotConfig(
     val doubleTapCommand: String? = null,
     val doubleTapConfirmation: Boolean = false,
     val doubleTapStateDisplay: String? = null,
-    val complementAction: Boolean = false
+    val complementAction: Boolean = false,
+    val hideLabel: Boolean = false
 ) {
     val positionInt: Int get() = position.toInt().coerceIn(1, 7)
 }

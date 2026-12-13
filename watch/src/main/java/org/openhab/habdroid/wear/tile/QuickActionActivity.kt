@@ -169,8 +169,9 @@ class QuickActionActivity : ComponentActivity() {
         Log.d(TAG, "← executeDoubleTapAction() ${System.currentTimeMillis() - _traceStart}ms")
     }
 
-    /** Executes a routed [TapTarget]: toggle / fixed command, or open the control for the item type. */
     /**
+     * Executes a routed [TapTarget]: toggle / fixed command, or open the control for the item type.
+     *
      * @param tileOrder resolve an auto control in tile routing order (complement slot single tap)
      */
     private fun performTarget(itemName: String, target: TapTarget, tileOrder: Boolean = false) {

@@ -60,7 +60,7 @@ Resource IDs are `icon_{page}_{slot}` for regular slots and `icon_nav_{page}_{sl
 | State text | 14px bold, theme color (`#757575` when INACTIVE). Longer than 8 chars → first 7 + `…` |
 | Icon size | 96 − 2×(4+12) = 64px, minus 20px for a label and 20px for state text (min 8px) |
 
-The label is always drawn when non-blank: the slot `label`, else item label, else item name. State text rules are in [Configuration Schema: State display](Configuration%20Schema.md#state-display).
+The label is drawn when non-blank and the slot doesn't set `hideLabel`: the slot `label`, else item label, else item name; navigation buttons without an item fall back to the target page's label. With `hideLabel` the label is skipped and the icon is sized as if there were no label. State text rules are in [Configuration Schema: State display](Configuration%20Schema.md#state-display).
 
 ### SVG icons
 
@@ -102,7 +102,7 @@ All states use the theme color; they differ in glow and opacity.
 | Cache | Size | Key |
 |-------|------|-----|
 | Raw bytes (`IconResolver`) | LRU, 100 entries | openHAB: `{iconRef}_{state}`; Iconify/Material: `iconRef` |
-| Composited images (`IconCompositor`) | LRU, 128 entries | icon content hash, format, icon state, theme color, label, state text |
+| Composited images (`IconCompositor`) | LRU, 128 entries | icon content hash, format, icon state, theme color, label, state text, `hideLabel` |
 | Disk (`IconDiskCache`, `cacheDir/tile_icons/`) | ~2 MB for raw and composited together, LRU eviction by file mtime (a read refreshes it) | SHA-256 of the memory key, prefixed `raw_` or `comp_` |
 
 Both memory caches fall through to the disk cache, so after the process dies a cold tile open makes no icon network calls, and a theme change re-composites from the stored raw bytes. The disk cache is cleared by `clearAndReload` (Sync to Watch, Reload Items, `/openhab/reload`). Disk errors are treated as cache misses.

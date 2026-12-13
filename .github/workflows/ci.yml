@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Superseded PR runs are cancelled; every master push is built
+  # Superseded PR runs are cancelled; pushes to master run in a queue and a newer pending run replaces an older pending one
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

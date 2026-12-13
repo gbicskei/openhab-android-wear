@@ -122,15 +122,15 @@ No release was tagged for 1.9.3; the version number was skipped.
 
 Setup and diagnostics fixes. Builds 97 and 99 were published for this version.
 
-### Fixed
-
-- Content Design stayed disabled when authenticating with an API token (the config-ready check now accounts for API token auth)
-- Debug log button visibility race when toggling debug mode (in-memory flow updated before the IO write)
-
 ### Changed
 
 - DNS pre-resolve logging now includes the hostname and skips IP literals
 - Settings sync is DataItem-only: the legacy MessageClient settings paths and the `/openhab/status` DataItem writes deprecated in 1.9.1 were removed
+
+### Fixed
+
+- Content Design stayed disabled when authenticating with an API token (the config-ready check now accounts for API token auth)
+- Debug log button visibility race when toggling debug mode (in-memory flow updated before the IO write)
 
 ---
 

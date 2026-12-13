@@ -47,4 +47,71 @@ class TileWatchSetTest {
         assertFalse(shouldStartImplicitSession(ownUpdate = false, tileVisible = true, sessionExpired = false, screenInteractive = true))
         assertFalse(shouldStartImplicitSession(ownUpdate = false, tileVisible = false, sessionExpired = false, screenInteractive = false))
     }
+
+    // --- resolveSlotLabel ---
+
+    @Test
+    fun configuredLabelWins() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:x", label = "Go")
+        assertEquals("Go", resolveSlotLabel(nav, mapOf("x" to "Page X")))
+    }
+
+    @Test
+    fun navSlotWithoutLabelUsesTargetPageLabel() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:controls")
+        assertEquals("Controls", resolveSlotLabel(nav, mapOf("controls" to "Controls")))
+    }
+
+    @Test
+    fun navSlotFallsBackToPageNameAndNeverToPlaceholder() {
+        val nav = TileItem(item = item(PLACEHOLDER_ITEM_NAME), action = "page:controls")
+        assertEquals("controls", resolveSlotLabel(nav, mapOf("controls" to "")))
+        assertEquals("controls", resolveSlotLabel(nav, emptyMap()))
+    }
+
+    @Test
+    fun itemSlotUsesItemLabelOrName() {
+        val labelled = TileItem(item = Item(name = "A", label = "Lamp", type = "Switch"))
+        val unlabelled = TileItem(item = Item(name = "B", type = "Switch"))
+        assertEquals("Lamp", resolveSlotLabel(labelled, emptyMap()))
+        assertEquals("B", resolveSlotLabel(unlabelled, emptyMap()))
+    }
+
+    @Test
+    fun itemlessNonNavSlotHasNoLabel() {
+        assertEquals(null, resolveSlotLabel(TileItem(item = item(PLACEHOLDER_ITEM_NAME)), emptyMap()))
+    }
+
+    // --- groupItemNames ---
+
+    private fun group(name: String, members: List<Item>? = null) = Item(name = name, type = "Group", members = members)
+
+    @Test
+    fun displayedGroupAndNestedGroupMemberGetTheGroupTopic() {
+        val nested = group("Inner")
+        val outer = TileItem(item = group("Outer", members = listOf(item("Plain"), nested)))
+        val watched = watchedItemNames(listOf(outer))
+        assertEquals(setOf("Outer", "Inner"), groupItemNames(listOf(outer), watched) { null })
+    }
+
+    @Test
+    fun doubleTapAndActionGroupsFromTheExtraCacheGetTheGroupTopic() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT_Group", commandItemName = "Act_Group", valueItem = null)
+        val extras = mapOf("DT_Group" to group("DT_Group"), "Act_Group" to group("Act_Group"))
+        val watched = watchedItemNames(listOf(tile))
+        assertEquals(setOf("DT_Group", "Act_Group"), groupItemNames(listOf(tile), watched, extras::get))
+    }
+
+    @Test
+    fun knownPlainDoubleTapItemIsNotAGroup() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT_Switch")
+        val extras = mapOf("DT_Switch" to item("DT_Switch"))
+        assertEquals(emptySet<String>(), groupItemNames(listOf(tile), watchedItemNames(listOf(tile)), extras::get))
+    }
+
+    @Test
+    fun unknownDoubleTapAndActionItemsAreTreatedAsPossibleGroups() {
+        val tile = TileItem(item = item("Lamp"), doubleTapItem = "DT", commandItemName = "Act")
+        assertEquals(setOf("DT", "Act"), groupItemNames(listOf(tile), watchedItemNames(listOf(tile))) { null })
+    }
 }

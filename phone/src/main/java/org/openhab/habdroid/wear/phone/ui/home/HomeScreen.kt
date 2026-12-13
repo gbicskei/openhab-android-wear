@@ -542,6 +542,8 @@ private suspend fun openWatchPlayStore(context: android.content.Context, nodeId:
             androidx.core.content.ContextCompat.getMainExecutor(context)
         ).startRemoteActivity(intent, nodeId).await()
         "Play Store opened on the watch"
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+        throw e
     } catch (e: Exception) {
         org.openhab.habdroid.wear.phone.util.AppLog.w("HomeScreen", "Failed to open Play Store on watch", e)
         "Couldn't open the Play Store on the watch"

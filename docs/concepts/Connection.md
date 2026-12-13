@@ -168,7 +168,7 @@ All non-secret settings plus watch status live in one DataItem at `/openhab/watc
 
 - **Phone writes** (`WatchSettingsDataItemClient.writeSettings()`): reads the watch's item, copies the watch-owned status fields into the new payload, writes with `setUrgent()`.
 - **Watch writes** (write-back): changes made on the watch (Settings › Voice / Notifications, theme picker, debug mode) update `WatchSettingsDataStore` and publish the full item, so the phone sees them. All mutations run under one lock, in order, and only after `initialize()`. The theme picker publishes 300 ms after the crown stops.
-- **Watch applies** (`onDataChanged`): an event whose URI host is the watch's own node id is its own write and is ignored. A phone write with different settings is applied to `WatchSettingsDataStore`, the voice/notification preference stores, `ThemeStore`, `AppLog.debugMode`, `CredentialStore.debugMode`, and the tile is refreshed. A phone write with the same settings but stale status fields (stale read-modify-write) makes the watch re-publish its state.
+- **Watch applies** (`onDataChanged`): an event whose URI host is the watch's own node id is its own write and is ignored; while the local node id is unknown every event is ignored (the id is asked again on the next event), so the watch's own echo can't revert it. A phone write with different settings is applied to the voice/notification preference stores, `ThemeStore`, `AppLog.debugMode` and `CredentialStore.debugMode` first, then published through `WatchSettingsDataStore` (a process death in between doesn't lose the phone's change), and the tile is refreshed. A phone write with the same settings but stale status fields (stale read-modify-write) makes the watch re-publish its state.
 - **Watch startup** (`WatchSettingsDataStore.initialize()`): reads the existing item, takes the settings fields from the watch preference stores (what the watch actually uses), refreshes `appVersion`/`appVersionCode`/`hasSpeaker` (`FEATURE_AUDIO_OUTPUT`), writes it, writes again after 3 s to override a racing phone write, then deletes the legacy `/openhab/status` item.
 - **Phone Watch Settings screen**: `WatchSettingsViewModel` collects `WatchSettingsDataItemClient.observeWatchChanges()` (a `DataClient.OnDataChangedListener` that skips the phone's own writes and is removed when the ViewModel is cleared) and replaces its snapshot, so a phone edit is built on the latest watch state.
 - **Phone listener** (`PhoneWearListenerService`, DATA_CHANGED filter `/openhab/watch-settings`): forwards `appVersion` to `WatchVersionHolder` and `theme` to `ThemeHolder`, which stores it (upper-cased) as the phone's selected theme. The phone UI accent follows this theme.
@@ -195,7 +195,7 @@ When out of sync, "Watch config out of sync" appears above **Sync to Watch** in 
 - Local gets a `LOCAL_PREFERENCE_MS = 500` head start: if it succeeds within 500 ms it wins. After that, the first **successful** probe wins.
 - A probe is successful for HTTP 100–499 (401 counts as reachable); 5xx and exceptions count as unreachable.
 - Neither reachable → cloud URL (the real request fails with a meaningful error).
-- `reset()` is called on phone connection sync, by `TileStateEventSource` before each non-quick reconnect, and by `FcmConfigWorker` / `FcmRegistrationWorker`.
+- `reset()` is called on phone connection sync, by `TileStateEventSource` at the start of a live connection and after a failure that suggests the network changed (unknown host, no route, connect refused or timed out; `shouldResetServerSelector`), not after event timeouts or long sessions, and by `FcmConfigWorker` / `FcmRegistrationWorker`.
 
 `resolveAuthHeader()`: local active → Bearer token > Basic(local user/pass) > none; cloud active → Basic(cloud user/pass) > none.
 
@@ -214,7 +214,7 @@ On the main `OkHttpClient` (`CachingDns`, 30 s timeouts; header logging in debug
 | Path | Server selection | Auth |
 |------|------------------|------|
 | Retrofit API (items, commands, tile config, complications) | `AuthInterceptor` | `AuthInterceptor` |
-| `TileStateEventSource` (tile SSE) | `reset()` + `resolveUrl()` per reconnect (quick reconnects reuse the last URL) | `resolveAuthHeader()` |
+| `TileStateEventSource` (tile SSE) | `reset()` + `resolveUrl()` at connection start and after network-change failures (other reconnects reuse the last URL) | `resolveAuthHeader()` |
 | `OpenHabRepository.observeItemState` (single-item SSE) | cached winner or `resolveUrl()` | `resolveAuthHeader()` |
 | `FcmConfigWorker`, `FcmRegistrationWorker` | `reset()` + `resolveUrl()` | `resolveAuthHeader()` |
 | `AudioUrlPlayer` | `resolveUrl()` | `resolveAuthHeader()`, `plainClient` |

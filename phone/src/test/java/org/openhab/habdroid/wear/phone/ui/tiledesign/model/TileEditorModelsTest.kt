@@ -379,4 +379,14 @@ class TileEditorModelsTest {
         assertTrue(slotConfig.doubleTapConfirmation)
         assertEquals("value", slotConfig.doubleTapStateDisplay)
     }
+
+    @Test
+    fun `hideLabel survives the slot DTO round trip`() {
+        val hidden = TileSlotState(position = 1, item = "Lamp", hideLabel = true)
+        assertTrue(hidden.toSlotDto().config.hideLabel)
+        assertTrue(TileSlotState.fromDto(hidden.toSlotDto()).hideLabel)
+        val shown = TileSlotState(position = 2, item = "Lamp")
+        assertFalse(shown.toSlotDto().config.hideLabel)
+        assertFalse(TileSlotState.fromDto(shown.toSlotDto()).hideLabel)
+    }
 }

@@ -363,7 +363,8 @@ class OpenHabRepository @Inject constructor(
                     doubleTapCommand = config.doubleTapCommand,
                     doubleTapConfirmation = config.doubleTapConfirmation,
                     doubleTapStateDisplay = org.openhab.habdroid.wear.data.model.ValueDisplay.fromString(config.doubleTapStateDisplay),
-                    complementAction = config.complementAction
+                    complementAction = config.complementAction,
+                    hideLabel = config.hideLabel
                 )
             }
         }.sorted()
@@ -378,7 +379,9 @@ class OpenHabRepository @Inject constructor(
         if (doubleTapStates.isNotEmpty()) {
             itemCache.putExtraItemStates(doubleTapStates)
         }
-        val doubleTapItems = doubleTapItemNames
+        // Items referenced only by doubleTapItem / actionItem: kept for group-topic subscription
+        val doubleTapItems = (doubleTapItemNames + tilePages.flatMap { p -> p.slots.default.mapNotNull { it.config.actionItem } })
+            .distinct()
             .mapNotNull { name -> itemMap[name]?.let { name to it } }
             .toMap()
         if (doubleTapItems.isNotEmpty()) {

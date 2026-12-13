@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,7 +104,7 @@ private fun ToggleControlScreen(
     var sendError by remember { mutableStateOf<String?>(null) }
     var isSending by remember { mutableStateOf(false) }
     // Bumped on every live state update; a failed send only rolls back if nothing newer arrived
-    var stateRevision by remember { mutableStateOf(0) }
+    var stateRevision by remember { mutableIntStateOf(0) }
     var themeColor by remember { mutableStateOf(ControlStyle.DEFAULT_THEME_COLOR) }
 
     LaunchedEffect(Unit) {

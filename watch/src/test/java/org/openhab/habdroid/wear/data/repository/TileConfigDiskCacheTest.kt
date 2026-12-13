@@ -193,4 +193,18 @@ class TileConfigDiskCacheTest {
         val loaded = diskCache.load()!!
         assertEquals(false, loaded[0].complementAction)
     }
+
+    @Test
+    fun `hideLabel is persisted and loaded`() {
+        diskCache.save(listOf(makeTileItem().copy(hideLabel = true)), 1)
+        assertEquals(true, diskCache.load()!![0].hideLabel)
+    }
+
+    @Test
+    fun `old cache file without hideLabel loads as false`() {
+        diskCache.save(listOf(makeTileItem().copy(hideLabel = true)), 1)
+        val file = java.io.File(RuntimeEnvironment.getApplication().filesDir, "tile_config_cache.json")
+        file.writeText(file.readText().replace(Regex(""","hideLabel":(true|false)"""), ""))
+        assertEquals(false, diskCache.load()!![0].hideLabel)
+    }
 }

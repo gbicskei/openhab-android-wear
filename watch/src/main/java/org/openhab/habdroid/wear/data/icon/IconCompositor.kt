@@ -89,13 +89,14 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
     /**
      * Cache key representing the full set of inputs that determine the output image.
      */
-    private data class CompositeKey(
+    internal data class CompositeKey(
         val iconContentHash: Int,
         val format: IconFormat,
         val state: IconState,
         val themeColor: Int,
         val label: String?,
-        val stateText: String?
+        val stateText: String?,
+        val hideLabel: Boolean = false
     )
 
     /**
@@ -110,9 +111,10 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
      * @param themeColor The user's chosen accent color (e.g., 0xFFFF9800)
      * @param label Optional label text to render at the top inside the ring
      * @param stateText Optional state text to render below the icon (for valueDisplay=value)
+     * @param hideLabel Skip the label; the icon uses the freed space (part of the cache key)
      * @return Compressed pixel bytes for ProtoLayout, or null on failure
      */
-    fun composite(bytes: ByteArray, format: IconFormat, state: IconState, themeColor: Int, label: String? = null, stateText: String? = null): ByteArray? {
+    fun composite(bytes: ByteArray, format: IconFormat, state: IconState, themeColor: Int, label: String? = null, stateText: String? = null, hideLabel: Boolean = false): ByteArray? {
         val _traceStart = System.currentTimeMillis()
         AppLog.d(TAG, "→ composite() label=$label")
         val key = CompositeKey(
@@ -121,7 +123,8 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
             state = state,
             themeColor = themeColor,
             label = label,
-            stateText = stateText
+            stateText = stateText,
+            hideLabel = hideLabel
         )
 
         cache.get(key)?.let {
@@ -135,7 +138,7 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
             AppLog.d(TAG, "← composite() ${System.currentTimeMillis() - _traceStart}ms [disk hit]")
             return it
         }
-        val result = render(bytes, format, state, themeColor, label, stateText) ?: run {
+        val result = render(bytes, format, state, themeColor, label, stateText, hideLabel) ?: run {
             AppLog.d(TAG, "← composite() ${System.currentTimeMillis() - _traceStart}ms [cache miss, render failed]")
             return null
         }
@@ -148,7 +151,7 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
     /**
      * Renders the composited icon (no cache involvement).
      */
-    private fun render(bytes: ByteArray, format: IconFormat, state: IconState, themeColor: Int, label: String?, stateText: String?): ByteArray? {
+    private fun render(bytes: ByteArray, format: IconFormat, state: IconState, themeColor: Int, label: String?, stateText: String?, hideLabel: Boolean): ByteArray? {
         val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -161,7 +164,7 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
         drawRing(canvas, state, themeColor)
 
         // 3. Draw label at top (inside ring)
-        val hasLabel = !label.isNullOrBlank()
+        val hasLabel = !hideLabel && !label.isNullOrBlank()
         val hasState = !stateText.isNullOrBlank()
         if (hasLabel) {
             drawLabel(canvas, label!!)
@@ -353,14 +356,15 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
      * @param stateText Optional state text to render below the placeholder
      * @return Compressed pixel bytes for ProtoLayout, or null on failure
      */
-    fun fallback(state: IconState, themeColor: Int, label: String? = null, stateText: String? = null): ByteArray? {
+    fun fallback(state: IconState, themeColor: Int, label: String? = null, stateText: String? = null, hideLabel: Boolean = false): ByteArray? {
         val key = CompositeKey(
             iconContentHash = "fallback".hashCode(),
             format = IconFormat.UNKNOWN,
             state = state,
             themeColor = themeColor,
             label = label,
-            stateText = stateText
+            stateText = stateText,
+            hideLabel = hideLabel
         )
 
         cache.get(key)?.let { return it }
@@ -377,7 +381,7 @@ class IconCompositor @Inject constructor(private val diskCache: IconDiskCache) {
         drawRing(canvas, state, themeColor)
 
         // 3. Draw label at top
-        val hasLabel = !label.isNullOrBlank()
+        val hasLabel = !hideLabel && !label.isNullOrBlank()
         val hasState = !stateText.isNullOrBlank()
         if (hasLabel) {
             drawLabel(canvas, label!!)

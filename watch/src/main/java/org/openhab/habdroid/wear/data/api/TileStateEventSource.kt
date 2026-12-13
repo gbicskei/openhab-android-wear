@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.os.PowerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import org.openhab.habdroid.wear.tile.groupItemNames
 import org.openhab.habdroid.wear.util.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -182,7 +183,7 @@ class TileStateEventSource @Inject constructor(
     val isLiveAllowed: Boolean
         get() = tileVisible && !sessionExpired
 
-    private fun isScreenInteractive(): Boolean =
+    fun isScreenInteractive(): Boolean =
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
 
     private val networkTracker = NetworkChangeTracker()
@@ -326,6 +327,10 @@ class TileStateEventSource @Inject constructor(
         connectionJob = null
     }
 
+    /** Throwable of the last failed SSE session, input of [shouldResetServerSelector]. */
+    @Volatile
+    private var lastSessionFailure: Throwable? = null
+
     private fun startConnection() {
         // Safety rules and network awareness must be armed whenever a connection runs; both are
         // idempotent and torn down by stopInternal().
@@ -337,6 +342,8 @@ class TileStateEventSource @Inject constructor(
         }
         connectionJob = scope.launch {
             var consecutiveQuickFailures = 0
+            var connectionStart = true
+            lastSessionFailure = null
 
             // Main loop: try SSE, fall back to polling if unstable
             while (isActive) {
@@ -346,11 +353,13 @@ class TileStateEventSource @Inject constructor(
                     return@launch
                 }
 
-                // Only re-race local vs cloud on first attempt or after a long-lived session dies.
-                // Quick reconnects reuse the last known-good URL to avoid DNS failures.
-                if (consecutiveQuickFailures == 0) {
+                // Re-race local vs cloud only at the start of a connection or after a failure that
+                // suggests the network changed; timeouts and reconnects reuse the last good URL.
+                if (shouldResetServerSelector(connectionStart, lastSessionFailure)) {
                     serverSelector.reset()
                 }
+                connectionStart = false
+                lastSessionFailure = null
                 val baseUrl = (serverSelector.resolveUrl()).trimEnd('/')
 
                 if (consecutiveQuickFailures >= MAX_QUICK_FAILURES) {
@@ -358,6 +367,7 @@ class TileStateEventSource @Inject constructor(
                     val pollResult = pollLoop()
                     // Poll succeeded → network is back, reset and retry SSE
                     consecutiveQuickFailures = 0
+                    connectionStart = true // the network was down; the best server may differ now
                     if (pollResult == SseResult.CANCELLED) return@launch
                     AppLog.d(TAG, "Retrying SSE after successful poll")
                     delay(RECONNECT_DELAY_MS)
@@ -407,30 +417,14 @@ class TileStateEventSource @Inject constructor(
     private suspend fun runSseSession(baseUrl: String): SseResult {
         val _traceStart = System.currentTimeMillis()
         AppLog.d(TAG, "→ runSseSession()")
+        lastSessionFailure = null
         val topicFilter = buildTopicFilter()
         val url = "$baseUrl$EVENTS_PATH?topics=$topicFilter"
         AppLog.d(TAG, "Connecting SSE: $url")
 
-        // Resolve auth header upfront — don't use AuthInterceptor for SSE
-        // (interceptors with runBlocking can interfere with OkHttp's SSE reader thread)
+        // Resolve auth header upfront and set it on the request (shared [sseClient], no AuthInterceptor:
+        // interceptors with runBlocking can interfere with OkHttp's SSE reader thread)
         val authHeader = serverSelector.resolveAuthHeader()
-
-        val sseClient = OkHttpClient.Builder()
-            .dns(cachingDns)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .apply {
-                if (authHeader != null) {
-                    addInterceptor { chain ->
-                        val request = chain.request().newBuilder()
-                            .header("Authorization", authHeader)
-                            .build()
-                        chain.proceed(request)
-                    }
-                }
-            }
-            .build()
 
         val request = Request.Builder()
             .url(url)
@@ -438,54 +432,60 @@ class TileStateEventSource @Inject constructor(
             .header("Cache-Control", "no-cache")
             .header("Connection", "keep-alive")
             .header("X-Accel-Buffering", "no")
+            .apply { if (authHeader != null) header("Authorization", authHeader) }
             .build()
 
         val channel = Channel<SseEvent>(Channel.BUFFERED)
 
         // The connect attempt counts as server communication until the first answer arrives
-        var connecting = true
-        serverActivityTracker.begin()
-        val factory = EventSources.createFactory(sseClient)
-        val eventSource = factory.newEventSource(request, object : EventSourceListener() {
-            override fun onOpen(eventSource: EventSource, response: Response) {
-                AppLog.d(TAG, "SSE connected")
-                lastSuccessMillis = System.currentTimeMillis()
-                _sseConnected.value = true
-                channel.trySend(SseEvent.Connected)
-            }
-
-            override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
-                lastSuccessMillis = System.currentTimeMillis()
-                channel.trySend(SseEvent.Data(data))
-            }
-
-            override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                AppLog.w(TAG, "SSE onFailure: ${t?.javaClass?.simpleName}: ${t?.message ?: "status ${response?.code}"}")
-                channel.trySend(SseEvent.Failed(t))
-            }
-
-            override fun onClosed(eventSource: EventSource) {
-                AppLog.d(TAG, "SSE onClosed (server closed the connection)")
-                channel.trySend(SseEvent.Closed)
-            }
-        })
-
+        var connecting = false
+        var eventSource: EventSource? = null
         try {
+            // begin() sits inside the try so that a throw from newEventSource() can't leave the
+            // busy count stuck: the finally block balances it.
+            serverActivityTracker.begin()
+            connecting = true
+            val factory = EventSources.createFactory(sseClient)
+            eventSource = factory.newEventSource(request, object : EventSourceListener() {
+                override fun onOpen(eventSource: EventSource, response: Response) {
+                    AppLog.d(TAG, "SSE connected")
+                    lastSuccessMillis = System.currentTimeMillis()
+                    _sseConnected.value = true
+                    channel.trySend(SseEvent.Connected)
+                }
+
+                override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
+                    lastSuccessMillis = System.currentTimeMillis()
+                    channel.trySend(SseEvent.Data(data))
+                }
+
+                override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
+                    AppLog.w(TAG, "SSE onFailure: ${t?.javaClass?.simpleName}: ${t?.message ?: "status ${response?.code}"}")
+                    lastSessionFailure = t
+                    channel.trySend(SseEvent.Failed(t))
+                }
+
+                override fun onClosed(eventSource: EventSource) {
+                    AppLog.d(TAG, "SSE onClosed (server closed the connection)")
+                    channel.trySend(SseEvent.Closed)
+                }
+            })
+
             // Wait for connection or quick failure
             val firstEvent = withTimeoutOrNull(EVENT_TIMEOUT_MS) {
                 channel.receive()
             } ?: run {
-                eventSource.cancel()
+                eventSource?.cancel()
                 return SseResult.TIMEOUT
             }
 
             when (firstEvent) {
                 is SseEvent.Failed -> {
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.FAILURE
                 }
                 is SseEvent.Closed -> {
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.FAILURE
                 }
                 else -> { /* Connected or Data — continue */ }
@@ -500,7 +500,7 @@ class TileStateEventSource @Inject constructor(
                 } ?: run {
                     // No event within timeout — assume dead
                     AppLog.d(TAG, "No events for ${EVENT_TIMEOUT_MS}ms, connection presumed dead")
-                    eventSource.cancel()
+                    eventSource?.cancel()
                     return SseResult.TIMEOUT
                 }
 
@@ -508,19 +508,19 @@ class TileStateEventSource @Inject constructor(
                     is SseEvent.Data -> handleEvent(event.data)
                     is SseEvent.Failed -> {
                         AppLog.d(TAG, "Event loop: received Failed signal")
-                        eventSource.cancel()
+                        eventSource?.cancel()
                         return SseResult.FAILURE
                     }
                     is SseEvent.Closed -> {
                         AppLog.d(TAG, "Event loop: received Closed signal")
-                        eventSource.cancel()
+                        eventSource?.cancel()
                         return SseResult.FAILURE
                     }
                     is SseEvent.Connected -> { /* Already connected, ignore duplicate */ }
                 }
             }
         } catch (e: CancellationException) {
-            eventSource.cancel()
+            eventSource?.cancel()
             return SseResult.CANCELLED
         } finally {
             if (connecting) serverActivityTracker.end()
@@ -710,9 +710,7 @@ class TileStateEventSource @Inject constructor(
     private fun buildTopicFilter(): String {
         val items = watchedItems
         if (items.isEmpty()) return TOPIC_WILDCARD_FILTER
-        val groups = itemCache.get().orEmpty()
-            .flatMap { listOfNotNull(it.item.takeIf { i -> i.isGroup }?.name, it.valueItem?.takeIf { v -> v.isGroup }?.name) }
-            .toSet()
+        val groups = groupItemNames(itemCache.get().orEmpty(), items, itemCache::getExtraItem)
         return ItemTopics.filterFor(items, groups)
     }
 
