@@ -47,7 +47,8 @@ class OpenHabRepository @Inject constructor(
     private val diskCache: TileConfigDiskCache,
     private val watchStatusWriter: org.openhab.habdroid.wear.sync.WatchStatusWriter,
     private val themeStore: ThemeStore,
-    private val iconDiskCache: org.openhab.habdroid.wear.data.icon.IconDiskCache
+    private val iconDiskCache: org.openhab.habdroid.wear.data.icon.IconDiskCache,
+    private val itemStatesStream: org.openhab.habdroid.wear.data.api.ItemStatesStream
 ) {
     companion object {
         private const val TAG = "OpenHabRepo"
@@ -57,6 +58,12 @@ class OpenHabRepository @Inject constructor(
 
         /** Max concurrent API requests (cloud relay throttle protection) */
         private const val MAX_CONCURRENT_REQUESTS = 3
+        /** Concurrency for the visible page's per-item fallback fetch */
+        private const val VISIBLE_PAGE_CONCURRENCY = 6
+        /** Per-call timeout of the state fetch (the main client allows 30s) */
+        private const val ITEM_FETCH_TIMEOUT_MS = 5_000L
+        /** Budget for the /rest/events/states attempt before falling back to per-item fetches */
+        private const val STREAM_TIMEOUT_MS = 4_000L
     }
 
     private suspend fun requireConfigured() {
@@ -132,66 +139,70 @@ class OpenHabRepository @Inject constructor(
             .let { names -> if (itemNames != null) names.filter { it in itemNames } else names }
             .distinct().toSet()
 
-        // Parallel fetch individual items (much faster than fetching all 748 items)
-        AppLog.d(TAG, "refreshStates: parallel fetching ${neededNames.size} items")
-        val semaphore = Semaphore(MAX_CONCURRENT_REQUESTS)
+        AppLog.d(TAG, "refreshStates: ${neededNames.size} items")
+        // 1. One connection for all names (and group members) via /rest/events/states
+        val selectedTiles = cached.filter { t ->
+            listOfNotNull(t.item.name, t.valueItemName, t.commandItemName, t.doubleTapItem).any { it in neededNames }
+        }
+        val memberNames = selectedTiles.flatMap { t ->
+            (t.item.members.orEmpty() + t.valueItem?.members.orEmpty()).map { it.name }
+        }
+        val streamStates: Map<String, String> =
+            itemStatesStream.fetchStates(neededNames + memberNames, STREAM_TIMEOUT_MS).orEmpty()
+        // 2. Whatever the stream didn't fully answer (missing item, or a group whose members are
+        //    missing) falls back to the per-item fetch.
+        val needFetch = neededNames.filter { name ->
+            name !in streamStates || memberNamesOf(cached, name).any { it !in streamStates }
+        }
+        val concurrency = if (itemNames != null) VISIBLE_PAGE_CONCURRENCY else MAX_CONCURRENT_REQUESTS
+        val semaphore = Semaphore(concurrency)
         val freshMap: Map<String, Item> = coroutineScope {
-            neededNames.map { name ->
+            needFetch.map { name ->
                 async {
                     semaphore.withPermit {
-                        try {
-                            name to apiService.getItem(name)
-                        } catch (e: Exception) {
-                            AppLog.w(TAG, "refreshStates: failed to fetch '$name': ${e.message}")
-                            null
-                        }
+                        fetchItemWithRetry(name)?.let { name to it }
                     }
                 }
             }.awaitAll().filterNotNull().toMap()
         }
-        AppLog.d(TAG, "refreshStates: got ${freshMap.size}/${neededNames.size} items")
-
-        // Debug: log fetched states for all items
-        freshMap.forEach { (name, item) ->
-            AppLog.d(TAG, "refreshStates: $name → state='${item.state}' type=${item.type}")
+        AppLog.d(TAG, "refreshStates: stream ${streamStates.size}, fetched ${freshMap.size}/${needFetch.size} items")
+        // Fetched item (full, with members) wins; otherwise state from the stream
+        fun stateOf(name: String): String? = freshMap[name]?.state ?: streamStates[name]
+        fun freshMembers(item: Item?): List<Item>? = item?.members?.map { m ->
+            streamStates[m.name]?.let { m.copy(state = it) } ?: m
         }
-
         // Update cached tile items with fresh states
         val updated = cached.map { tileItem ->
             var result = tileItem
-
             // Update primary item state + members
-            freshMap[tileItem.item.name]?.let { fresh ->
+            stateOf(tileItem.item.name)?.let { state ->
                 result = result.copy(
                     item = tileItem.item.copy(
-                        state = fresh.state,
-                        members = fresh.members
+                        state = state,
+                        members = freshMap[tileItem.item.name]?.members ?: freshMembers(tileItem.item)
                     )
                 )
             }
-
             // Update valueItem state
             tileItem.valueItemName?.let { valueName ->
-                freshMap[valueName]?.let { fresh ->
+                stateOf(valueName)?.let { state ->
                     result = result.copy(
                         valueItem = tileItem.valueItem?.copy(
-                            state = fresh.state,
-                            members = fresh.members
+                            state = state,
+                            members = freshMap[valueName]?.members ?: freshMembers(tileItem.valueItem)
                         )
                     )
                 }
             }
-
             result
         }
-
         itemCache.putStates(updated)
 
         // Store doubleTapItem states in the extra map for composite rendering
         val doubleTapStates = cached
             .mapNotNull { it.doubleTapItem }
             .distinct()
-            .mapNotNull { name -> freshMap[name]?.let { name to it.state } }
+            .mapNotNull { name -> stateOf(name)?.let { name to it } }
             .toMap()
         if (doubleTapStates.isNotEmpty()) {
             itemCache.putExtraItemStates(doubleTapStates)
@@ -199,6 +210,29 @@ class OpenHabRepository @Inject constructor(
         } finally {
             AppLog.d(TAG, "← refreshStates() ${System.currentTimeMillis() - _traceStart}ms")
         }
+    }
+
+    /** Names of the group members of the cached tile items whose primary or value item is [name]. */
+    private fun memberNamesOf(cached: List<TileItem>, name: String): List<String> =
+        cached.flatMap { t ->
+            (if (t.item.name == name) t.item.members.orEmpty() else emptyList()) +
+                (if (t.valueItemName == name) t.valueItem?.members.orEmpty() else emptyList())
+        }.map { it.name }
+
+    /** One item fetch with a [ITEM_FETCH_TIMEOUT_MS] timeout and one retry; null if both fail. */
+    private suspend fun fetchItemWithRetry(name: String): Item? {
+        repeat(2) { attempt ->
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(ITEM_FETCH_TIMEOUT_MS) { apiService.getItem(name) }
+                    ?.let { return it }
+                AppLog.w(TAG, "refreshStates: '$name' timed out (attempt ${attempt + 1})")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w(TAG, "refreshStates: failed to fetch '$name' (attempt ${attempt + 1}): ${e.message}")
+            }
+        }
+        return null
     }
 
     /**

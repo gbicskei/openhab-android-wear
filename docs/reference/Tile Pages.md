@@ -146,6 +146,14 @@ The tile timeline sets freshness interval 0 (no periodic refresh); SSE and enter
 | HTTP client | one SSE `OkHttpClient` is built once and reused; the auth header is added per request |
 | SSE connect timeout | 10s, `CachingDns` |
 
+### Fetching states (`refreshStates`)
+`OpenHabRepository.refreshStates` fetches the visible page's states in two steps:
+
+1. **One connection** (`ItemStatesStream`): `GET /rest/events/states` (SSE), read the `ready` event (data = connection id), then `POST /rest/events/states/{connectionId}` with the item names (page items plus group members) as a JSON array. The server sends their current states right away; the read ends when all names arrived or nothing new comes for 0.8s, with a 4s budget in total. If the stream fails (e.g. a server without it), it is skipped for 10 minutes.
+2. **Per-item fallback** for names the stream didn't answer (or when it is unavailable): `GET /rest/items/{name}` with concurrency 6 for a page refresh (3 for a refresh of all items), a 5s timeout per call and one retry.
+
+The tile's own live SSE (`/rest/events` with topic filter, above) is unchanged; the stream above is a short-lived request/response for the initial and reconnect states only. Verify the stream on your openHAB 5.x server with a debug log: `ItemStatesStream: stream: N/M states in …ms`.
+
 After a long-lived SSE drop or timeout, up to 4 watched items are re-fetched individually. Polling fetches the watched set; post-command refreshes fetch states for all cached tile items. Control screens have their own SSE (`OpenHabRepository.observeItemState`); `TileStateEventSource` is the tile's only, and has no ref counting.
 
 ## Tap behavior
