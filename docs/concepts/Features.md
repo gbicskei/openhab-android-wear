@@ -118,7 +118,7 @@ Details: [Tile Pages: Navigation Model](../reference/Tile%20Pages.md#navigation-
 ### Live updates and caching
 
 - SSE (`TileStateEventSource`) watches only the current page's items; changing page restarts SSE with the new filter. 30s event timeout, 1s reconnect, polling fallback every 15s after 3 quick failures.
-- On tile enter, states are refreshed inline for the current page only.
+- On tile enter, states are refreshed in the background for the current page only; the tile renders the cache first.
 - Tile config and item definitions are cached in memory (`ItemCache`) and on disk (`TileConfigDiskCache`) for warm starts. Config is re-fetched only on an explicit reload: phone **Sync to Watch**, watch **Reload Items**, or a `/openhab/reload` message. The watch doesn't poll for config changes.
 - A cold load fetches only the items the pages reference, max 3 requests at a time.
 - Icon bytes: LRU 100 entries. Composited images: LRU 128 entries. A failed icon shows "?" and retries after 5s.

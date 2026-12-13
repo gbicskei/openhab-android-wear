@@ -122,7 +122,7 @@ Until fresh states are loaded after a tile enter (`ItemCache.statesLoaded`), eve
 ### Render cycle
 
 1. `onTileEnterEvent` or a batched `onRecentInteractionEventsAsync` ENTER (the platform sends one, the other or both; both feed the same handler) → marks tile visible, invalidates states, requests an update, starts SSE, and schedules FCM token re-registration.
-2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). If states are stale, refreshes them inline, scoped to the current page's items.
+2. `onTileRequest` → resolves the page, loads items from cache (memory → disk → network cold load). Returns at once with the cached states (dimmed while `statesLoaded` is false). If states are stale, a background refresh scoped to the current page's items starts and calls `requestUpdate` when it's done; the render never waits for it.
 3. `onTileResourcesRequest` → composites icons for the current page only. If any icon fails and the tile is visible, a self-update is scheduled with backoff (5s, 30s, 120s, then stop until the next enter, page change or reload; see [Icons: Rendering Pipeline](Icons.md#rendering-pipeline)).
 4. SSE state change → cache update → `requestUpdate`.
 5. `onTileLeaveEvent` or batched LEAVE → stops SSE, resets page to main.
@@ -168,7 +168,7 @@ After a command from `TileActionReceiver`, the cache is updated optimistically (
 
 | Layer | Class | Behavior |
 |-------|-------|----------|
-| Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the inline refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
+| Memory | `ItemCache` | Tile items + last states. `statesLoaded` flag drives the dimmed render and the background refresh. Extra maps hold `doubleTapItem` states and full `Item` objects. |
 | Disk | `TileConfigDiskCache` | `tile_config_cache.json` + `tile_config_version.txt` in `filesDir`. Loaded on process restart (warm start) before any network call. States from disk are treated as stale. |
 | Page labels | `OpenHabRepository.pageLabels` | uid → label, set on cold load (not used for rendering). |
 

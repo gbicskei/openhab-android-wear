@@ -153,20 +153,11 @@ class OpenHabTileService : TileService() {
             val t2 = System.currentTimeMillis()
             AppLog.d("TileNav", "getAvailableTileItems: ${t2-t1}ms, ${allItems.size} items, cache=${allItems.isNotEmpty()}")
 
-            // If states are stale (warm start from disk or after process restart), refresh now —
-            // scoped to the current page's items so we don't fetch every item on every page.
+            // Render first, refresh after: stale states (warm start from disk or after process restart)
+            // are drawn dimmed from cache right away; the page refresh runs in the background and
+            // requests an update when done.
             if (!itemCache.statesLoaded && allItems.isNotEmpty()) {
-                AppLog.d("TileNav", "States stale — refreshing inline")
-                val pageItemNames = buildWatchedItemsSet(itemsForPage(allItems, effectivePage))
-                repository.refreshStates(pageItemNames.ifEmpty { null })
-                    .onSuccess {
-                        allItems = itemCache.get() ?: allItems
-                        tileStateEventSource.lastSuccessMillis = System.currentTimeMillis()
-                        AppLog.d("TileNav", "Inline state refresh done")
-                    }
-                    .onFailure { e ->
-                        AppLog.w("TileNav", "Inline state refresh failed: ${e.message}")
-                    }
+                refreshPageStatesInBackground(buildWatchedItemsSet(itemsForPage(allItems, effectivePage)))
             }
 
             allTileItems = allItems
@@ -418,12 +409,11 @@ class OpenHabTileService : TileService() {
         // as UNREGISTERED self-heals. Skips the network call when the token is unchanged.
         org.openhab.habdroid.wear.notification.FcmRegistrationWorker.scheduleIfNeeded(this)
 
-        // Invalidate states so the next onTileRequest fetches fresh states inline.
-        // No background refresh needed — onTileRequest's inline path handles it,
-        // avoiding a duplicate set of HTTP requests.
+        // Invalidate states so the next onTileRequest renders the cache dimmed and starts the
+        // background refresh (a single set of HTTP requests, see refreshPageStatesInBackground).
         itemCache.invalidateStates()
 
-        // Trigger onTileRequest which will do the inline state refresh + render
+        // Trigger onTileRequest: renders from cache at once
         requestSelfUpdate()
 
         // Start SSE for live updates (non-blocking, runs in background).
@@ -452,6 +442,7 @@ class OpenHabTileService : TileService() {
     }
 
     private fun handleTileLeave() {
+        stateRefreshJob?.cancel()
         sseUpdateCoalescer.cancel()
         tileStateEventSource.tileVisible = false
         iconRetryJob?.cancel()
@@ -466,6 +457,26 @@ class OpenHabTileService : TileService() {
     private fun resetIconRetries() {
         iconRetryJob?.cancel()
         iconRetryAttempt = 0
+    }
+
+    private var stateRefreshJob: Job? = null
+
+    /** Refreshes the visible page's states without blocking the render, then re-renders. */
+    private fun refreshPageStatesInBackground(pageItemNames: Set<String>) {
+        if (stateRefreshJob?.isActive == true) return
+        stateRefreshJob = serviceScope.launch {
+            val start = System.currentTimeMillis()
+            AppLog.d("TileNav", "States stale — refreshing in background")
+            repository.refreshStates(pageItemNames.ifEmpty { null })
+                .onSuccess {
+                    tileStateEventSource.lastSuccessMillis = System.currentTimeMillis()
+                    AppLog.d("TileNav", "Background state refresh done: ${System.currentTimeMillis() - start}ms")
+                    requestSelfUpdate()
+                }
+                .onFailure { e ->
+                    AppLog.w("TileNav", "Background state refresh failed: ${e.message}")
+                }
+        }
     }
 
     /** Request a tile update for internal refreshes (SSE, state changes, icon retry). */
