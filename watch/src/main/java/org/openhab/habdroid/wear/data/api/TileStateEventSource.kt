@@ -295,7 +295,14 @@ class TileStateEventSource @Inject constructor(
     }
 
     private fun startConnection() {
-
+        // Safety rules and network awareness must be armed whenever a connection runs; both are
+        // idempotent and torn down by stopInternal().
+        registerNetworkCallback()
+        startWatchdog()
+        if (networkBlocked) {
+            AppLog.d(TAG, "network blocked — paused (will start when available)")
+            return
+        }
         connectionJob = scope.launch {
             var consecutiveQuickFailures = 0
 
