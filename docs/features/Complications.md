@@ -1,7 +1,10 @@
 ---
+type: feature
 title: Complications
 tags: [feature]
 migrated-from: docs/complications.md
+depends_on:
+  - "reference/Design System.md"
 ---
 # Watch Face Complications
 

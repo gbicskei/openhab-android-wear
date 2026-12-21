@@ -1,7 +1,10 @@
 ---
+type: development
 title: Distribution
 tags: [development, release]
 migrated-from: docs/distribution.md
+depends_on:
+  - "development/Version Sync.md"
 ---
 # Distribution
 
@@ -130,7 +133,7 @@ Testers: create an email list under the testing track, share the opt-in link; te
 
 - `fastlane/metadata/android/en-US/images/icon.png` and `featureGraphic.png` (only images; no `Fastfile`, `Appfile` or text metadata)
 - `assets/featureGraphic.svg` / `.png`, app logo SVGs
-- `docs/privacy-policy.html` (privacy policy page)
+- `docs/privacy.html` (privacy policy page)
 - Screenshots in `docs/screenshots/`
 
 | Requirement | Status in repo |
@@ -138,7 +141,7 @@ Testers: create an email list under the testing track, share the opt-in link; te
 | Target API | 36 (Play minimum for Wear OS is 34) |
 | `android.hardware.type.watch` required | Declared in watch manifest |
 | `com.google.android.wearable.standalone` | Declared in watch manifest |
-| Privacy policy | `docs/privacy-policy.html` |
+| Privacy policy | `docs/privacy.html` |
 | Icon / feature graphic | `fastlane/metadata/android/en-US/images/` |
 
 Play Console state (listing, review status, declarations) cannot be verified from the repo.

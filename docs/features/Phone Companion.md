@@ -1,7 +1,11 @@
 ---
+type: feature
 title: Phone Companion
 tags: [feature, phone]
 source: phone/
+depends_on:
+  - "development/Version Sync.md"
+  - "reference/Configuration Schema.md"
 ---
 # Phone Companion App
 

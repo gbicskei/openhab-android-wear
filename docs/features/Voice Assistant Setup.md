@@ -1,4 +1,5 @@
 ---
+type: feature
 title: Voice Assistant Setup
 tags: [feature, setup]
 migrated-from: docs/voice-assistant-setup.md

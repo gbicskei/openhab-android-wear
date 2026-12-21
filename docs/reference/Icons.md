@@ -1,4 +1,5 @@
 ---
+type: reference
 title: Icons
 tags: [reference, design]
 migrated-from: docs/icons/ICONS.md

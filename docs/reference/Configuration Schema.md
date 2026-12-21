@@ -1,4 +1,5 @@
 ---
+type: reference
 title: Configuration Schema
 tags: [reference]
 migrated-from: docs/configuration-schema.md

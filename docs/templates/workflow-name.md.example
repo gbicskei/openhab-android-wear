@@ -1,0 +1,28 @@
+# Workflow: {{name}} ({{role}})
+
+Binds **{{name}}'s sessions only**, loaded through a git-ignored `CLAUDE.local.md` in the
+vault folder that holds the single line `@workflow-{{name}}.md` (copy
+`templates/CLAUDE.local.md.example` and recreate it after every fresh clone). Versioned, so
+it survives a clone and colleagues can read how the work was done.
+
+**Allowed here:** local paths, where credentials are kept (never the credentials), local
+runtimes, tool preferences. **Never here:** any rule about vault content (stamps, statuses,
+IDs, isolation, page formats, lint) or the code boundary itself. Those belong in `CLAUDE.md`,
+changed by a reviewed pull request.
+
+## Local setup
+- Repository clone (holds the vault): `{{path}}`
+- Other repositories (read-only clones): `{{path}}`
+- Local runtime: started from `{{separate clone or worktree path}}`, never from the vault's
+  working copy; fictional data set `{{name}}`
+- Backup folder for tier-3 files: `{{path}}`
+- Credentials: in `{{env file path}}` (variables named in `CLAUDE.md`), passed per command
+
+## Model B only: how {{name}} drives Claude's coding (trial)
+- Worktrees live in `{{path}}`; removed once merged
+- Branch helpers and their quirks: {{script, default target branch}}
+- Batch routine: {{local check, production build, batch pull request, who approves}}
+
+## Preferences
+- {{for example: explain each git and PR step as you go}}
+- {{for example: worklog drafts at session end, durations asked from me}}

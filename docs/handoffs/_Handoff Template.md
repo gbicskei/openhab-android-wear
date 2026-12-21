@@ -1,4 +1,5 @@
 ---
+type: template
 title: "Hxx Title"
 id: Hxx
 status: open

@@ -1,6 +1,9 @@
 ---
+type: feature
 title: User Guide
 tags: [guide, user]
+depends_on:
+  - "reference/Feature Test Setup.md"
 ---
 # User Guide
 

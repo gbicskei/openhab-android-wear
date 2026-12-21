@@ -1,4 +1,5 @@
 ---
+type: development
 title: Development
 tags: [development]
 migrated-from: docs/development.md
@@ -39,7 +40,7 @@ All dependency versions live in `gradle/libs.versions.toml` (a few are inline in
 # Release APKs (minified with R8, resources shrunk)
 ./gradlew :watch:assembleRelease :phone:assembleRelease
 
-# Release AABs for Play (normally via scripts/build-release.sh, see [[Distribution]])
+# Release AABs for Play (normally via scripts/build-release.sh, see `Distribution.md`)
 ./gradlew :watch:bundleRelease :phone:bundleRelease
 
 # Lint
@@ -220,7 +221,7 @@ adb -t <watch_transport_id> shell am broadcast -a com.google.android.clockwork.h
 
 ## Tech Stack Versions
 
-From `gradle/libs.versions.toml` and module build files (current release 1.9.10).
+From `gradle/libs.versions.toml` and module build files (current release 1.10.2).
 
 | Component | Version |
 |-----------|---------|
