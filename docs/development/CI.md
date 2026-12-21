@@ -60,5 +60,9 @@ Already configured on `gbicskei/openhab-android-wear` (see below to redo it):
 - Secrets, stored in both environments so only jobs that run in them can read them: `KEYSTORE_BASE64` (`base64 -w0 openhab-wear-release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (from `keystore.properties`) and `PLAY_SERVICE_ACCOUNT_JSON` (contents of `play-service-account.json`).
 - Allowed actions: only GitHub-owned actions are allowed in this repo, so the workflows use `actions/*` only.
 - Default branch: `develop`.
+- Branch protection:
+  - `master`: changes only through a PR (0 required approvals), also for admins. Force pushes and deletion are blocked. No required status checks.
+  - `develop`: force pushes and deletion are blocked. Direct pushes are still allowed, because the Release workflow pushes the version bump commit and tag with the built-in `GITHUB_TOKEN`, which cannot bypass a required-PR rule. Requiring PRs on `develop` would need a GitHub App or PAT for that push.
+- Local scripts: `build-release.sh` only builds. It no longer bumps, commits, tags or pushes, so it cannot collide with the Release workflow.
 
 Workflows triggered by the built-in `GITHUB_TOKEN` do not start further workflows, so the bump commit and tag pushed by the release workflow do not retrigger it or CI.
