@@ -13,7 +13,7 @@ Wear OS apps cannot be sideloaded by regular users, so Google Play is the distri
 |--------|----------|
 | ADB install | Developers with wireless debugging (see [Development: Deploy](Development.md#deploy)) |
 | Play internal testing | Up to 100 testers by email |
-| Play closed testing | Opt-in testers (watch track: "openHAB Wear - Closed Testing") |
+| Play closed testing | Opt-in testers (watch track: `wear:Alpha`) |
 | Play open testing / production | Public |
 
 Release flow:
@@ -22,7 +22,7 @@ Release flow:
 2. `./scripts/build-release.sh` — bumps version codes, builds both AABs, commits, tags, pushes
 3. `./scripts/upload-to-play.sh --track=<track>` — uploads both AABs to Play in one edit
 
-Both scripts run locally; there is no fastlane lane. There is no CI (see [Development: Tests](Development.md#tests)).
+Both scripts run locally; there is no fastlane lane. The GitHub Actions release workflow can do steps 2 and 3 instead (build and upload, no bump or tag); see [CI](CI.md).
 
 ## Signing
 
@@ -89,7 +89,7 @@ Uploads both AABs to Google Play via the Android Publisher API v3 (Python: `goog
 | `--track` | Phone track | Watch track |
 |-----------|-------------|-------------|
 | `internal` | `internal` | `wear:internal` |
-| `closed` / `alpha` | `alpha` | `wear:openHAB Wear - Closed Testing` |
+| `closed` / `alpha` | `alpha` | `wear:Alpha` |
 | `open` / `beta` | `beta` | `wear:beta` |
 | `production` | `production` | `wear:production` |
 

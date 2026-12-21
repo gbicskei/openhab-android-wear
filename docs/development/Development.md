@@ -100,7 +100,7 @@ For manual device checks use the [Feature Test Setup](../reference/Feature%20Tes
 
 Not covered by tests: tile rendering (`OpenHabTileService`), the Data Layer clients themselves (only the pure decision logic is tested), notifications/FCM, Compose screens.
 
-There is no CI. Before merging, build both apps and run both `testDebugUnitTest` tasks locally.
+[CI](CI.md) builds both debug apps and runs the unit tests on every push to `master` or `develop` and every pull request. Before merging, still build both apps and run both `testDebugUnitTest` tasks locally.
 
 ## Deploy
 
