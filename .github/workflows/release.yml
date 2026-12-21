@@ -1,10 +1,18 @@
 name: Release
 
-# Builds signed release AABs from the version codes already in gradle.properties
-# (bump them first, e.g. with ./scripts/build-release.sh locally, and push).
-# Optionally uploads both AABs to Google Play using scripts/upload-to-play.sh.
+# Builds signed release AABs from the version codes in gradle.properties and uploads them to
+# Google Play with scripts/upload-to-play.sh.
+#
+# - Push to develop that changes appVersionCodeWatch/appVersionCodePhone: build and upload to internal.
+# - Manual run: choose track, status and dry run yourself.
+#
+# Promotion to closed (alpha) and production is done in Play Console. Play reuses the
+# already-uploaded version codes, so nothing is rebuilt or re-uploaded.
 
 on:
+  push:
+    branches: [develop]
+    paths: [gradle.properties]
   workflow_dispatch:
     inputs:
       upload:
@@ -34,16 +42,63 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      upload: ${{ steps.plan.outputs.upload }}
+      track: ${{ steps.plan.outputs.track }}
+      status: ${{ steps.plan.outputs.status }}
+      dry_run: ${{ steps.plan.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Decide what to do
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_UPLOAD: ${{ inputs.upload }}
+          IN_TRACK: ${{ inputs.track }}
+          IN_STATUS: ${{ inputs.status }}
+          IN_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            # Only act when a version code changed (not for release-notes-only edits).
+            if git diff HEAD^1 HEAD -- gradle.properties | grep -qE '^[+-]appVersionCode(Watch|Phone)='; then
+              run=true
+            else
+              run=false
+              echo "No version code change in gradle.properties; nothing to release."
+            fi
+            upload=true; track=internal; status=completed; dry_run=false
+          else
+            run=true; upload="$IN_UPLOAD"; track="$IN_TRACK"; status="$IN_STATUS"; dry_run="$IN_DRY_RUN"
+          fi
+          {
+            echo "run=$run"
+            echo "upload=$upload"
+            echo "track=$track"
+            echo "status=$status"
+            echo "dry_run=$dry_run"
+          } >> "$GITHUB_OUTPUT"
+
   release:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Production gets its own environment so it can require stricter approval than internal/closed.
-    environment: ${{ (inputs.upload && inputs.track == 'production') && 'production' || 'release' }}
+    # Do not add required reviewers to `release`, or the automatic internal upload will wait for approval.
+    environment: ${{ (needs.plan.outputs.upload == 'true' && needs.plan.outputs.track == 'production') && 'production' || 'release' }}
     steps:
       - name: Guard branch for closed/open/production uploads
-        if: ${{ inputs.upload && inputs.track != 'internal' && !inputs.dry_run && github.ref != 'refs/heads/master' }}
+        if: ${{ needs.plan.outputs.upload == 'true' && needs.plan.outputs.track != 'internal' && needs.plan.outputs.dry_run != 'true' && github.ref != 'refs/heads/master' }}
+        env:
+          TRACK: ${{ needs.plan.outputs.track }}
         run: |
-          echo "::error::Publishing to '${{ inputs.track }}' is only allowed from master (current ref: $GITHUB_REF)."
+          echo "::error::Publishing to '$TRACK' is only allowed from master (current ref: $GITHUB_REF)."
           exit 1
 
       - uses: actions/checkout@v4
@@ -82,18 +137,18 @@ jobs:
           retention-days: 30
 
       - uses: actions/setup-python@v5
-        if: ${{ inputs.upload }}
+        if: ${{ needs.plan.outputs.upload == 'true' }}
         with:
           python-version: '3.12'
 
       - name: Upload to Google Play
-        if: ${{ inputs.upload }}
+        if: ${{ needs.plan.outputs.upload == 'true' }}
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/play-service-account.json
           PLAY_SERVICE_ACCOUNT_JSON_CONTENT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          TRACK: ${{ inputs.track }}
-          STATUS: ${{ inputs.status }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          TRACK: ${{ needs.plan.outputs.track }}
+          STATUS: ${{ needs.plan.outputs.status }}
+          DRY_RUN: ${{ needs.plan.outputs.dry_run }}
         run: |
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON_CONTENT" > "$PLAY_SERVICE_ACCOUNT_JSON"
           python -m venv "$RUNNER_TEMP/venv"

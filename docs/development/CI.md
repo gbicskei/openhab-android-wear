@@ -14,14 +14,14 @@ reviewed: 2026-12-21
 | File | Trigger | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | push to `master` or `develop`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (report-only), uploads APKs and reports as artifacts. |
-| `.github/workflows/release.yml` | manual (`workflow_dispatch`) | Builds signed release AABs and attaches them as an artifact. Optionally uploads them to Google Play with `scripts/upload-to-play.sh`. |
+| `.github/workflows/release.yml` | push to `develop` that changes the version codes in `gradle.properties`, or manual (`workflow_dispatch`) | Builds signed release AABs, attaches them as an artifact and uploads them to Google Play with `scripts/upload-to-play.sh`. A push uploads to `internal`. A manual run lets you pick the track, status and dry run. |
 
 Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb), which lint reports as an error. Remove `continue-on-error` in `ci.yml` after adding a lint baseline.
 
 ## Release workflow setup
 
 1. In GitHub, open Settings > Environments and create two environments:
-   - `release`: used for builds and for internal, closed and open uploads.
+   - `release`: used for builds and for internal, closed and open uploads. Do not add required reviewers here: the automatic internal upload would wait for approval.
    - `production`: used automatically when `upload` is on and `track` is `production`. Add required reviewers, and optionally restrict it to the `master` branch.
 2. Add these secrets as repository secrets (Settings > Secrets and variables > Actions), so both environments can read them. Alternatively, add them to each environment separately:
 
@@ -33,8 +33,16 @@ Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` 
 | `KEY_PASSWORD` | `keyPassword` from `keystore.properties` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | full contents of `play-service-account.json` |
 
-3. Bump the version codes and push first. The workflow builds whatever is in `gradle.properties` and does not bump or tag. `./scripts/build-release.sh` bumps, builds the AABs locally, commits, tags and pushes ([Distribution](Distribution.md#overview)). Either run it, or edit the codes in `gradle.properties` by hand, commit and push.
-4. Run Actions > Release > Run workflow. `dry_run` defaults to on, which validates the Play edit without publishing. Turn it off to publish.
+3. Bump the version codes and release notes in `gradle.properties` (`appVersionCodeWatch`, `appVersionCodePhone`), and merge the change into `develop` through a PR.
+4. Manual runs: Actions > Release > Run workflow. `dry_run` defaults to on, which validates the Play edit without publishing. Turn it off to publish.
+
+## Release flow
+
+1. Bump the version codes in a PR to `develop`. After the merge, the Release workflow builds the AABs and uploads them to the internal tracks. A push that does not change a version code (for example a release-notes edit) does nothing.
+2. Test the internal build. Then promote the release to closed testing (phone `alpha`, watch `wear:Alpha`) in Play Console, once for each form factor.
+3. When closed testing looks good, merge `develop` into `master` and promote the same release to production in Play Console, again for phone and watch.
+
+Promotion in Play Console reuses the version codes that were already uploaded, so the production build is the binary your testers ran. Nothing is rebuilt. If you need a fix after internal or closed testing, bump the codes on `develop` and start again.
 
 ## Tracks
 
