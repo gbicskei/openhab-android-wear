@@ -70,6 +70,8 @@ Positions are computed from the screen size (`deviceConfiguration.screenWidthDp/
 
 For layouts 6 and 7 the middle row uses edge ratio 0.6; top/bottom rows sit between middle columns at `±0.85×btn` vertically.
 
+Positions are absolute from the physical left of the tile and do not mirror in right-to-left layouts.
+
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
 | ![layout 1](../attachments/layout_1.png) | ![layout 2](../attachments/layout_2.png) | ![layout 3](../attachments/layout_3.png) | ![layout 4](../attachments/layout_4.png) |

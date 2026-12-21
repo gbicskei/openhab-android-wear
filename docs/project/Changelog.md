@@ -5,6 +5,14 @@ source: CHANGELOG.md
 ---
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Tile buttons were all pushed to the right edge on watches using a right-to-left layout direction. The phone's tile preview no longer mirrors on right-to-left phones.
+
+---
+
 ## [1.9.10] — 2026-09-02
 
 ### Summary
