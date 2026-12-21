@@ -1,18 +1,22 @@
 ---
+type: development
 title: Migration to Foundation
 tags: [development, wip]
 migrated-from: docs/migration-to-foundation.md
+depends_on:
+  - "development/Distribution.md"
+reviewed: 2026-12-21
 ---
 # Migration Plan — Wear OS App to openHAB Foundation
 
 This is a plan for handing the project over to the openHAB Foundation. It is not a UI library migration (see [Not to be confused with](#not-to-be-confused-with)).
 
-## Status (as of 1.9.10)
+## Status (as of 1.10.2)
 
 | Phase | Status | Evidence in repo |
 |-------|--------|------------------|
 | 1. Repo transfer | Not started | `origin` is `github.com/gbicskei/openhab-android-wear`; license is BSL 1.1 with change to EPL 2.0 on transfer |
-| 2. CI/CD + Play Store | Partial | Play distribution works (phone + `wear:` tracks via `scripts/upload-to-play.sh`). There is no CI: builds, tests, release builds and Play uploads run locally. Which Play developer account owns the listing is not visible in the repo. |
+| 2. CI/CD + Play Store | Partial | Play distribution works (phone + `wear:` tracks via `scripts/upload-to-play.sh`). GitHub Actions builds and tests on push and pull request, and a manual release workflow builds signed AABs and can upload them ([CI](CI.md)). Which Play developer account owns the listing is not visible in the repo. |
 | 3. Package merge | Not started | applicationId is still `org.openhab.habdroid.wear` (watch and phone), signed with the project's own `openhab-wear-release.jks` |
 | 4. Credential sync from openHAB app | Not started | The companion still owns connection setup (`phone/ui/setup`, `PhoneCredentialStore`) and pushes `ConnectionPayload` to the watch |
 | 5. MainUI tile editor | Not started | Tile editing lives in the phone companion (`phone/ui/tiledesign`); nothing MainUI-side in this repo |

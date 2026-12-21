@@ -1,7 +1,14 @@
 ---
+type: concept
 title: Connection
 tags: [concept, setup]
 migrated-from: docs/connection.md
+depends_on:
+  - "development/Version Sync.md"
+  - "features/Notifications.md"
+  - "features/Phone Companion.md"
+  - "reference/Tile Pages.md"
+reviewed: 2026-12-21
 ---
 # Connection Configuration
 

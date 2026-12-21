@@ -1,4 +1,5 @@
 ---
+type: feature
 title: Voice Commands
 tags: [feature]
 migrated-from: docs/voice-commands.md

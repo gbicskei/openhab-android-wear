@@ -1,7 +1,10 @@
 ---
+type: project
 title: MobileAudio Binding
 tags: [project, openhab]
 source: binding/README.md
+depends_on:
+  - "features/Notifications.md"
 ---
 # MobileAudio Binding
 

@@ -1,4 +1,5 @@
 ---
+type: development
 title: Version Sync
 tags: [development]
 migrated-from: docs/version-sync.md

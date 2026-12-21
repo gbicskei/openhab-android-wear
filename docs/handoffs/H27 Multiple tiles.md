@@ -1,4 +1,5 @@
 ---
+type: handoff
 title: "H27 Multiple tiles"
 id: H27
 status: open

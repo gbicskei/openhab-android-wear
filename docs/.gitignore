@@ -1,0 +1,35 @@
+# .gitignore for the wearOH docs vault (starter-dev kit, adapted), placed in docs/.
+# Patterns here apply to docs/ only; the repository's own .gitignore still applies.
+# Tier 1 (versioned) is everything not listed here: the pages, attachments/, screenshots/, icons/,
+# examples/, sources/, evidence/, templates/, scripts/ and the root files.
+
+# --- Per-user and local settings (never shared) ---------------------------------
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+# Per-user tool permissions and the per-user loader (see templates/CLAUDE.local.md.example)
+.claude/settings.local.json
+CLAUDE.local.md
+# Credentials live outside the vault; these catch accidents
+.env
+*.env
+_aliases.md
+
+# --- Tier 2: regenerable, laptop only, never backed up ---------------------------
+# (also listed in EXCLUDE in scripts/backup_local_assets.py)
+tmp/
+_tmp/
+_render*/
+__pycache__/
+*.pyc
+.venv/
+*.log
+backup_pre_*
+~$*
+.~lock.*
+
+# --- Tier 3: none ---------------------------------------------------------------
+# The kit ignores screenshots, recordings and original documents. Here the screenshots
+# (attachments/, screenshots/) are part of the published documentation and stay versioned,
+# so those patterns are deliberately NOT copied. Keep large recordings out of git by hand.
