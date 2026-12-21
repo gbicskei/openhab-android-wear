@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -197,7 +198,7 @@ fun WatchPreview(
                 onTap = { if (!isDragging) onSlotTap(position) },
                 modifier = Modifier
                     .zIndex(if (isBeingDragged) 10f else 0f)
-                    .offset {
+                    .absoluteOffset {
                         if (isBeingDragged) {
                             IntOffset(
                                 (offsetX.dp + with(density) { dragOffsetX.toDp() }).roundToPx(),
@@ -492,7 +493,7 @@ private fun TileSlotButton(
             color = Color.White.copy(alpha = 0.85f),
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(x = badgeOffsetX, y = badgeOffsetY)
+                .absoluteOffset(x = badgeOffsetX, y = badgeOffsetY)
                 .background(
                     color = Color(0xFF555555),
                     shape = CircleShape

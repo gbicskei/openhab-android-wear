@@ -79,6 +79,7 @@ Save & Sync tests every filled-in connection, offers **Save anyway** when a test
 - Tap an empty slot → item picker. Tap a filled slot → config sheet.
 - Long-press and drag a button onto another to swap positions (haptics, other buttons wiggle).
 - Below the preview: "{filled}/{layout} slots used".
+- The preview uses the watch's left-based positions in every layout direction, so it doesn't mirror on right-to-left phones.
 - **Overflow warning:** when configured buttons sit at positions above the current layout, a red banner shows "{n} button(s) hidden by the current layout. Remove them if not needed."
 
 ### Item Picker

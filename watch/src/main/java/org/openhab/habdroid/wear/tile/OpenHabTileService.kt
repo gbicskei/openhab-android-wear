@@ -674,7 +674,7 @@ class OpenHabTileService : TileService() {
             .setWidth(dp(screenW))
             .setHeight(dp(screenH))
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_TOP)
-            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
+            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_LEFT)
 
         // Add each button at its absolute position
         val halfBtn = btnSize / 2f
@@ -691,23 +691,7 @@ class OpenHabTileService : TileService() {
             AppLog.d("TilePos", "  render btn$slotNumber: center=($cx,$cy) padLeft=$padLeft padTop=$padTop item=${tileItem.item.name}")
 
             root.addContent(
-                LayoutElementBuilders.Box.Builder()
-                    .setWidth(dp(screenW))
-                    .setHeight(dp(screenH))
-                    .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_TOP)
-                    .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
-                    .setModifiers(
-                        ModifiersBuilders.Modifiers.Builder()
-                            .setPadding(
-                                ModifiersBuilders.Padding.Builder()
-                                    .setStart(dp(padLeft))
-                                    .setTop(dp(padTop))
-                                    .build()
-                            )
-                            .build()
-                    )
-                    .addContent(buildItemButton(tileItem, iconSize, btnSize))
-                    .build()
+                positionedBox(screenW, screenH, padLeft, padTop, buildItemButton(tileItem, iconSize, btnSize))
             )
         }
 
@@ -726,37 +710,22 @@ class OpenHabTileService : TileService() {
             val titlePadTop = (titleCenterY - titleBoxH / 2f).coerceAtLeast(0f)
 
             root.addContent(
-                LayoutElementBuilders.Box.Builder()
-                    .setWidth(dp(screenW))
-                    .setHeight(dp(screenH))
-                    .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_TOP)
-                    .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
-                    .setModifiers(
-                        ModifiersBuilders.Modifiers.Builder()
-                            .setPadding(
-                                ModifiersBuilders.Padding.Builder()
-                                    .setStart(dp(titlePadLeft))
-                                    .setTop(dp(titlePadTop))
-                                    .build()
-                            )
-                            .build()
-                    )
-                    .addContent(
-                        LayoutElementBuilders.Box.Builder()
-                            .setWidth(dp(titleBoxW))
-                            .setHeight(dp(titleBoxH))
-                            .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-                            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                            .addContent(
-                                LayoutElementBuilders.Image.Builder()
-                                    .setResourceId(RESOURCE_ID_LOGO)
-                                    .setWidth(dp(36f))
-                                    .setHeight(dp(36f))
-                                    .build()
-                            )
-                            .build()
-                    )
-                    .build()
+                positionedBox(
+                    screenW, screenH, titlePadLeft, titlePadTop,
+                    LayoutElementBuilders.Box.Builder()
+                        .setWidth(dp(titleBoxW))
+                        .setHeight(dp(titleBoxH))
+                        .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
+                        .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+                        .addContent(
+                            LayoutElementBuilders.Image.Builder()
+                                .setResourceId(RESOURCE_ID_LOGO)
+                                .setWidth(dp(36f))
+                                .setHeight(dp(36f))
+                                .build()
+                        )
+                        .build()
+                )
             )
         }
 
@@ -773,22 +742,8 @@ class OpenHabTileService : TileService() {
             val dotX = titleCenterX + (logoDisplaySize / 2f) - dotSize  // right edge of logo
             val dotY = titleCenterY + (logoDisplaySize * 0.25f)  // align with visual bottom of icon content
             root.addContent(
-            LayoutElementBuilders.Box.Builder()
-                .setWidth(dp(screenW))
-                .setHeight(dp(screenH))
-                .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_TOP)
-                .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
-                .setModifiers(
-                    ModifiersBuilders.Modifiers.Builder()
-                        .setPadding(
-                            ModifiersBuilders.Padding.Builder()
-                                .setStart(dp(dotX))
-                                .setTop(dp(dotY))
-                                .build()
-                        )
-                        .build()
-                )
-                .addContent(
+                positionedBox(
+                    screenW, screenH, dotX, dotY,
                     LayoutElementBuilders.Box.Builder()
                         .setWidth(dp(dotSize))
                         .setHeight(dp(dotSize))
@@ -809,8 +764,7 @@ class OpenHabTileService : TileService() {
                         )
                         .build()
                 )
-                .build()
-        )
+            )
         } // end showTitle (dot)
 
         if (showBottomButton) {
