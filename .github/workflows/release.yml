@@ -1,0 +1,110 @@
+name: Release
+
+# Builds signed release AABs from the version codes already in gradle.properties
+# (bump them first, e.g. with ./scripts/build-release.sh locally, and push).
+# Optionally uploads both AABs to Google Play using scripts/upload-to-play.sh.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to Google Play after building
+        type: boolean
+        default: false
+      track:
+        description: Play track (used when uploading)
+        type: choice
+        options: [internal, closed, open, production]
+        default: internal
+      status:
+        description: Release status (draft keeps it unpublished in Play Console for manual rollout)
+        type: choice
+        options: [completed, draft]
+        default: completed
+      dry_run:
+        description: Validate the Play edit without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Production gets its own environment so it can require stricter approval than internal/closed.
+    environment: ${{ (inputs.upload && inputs.track == 'production') && 'production' || 'release' }}
+    steps:
+      - name: Guard branch for closed/open/production uploads
+        if: ${{ inputs.upload && inputs.track != 'internal' && !inputs.dry_run && github.ref != 'refs/heads/master' }}
+        run: |
+          echo "::error::Publishing to '${{ inputs.track }}' is only allowed from master (current ref: $GITHUB_REF)."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build release bundles
+        run: ./gradlew :watch:bundleRelease :phone:bundleRelease --stacktrace
+
+      - name: Upload AABs as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-aabs
+          path: |
+            watch/build/outputs/bundle/release/watch-release.aab
+            phone/build/outputs/bundle/release/phone-release.aab
+          retention-days: 30
+
+      - uses: actions/setup-python@v5
+        if: ${{ inputs.upload }}
+        with:
+          python-version: '3.12'
+
+      - name: Upload to Google Play
+        if: ${{ inputs.upload }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/play-service-account.json
+          PLAY_SERVICE_ACCOUNT_JSON_CONTENT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON_CONTENT" > "$PLAY_SERVICE_ACCOUNT_JSON"
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet \
+            google-api-python-client google-auth-httplib2 google-auth-oauthlib
+          export PLAY_UPLOAD_VENV="$RUNNER_TEMP/venv"
+          args=(--track="$TRACK" --status="$STATUS")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          ./scripts/upload-to-play.sh "${args[@]}"
+
+      - name: Remove secrets
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/play-service-account.json"

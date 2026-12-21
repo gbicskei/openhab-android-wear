@@ -26,7 +26,7 @@
 #
 # Track shortcuts (mapped to actual Play Console track names):
 #   internal    → phone: internal,    watch: wear:internal
-#   closed      → phone: alpha,       watch: wear:openHAB Wear - Closed Testing
+#   closed      → phone: alpha,       watch: wear:Alpha
 #   open        → phone: beta,        watch: wear:beta
 #   production  → phone: production,  watch: wear:production
 #
@@ -73,7 +73,7 @@ case "$TRACK" in
         ;;
     closed|alpha)
         PHONE_TRACK="alpha"
-        WATCH_TRACK="wear:openHAB Wear - Closed Testing"
+        WATCH_TRACK="wear:Alpha"
         ;;
     open|beta)
         PHONE_TRACK="beta"

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # No keystore.properties on CI: the debug variants build unsigned by the release key,
+      # which is enough to verify compilation.
+      - name: Build debug APKs
+        run: ./gradlew :phone:assembleDebug :watch:assembleDebug --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      # Report-only: watch declares WRITE_SECURE_SETTINGS on purpose (granted via adb), which lint
+      # flags as an error. Remove continue-on-error once a lint baseline exists.
+      - name: Lint
+        continue-on-error: true
+        run: ./gradlew :phone:lintDebug :watch:lintDebug --stacktrace
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apks
+          path: |
+            phone/build/outputs/apk/debug/*.apk
+            watch/build/outputs/apk/debug/*.apk
+          retention-days: 14
