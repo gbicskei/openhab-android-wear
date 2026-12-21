@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, develop]
   pull_request:
 
 concurrency:
@@ -23,8 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
+          cache: gradle
 
       # No keystore.properties on CI: the debug variants build unsigned by the release key,
       # which is enough to verify compilation.

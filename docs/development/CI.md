@@ -13,7 +13,7 @@ reviewed: 2026-12-21
 
 | File | Trigger | What it does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push to `master`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (report-only), uploads APKs and reports as artifacts. |
+| `.github/workflows/ci.yml` | push to `master` or `develop`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (report-only), uploads APKs and reports as artifacts. |
 | `.github/workflows/release.yml` | manual (`workflow_dispatch`) | Builds signed release AABs and attaches them as an artifact. Optionally uploads them to Google Play with `scripts/upload-to-play.sh`. |
 
 Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb), which lint reports as an error. Remove `continue-on-error` in `ci.yml` after adding a lint baseline.
