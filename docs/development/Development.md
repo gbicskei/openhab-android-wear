@@ -100,7 +100,7 @@ For manual device checks use the [Feature Test Setup](../reference/Feature%20Tes
 
 Not covered by tests: tile rendering (`OpenHabTileService`), the Data Layer clients themselves (only the pure decision logic is tested), notifications/FCM, Compose screens.
 
-CI: `.github/workflows/ci.yml` (GitHub Actions) runs on pushes to `master` and on pull requests: `:watch:assembleDebug :phone:assembleDebug`, both `testDebugUnitTest` tasks, and lint as an informational step (`continue-on-error`). Superseded pull-request runs are cancelled; master pushes always run.
+There is no CI. Before merging, build both apps and run both `testDebugUnitTest` tasks locally.
 
 ## Deploy
 

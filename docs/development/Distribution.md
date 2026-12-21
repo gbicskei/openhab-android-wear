@@ -22,7 +22,7 @@ Release flow:
 2. `./scripts/build-release.sh` — bumps version codes, builds both AABs, commits, tags, pushes
 3. `./scripts/upload-to-play.sh --track=<track>` — uploads both AABs to Play in one edit
 
-Both scripts run locally; there is no fastlane lane. CI (`.github/workflows/ci.yml`) only builds debug APKs and runs unit tests and lint on pushes to `master` and on pull requests; it doesn't sign, bundle or upload (see [Development: Tests](Development.md#tests)).
+Both scripts run locally; there is no fastlane lane. There is no CI (see [Development: Tests](Development.md#tests)).
 
 ## Signing
 

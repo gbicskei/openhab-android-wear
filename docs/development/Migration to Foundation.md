@@ -12,7 +12,7 @@ This is a plan for handing the project over to the openHAB Foundation. It is not
 | Phase | Status | Evidence in repo |
 |-------|--------|------------------|
 | 1. Repo transfer | Not started | `origin` is `github.com/gbicskei/openhab-android-wear`; license is BSL 1.1 with change to EPL 2.0 on transfer |
-| 2. CI/CD + Play Store | Partial | Play distribution works (phone + `wear:` tracks via `scripts/upload-to-play.sh`), and a GitHub Actions CI workflow builds debug APKs and runs unit tests and lint on pushes and pull requests. Release builds and Play uploads still run locally. Which Play developer account owns the listing is not visible in the repo. |
+| 2. CI/CD + Play Store | Partial | Play distribution works (phone + `wear:` tracks via `scripts/upload-to-play.sh`). There is no CI: builds, tests, release builds and Play uploads run locally. Which Play developer account owns the listing is not visible in the repo. |
 | 3. Package merge | Not started | applicationId is still `org.openhab.habdroid.wear` (watch and phone), signed with the project's own `openhab-wear-release.jks` |
 | 4. Credential sync from openHAB app | Not started | The companion still owns connection setup (`phone/ui/setup`, `PhoneCredentialStore`) and pushes `ConnectionPayload` to the watch |
 | 5. MainUI tile editor | Not started | Tile editing lives in the phone companion (`phone/ui/tiledesign`); nothing MainUI-side in this repo |
