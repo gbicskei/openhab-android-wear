@@ -14,27 +14,29 @@ reviewed: 2026-12-21
 | File | Trigger | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | push to `master` or `develop`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (report-only), uploads APKs and reports as artifacts. |
-| `.github/workflows/release.yml` | manual (`workflow_dispatch`) | Builds signed release AABs and attaches them as an artifact. Optionally uploads them to Google Play with `scripts/upload-to-play.sh`. |
+| `.github/workflows/release-pr-check.yml` | PRs to `develop` labelled `release` | Fails when `releaseNotes` in `gradle.properties` is empty, over 500 characters, or unchanged from the base branch (`scripts/check-release-notes.sh`). |
+| `.github/workflows/release.yml` | push to `develop` from a merged PR labelled `release`, or manual (`workflow_dispatch`) | On a merge: re-checks the notes, bumps the version codes, commits and tags the bump, builds signed AABs and uploads them to the internal tracks. A manual run builds the current codes without bumping and uploads or dry-runs to the track you pick. |
 
 Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb), which lint reports as an error. Remove `continue-on-error` in `ci.yml` after adding a lint baseline.
 
-## Release workflow setup
+## Release flow
 
-1. In GitHub, open Settings > Environments and create two environments:
-   - `release`: used for builds and for internal, closed and open uploads.
-   - `production`: used automatically when `upload` is on and `track` is `production`. Add required reviewers, and optionally restrict it to the `master` branch.
-2. Add these secrets as repository secrets (Settings > Secrets and variables > Actions), so both environments can read them. Alternatively, add them to each environment separately:
+Branches: feature, fix, chore and docs branches target `develop`. `master` is updated from `develop` only through a PR (merge commit, no squash).
 
-| Secret | Value |
-|---|---|
-| `KEYSTORE_BASE64` | `base64 -w0 openhab-wear-release.jks` |
-| `KEYSTORE_PASSWORD` | `storePassword` from `keystore.properties` |
-| `KEY_ALIAS` | `keyAlias` from `keystore.properties` |
-| `KEY_PASSWORD` | `keyPassword` from `keystore.properties` |
-| `PLAY_SERVICE_ACCOUNT_JSON` | full contents of `play-service-account.json` |
+1. Open a release PR to `develop`. It contains new `releaseNotes` in `gradle.properties` (max 500 characters, en-US) and an `appVersionName` bump if needed. Add the `release` label. The PR check fails until the notes changed.
+2. Merge the PR. The release workflow then:
+   1. runs `scripts/check-release-notes.sh` against the newest tag;
+   2. runs `scripts/bump-version.sh`: new codes are above both `gradle.properties` and the highest bundle on Play (watch = max+1, phone = max+2);
+   3. commits `release: <version> (watch=…, phone=…)` and tags `v<version>-<watch code>` on `develop`, then pushes both;
+   4. builds the signed AABs from that commit and uploads them to the internal tracks (phone `internal`, watch `wear:internal`).
+3. Test the internal build. Promote it to closed testing in Play Console (phone `alpha`, watch `wear:Alpha`), once for each form factor.
+4. Open a PR from `develop` to `master` (merge commit). Promote the same release to production in Play Console, for phone and watch.
 
-3. Bump the version codes and push first. The workflow builds whatever is in `gradle.properties` and does not bump or tag. `./scripts/build-release.sh` bumps, builds the AABs locally, commits, tags and pushes ([Distribution](Distribution.md#overview)). Either run it, or edit the codes in `gradle.properties` by hand, commit and push.
-4. Run Actions > Release > Run workflow. `dry_run` defaults to on, which validates the Play edit without publishing. Turn it off to publish.
+Promotion in Play Console reuses the version codes that were already uploaded, so the production build is the binary your testers ran and nothing is rebuilt. For a fix after testing, bump again with a new release PR on `develop`.
+
+PRs without the `release` label and direct pushes to `develop` never bump or upload.
+
+If the upload fails after the bump was pushed (the codes are already committed), run Actions > Release > Run workflow on `develop` with `upload` on, `track` internal and `dry_run` off. Manual runs never bump.
 
 ## Tracks
 
@@ -45,6 +47,18 @@ Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` 
 | `open` | beta | wear:beta |
 | `production` | production | wear:production |
 
-Real (non dry-run) uploads to anything other than `internal` must run from `master`. `status` is `completed` (release goes out on the track) or `draft` (stays in Play Console until you roll it out by hand). For the first production release, a dry run followed by a `draft` upload is a safe sequence.
+A real (non dry-run) manual upload to anything other than `internal` must run from `master`. `status` is `completed` (release goes out on the track) or `draft` (stays in Play Console until you roll it out by hand).
 
-Play rejects version codes that were already uploaded, including codes from local uploads. Keep one source of truth for the codes: `gradle.properties`.
+Play rejects version codes that were already uploaded, including codes from local uploads. `bump-version.sh` asks Play for the highest uploaded code, so a local upload does not break the next release.
+
+## GitHub setup
+
+Already configured on `gbicskei/openhab-android-wear` (see below to redo it):
+
+- Labels: `release`.
+- Environments: `release` (no reviewers, so the internal upload runs unattended) and `production` (required reviewer, deployments limited to `master`).
+- Secrets, stored in both environments so only jobs that run in them can read them: `KEYSTORE_BASE64` (`base64 -w0 openhab-wear-release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (from `keystore.properties`) and `PLAY_SERVICE_ACCOUNT_JSON` (contents of `play-service-account.json`).
+- Allowed actions: only GitHub-owned actions are allowed in this repo, so the workflows use `actions/*` only.
+- Default branch: `develop`.
+
+Workflows triggered by the built-in `GITHUB_TOKEN` do not start further workflows, so the bump commit and tag pushed by the release workflow do not retrigger it or CI.

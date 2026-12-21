@@ -1,0 +1,27 @@
+name: Release PR check
+
+# For PRs labelled `release`: the Play release notes must be updated in the PR.
+# The release workflow runs the same check again after the merge, before it bumps anything.
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  release-notes:
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'release') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check release notes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: ./scripts/check-release-notes.sh "origin/$BASE_REF"
