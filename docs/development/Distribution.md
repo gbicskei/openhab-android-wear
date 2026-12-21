@@ -19,13 +19,13 @@ Wear OS apps cannot be sideloaded by regular users, so Google Play is the distri
 | Play closed testing | Opt-in testers (watch track: `wear:Alpha`) |
 | Play open testing / production | Public |
 
-Release flow:
+Release flow (details in [CI](CI.md)):
 
-1. Update `appVersionName` and `releaseNotes` in `gradle.properties` (manual step, committed separately)
-2. `./scripts/build-release.sh` — bumps version codes, builds both AABs, commits, tags, pushes
-3. `./scripts/upload-to-play.sh --track=<track>` — uploads both AABs to Play in one edit
+1. Open a PR to `develop` that updates `releaseNotes` (and `appVersionName` if needed) in `gradle.properties`, and add the `release` label.
+2. On merge, the Release workflow bumps the version codes, commits and tags the bump, builds the signed AABs and uploads them to the internal tracks.
+3. Promote the release to closed testing (alpha) and later production in Play Console, for phone and watch. The same version codes are reused; nothing is rebuilt.
 
-Both scripts run locally; there is no fastlane lane. The GitHub Actions release workflow can do steps 2 and 3 instead (build and upload, no bump or tag); see [CI](CI.md).
+The local scripts remain for manual work: `build-release.sh` only builds, `bump-version.sh` bumps the codes, `upload-to-play.sh` uploads. There is no fastlane lane.
 
 ## Signing
 
@@ -63,18 +63,19 @@ keyPassword=
 ## build-release.sh
 
 ```bash
-./scripts/build-release.sh              # bump, build, commit, tag, push
-./scripts/build-release.sh --no-bump    # rebuild current versions only (no commit/tag/push)
+./scripts/build-release.sh
 ```
 
-With bump (default):
+Builds both release AABs with the version codes currently in `gradle.properties` and checks that they exist. It takes no arguments and never bumps, commits, tags or pushes: the Release workflow owns those steps, so a local run cannot collide with it.
 
-1. Aborts if the working tree has uncommitted changes (except `gradle.properties`)
-2. Reads `appVersionCodeWatch` / `appVersionCodePhone`, takes the max, sets watch = max+1, phone = max+2 (codes must be unique across both artifacts)
-3. Runs `./gradlew :watch:bundleRelease :phone:bundleRelease` and checks both AABs exist
-4. Commits `gradle.properties` as `release: <version> (watch=<code>, phone=<code>)`
-5. Creates annotated tag `v<version>-<watchCode>` (e.g. `v1.9.10-131`)
-6. Pushes `master` and the tag to `origin`
+## bump-version.sh
+
+```bash
+./scripts/bump-version.sh --dry-run   # print the new codes only
+./scripts/bump-version.sh             # write them to gradle.properties
+```
+
+Sets watch = max+1 and phone = max+2, where max is the highest code in `gradle.properties` and, when a service account key is available (`PLAY_SERVICE_ACCOUNT_JSON`), the highest bundle code on Play. The Release workflow runs it; run it locally only when you do a fully manual release, and commit the result in a PR.
 
 ## upload-to-play.sh
 
@@ -100,7 +101,7 @@ Details:
 
 - Service account key: `play-service-account.json` in the repo root, or `PLAY_SERVICE_ACCOUNT_JSON`, or `--key=`. The account needs Play Console permission to publish to testing tracks (and production, if used).
 - Release name `v<appVersionName>`; release notes (en-US) come from `releaseNotes` in `gradle.properties`, truncated to 500 characters if longer.
-- The script does not build; run `build-release.sh` first.
+- The script does not build; run `build-release.sh` first. A local upload uses up its version codes on Play, so bump them first (`bump-version.sh`) and do not upload codes the Release workflow will also use.
 
 ## Version Management
 
@@ -114,7 +115,7 @@ releaseNotes=...   # Play release notes, max 500 chars
 ```
 
 - `appVersionName` is shared by both apps; version codes are separate and unique across both artifacts
-- `build-release.sh` owns the version-code bump; `appVersionName` and `releaseNotes` are edited by hand before a release
+- `bump-version.sh` (run by the Release workflow) owns the version-code bump; `appVersionName` and `releaseNotes` are edited by hand in the release PR
 - Debug builds get a `.dev` suffix (e.g. `1.9.10.dev`)
 - Version enforcement: the phone blocks sync to the watch when production versions differ, and offers a Play in-app update. See [Version Sync](Version%20Sync.md).
 

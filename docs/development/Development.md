@@ -40,7 +40,7 @@ All dependency versions live in `gradle/libs.versions.toml` (a few are inline in
 # Release APKs (minified with R8, resources shrunk)
 ./gradlew :watch:assembleRelease :phone:assembleRelease
 
-# Release AABs for Play (normally via scripts/build-release.sh, see `Distribution.md`)
+# Release AABs for Play (CI does this on release PRs; locally via scripts/build-release.sh, see `Distribution.md`)
 ./gradlew :watch:bundleRelease :phone:bundleRelease
 
 # Lint
