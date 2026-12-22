@@ -1,4 +1,5 @@
 ---
+type: reference
 title: Feature Test Setup
 tags: [reference, testing, examples]
 source: docs/examples/featuretest/

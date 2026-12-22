@@ -1,4 +1,5 @@
 ---
+type: handoff
 title: "H20 Verify remote push registration"
 id: H20
 status: open

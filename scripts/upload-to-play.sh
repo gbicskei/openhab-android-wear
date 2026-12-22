@@ -11,6 +11,8 @@
 #     libraries are installed into a private virtual environment on first run
 #     (~/.cache/wearoh-play-upload-venv, override with PLAY_UPLOAD_VENV).
 #   - AABs built by build-release.sh
+#   - Note: the Release workflow normally does this (see docs/development/CI.md). A local upload
+#     uses up its version codes on Play, so bump them first with bump-version.sh.
 #
 # Setup:
 #   1. Google Cloud Console → create service account → download JSON key
@@ -26,7 +28,7 @@
 #
 # Track shortcuts (mapped to actual Play Console track names):
 #   internal    → phone: internal,    watch: wear:internal
-#   closed      → phone: alpha,       watch: wear:openHAB Wear - Closed Testing
+#   closed      → phone: alpha,       watch: wear:Alpha
 #   open        → phone: beta,        watch: wear:beta
 #   production  → phone: production,  watch: wear:production
 #
@@ -55,7 +57,7 @@ for arg in "$@"; do
         --dry-run)    DRY_RUN=true ;;
         --key=*)      KEY_FILE="${arg#*=}" ;;
         --help|-h)
-            head -37 "$0" | tail -35
+            head -34 "$0" | tail -32
             exit 0
             ;;
         *)
@@ -73,7 +75,7 @@ case "$TRACK" in
         ;;
     closed|alpha)
         PHONE_TRACK="alpha"
-        WATCH_TRACK="wear:openHAB Wear - Closed Testing"
+        WATCH_TRACK="wear:Alpha"
         ;;
     open|beta)
         PHONE_TRACK="beta"

@@ -1,4 +1,5 @@
 ---
+type: project
 title: Changelog
 tags: [project, release]
 source: CHANGELOG.md

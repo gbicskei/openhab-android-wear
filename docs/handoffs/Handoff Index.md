@@ -1,4 +1,5 @@
 ---
+type: index
 title: Handoff Index
 tags: [handoff, index]
 ---
@@ -42,7 +43,7 @@ Implemented and accepted in review. H01–H23 and R01 came through `fix/handoff-
 | H12 | ChoicePicker / ToggleControl close after the send completes |
 | H14 | Deploy scripts target `:watch` and the real package |
 | H16 | Unreachable code and Horologist removed |
-| H18 | GitHub Actions CI: build + unit tests + informational lint |
+| H18 | GitHub Actions CI: build + unit tests + informational lint (see [CI](../development/CI.md)) |
 | H19 | Tap routing extracted to `TapRouting.kt` with table-driven tests |
 | H13 | Watch-side settings write-back; own writes by source node; locked, init-gated mutations (end to end needs H24) |
 | H15 | CHANGELOG 1.9.2–1.9.10, rendering fixed, vault mirror |
@@ -66,6 +67,7 @@ Implemented and accepted in review. H01–H23 and R01 came through `fix/handoff-
 | T-4 | `X-Accel-Buffering: no` on the states stream |
 | T-5 | Group topics also for double-tap, action and nested-group items |
 | T extras | Implicit tile enter on watches without enter/leave events, batch-stream transient backoff, status dot SSE colour + blink, group topic subscription |
+| H29 | Tile layout in right-to-left: elements positioned from the physical left (`HORIZONTAL_ALIGN_LEFT`, `positionedBox` in `TileLayout.kt`, unit-tested); the phone preview uses `absoluteOffset`. Released in 1.10.2 |
 
 ## Decisions (agreed 2026-12-12)
 
@@ -78,17 +80,15 @@ Implemented and accepted in review. H01–H23 and R01 came through `fix/handoff-
 
 ## Release
 
-`master` has version 1.10.0 (unreleased). Before cutting the Play release:
+1.10.0 was released on 2026-12-13, followed by 1.10.1 and 1.10.2 (watch 153, phone 154), which is the version on `master`. The 1.10.0 checklist asked for the battery baseline (H25 step 1) and the gate-open timeline (H28 step 1) on the watch; whether they were run is not recorded here.
 
-- Run the battery baseline (H25 step 1) and the gate-open timeline (H28 step 1) on the watch.
-- Reword the release-note sentences about settings sync and double tap in `gradle.properties` to match what shipped.
-- Publish phone and watch in the same release (major/minor bump blocks sync between 1.9 and 1.10).
+For every release, publish phone and watch together: a major or minor bump blocks sync between mismatched versions ([Version Sync](../development/Version%20Sync.md)).
 
-Release mechanics: [Distribution](../development/Distribution.md). The owner bumps `appVersionName` and `releaseNotes`.
+Release mechanics: [CI](../development/CI.md) and [Distribution](../development/Distribution.md). A release pull request to `develop` carries new `releaseNotes` (and the `appVersionName` bump, if any); whoever opens it drafts the notes, and the owner reviews them before the merge. CI bumps the version codes.
 
 ## Rules for contributors
 
-- **One branch per piece of work.** Never commit to `master`. Commit only when the owner asks.
+- **One branch per piece of work.** Code and docs for a change go on the same branch, which targets `develop` through a pull request. Never commit to `master`. Pull before you commit and stage only the files you changed.
 - **Read first.** Read the files in the handoff's Evidence section before editing. If the code no longer matches the evidence, stop and report back instead of guessing.
 - **Stay in scope.** Do only what the handoff asks; no drive-by refactors. Anything else you find goes into your final report.
 - **Build and test before reporting done:**
@@ -96,12 +96,12 @@ Release mechanics: [Distribution](../development/Distribution.md). The owner bum
   ./gradlew :watch:assembleDebug :phone:assembleDebug
   ./gradlew :watch:testDebugUnitTest :phone:testDebugUnitTest
   ```
-  Add or extend unit tests where the handoff asks. Existing tests: [Development: Tests](../development/Development.md#tests). GitHub Actions doesn't run for this repo, so build both apps (debug and release) locally.
+  Add or extend unit tests where the handoff asks. Existing tests: [Development: Tests](../development/Development.md#tests). [CI](../development/CI.md) builds the debug apps and runs the unit tests on push and pull request, but not the release build, so build both apps (debug and release) locally as well.
 - **Device testing.** Don't run deploy scripts or touch devices unless the owner asks. List the manual checks you couldn't run.
 - **Secrets.** Never read or print `keystore.properties`, `local.properties`, `play-service-account.json` or `*.jks`.
-- **Version.** Don't bump versions or edit `gradle.properties`.
-- **Docs.** When you're done, update the pages listed under "Docs to update". In [Feature Inventory](../concepts/Feature%20Inventory.md), remove the fixed row from Known Issues / Inactive Code. Set the handoff's frontmatter `status: done` and add a short "Resolution" section (branch, summary, tests run, manual checks pending).
-- **Review.** Before handing back, check the diff against the handoff's acceptance criteria.
+- **Version.** Don't edit the version codes (CI bumps them). Edit `appVersionName` and `releaseNotes` in `gradle.properties` only in a release pull request.
+- **Docs.** When you're done, update the pages listed under "Docs to update". In [Feature Inventory](../concepts/Feature%20Inventory.md), remove the fixed row from Known Issues / Inactive Code. Add a short "Resolution" section to the handoff (branch, summary, tests run, manual checks pending). The reviewer sets `status: done` after reading the merged code.
+- **Review.** Before handing back, check the diff against the handoff's acceptance criteria. A reviewer then reads the committed code and docs against them and reports findings in the pull request.
 
 ## Handoff format
 

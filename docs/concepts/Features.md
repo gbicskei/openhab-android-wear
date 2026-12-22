@@ -1,7 +1,21 @@
 ---
+type: concept
 title: Features
 tags: [concept]
 migrated-from: docs/features.md
+depends_on:
+  - "concepts/Connection.md"
+  - "development/Version Sync.md"
+  - "features/Complications.md"
+  - "features/Notifications.md"
+  - "features/Phone Companion.md"
+  - "features/Watch App.md"
+  - "project/MobileAudio Binding.md"
+  - "reference/Configuration Schema.md"
+  - "reference/Design System.md"
+  - "reference/Icons.md"
+  - "reference/Tile Pages.md"
+reviewed: 2026-12-21
 ---
 # Features
 
@@ -31,7 +45,7 @@ The primary interface: a system tile ("wearOH Items", `OpenHabTileService`) reac
 1–7 tappable buttons per page in a concentric layout. Each button is one composited image (`IconCompositor`):
 
 - Icon from openHAB, Iconify or Material Symbols, set per slot in the phone tile designer (falls back to the item category)
-- Label drawn inside the ring (longer than 8 chars → 7 + `…`)
+- Label drawn inside the ring (longer than 8 chars → 7 + `…`); a slot can hide it (`hideLabel`, the "Show label" switch in the phone tile designer) and the icon then uses the freed space ([Configuration Schema](../reference/Configuration%20Schema.md))
 - Optional state text below the icon, or active/inactive coloring (`stateDisplay`)
 - Ring in the theme color; a radial glow only when active
 

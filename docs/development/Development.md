@@ -1,4 +1,5 @@
 ---
+type: development
 title: Development
 tags: [development]
 migrated-from: docs/development.md
@@ -39,7 +40,7 @@ All dependency versions live in `gradle/libs.versions.toml` (a few are inline in
 # Release APKs (minified with R8, resources shrunk)
 ./gradlew :watch:assembleRelease :phone:assembleRelease
 
-# Release AABs for Play (normally via scripts/build-release.sh, see [[Distribution]])
+# Release AABs for Play (CI does this on release PRs; locally via scripts/build-release.sh, see `Distribution.md`)
 ./gradlew :watch:bundleRelease :phone:bundleRelease
 
 # Lint
@@ -100,7 +101,7 @@ For manual device checks use the [Feature Test Setup](../reference/Feature%20Tes
 
 Not covered by tests: tile rendering (`OpenHabTileService`), the Data Layer clients themselves (only the pure decision logic is tested), notifications/FCM, Compose screens.
 
-There is no CI. Before merging, build both apps and run both `testDebugUnitTest` tasks locally.
+[CI](CI.md) builds both debug apps and runs the unit tests on every push to `master` or `develop` and every pull request. Before merging, still build both apps and run both `testDebugUnitTest` tasks locally.
 
 ## Deploy
 
@@ -220,7 +221,7 @@ adb -t <watch_transport_id> shell am broadcast -a com.google.android.clockwork.h
 
 ## Tech Stack Versions
 
-From `gradle/libs.versions.toml` and module build files (current release 1.9.10).
+From `gradle/libs.versions.toml` and module build files (current release 1.10.2).
 
 | Component | Version |
 |-----------|---------|

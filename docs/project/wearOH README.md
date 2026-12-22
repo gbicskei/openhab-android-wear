@@ -1,4 +1,5 @@
 ---
+type: project
 title: wearOH README
 tags: [project]
 source: README.md
@@ -43,7 +44,7 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 | Target SDK | 36 (Android 16) | 36 | — |
 | Compile SDK | 36 | 36 | 36 |
 
-- **Current release:** 1.9.10 (watch versionCode 131, phone 132)
+- **Current release:** 1.10.2 (watch versionCode 153, phone 154)
 - **Tested on:** Samsung Galaxy Watch Ultra 2025 (Wear OS 6), Samsung Galaxy phone
 - Users install both apps from Google Play (same applicationId `org.openhab.habdroid.wear`, separate phone and Wear OS tracks). See [Distribution](../development/Distribution.md).
 

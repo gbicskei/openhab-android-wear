@@ -1,7 +1,14 @@
 ---
+type: concept
 title: Architecture
 tags: [concept]
 migrated-from: docs/architecture.md
+depends_on:
+  - "concepts/Connection.md"
+  - "development/Development.md"
+  - "development/Version Sync.md"
+  - "features/Notifications.md"
+reviewed: 2026-12-21
 ---
 # Architecture
 

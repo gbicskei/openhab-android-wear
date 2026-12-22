@@ -1,7 +1,22 @@
 ---
+type: concept
 title: Feature Inventory
 tags: [concept, index]
 source: watch/, phone/, shared/ (1.9.10 plus fix/handoff-fixes)
+depends_on:
+  - "concepts/Connection.md"
+  - "development/Version Sync.md"
+  - "features/Complications.md"
+  - "features/Notifications.md"
+  - "features/Phone Companion.md"
+  - "features/Voice Assistant Setup.md"
+  - "features/Voice Commands.md"
+  - "features/Watch App.md"
+  - "project/MobileAudio Binding.md"
+  - "reference/Configuration Schema.md"
+  - "reference/Icons.md"
+  - "reference/Tile Pages.md"
+reviewed: 2026-12-21
 ---
 # Feature Inventory
 

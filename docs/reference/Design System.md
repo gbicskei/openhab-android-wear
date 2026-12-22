@@ -1,4 +1,5 @@
 ---
+type: reference
 title: Design System
 tags: [reference]
 migrated-from: docs/design-system.md

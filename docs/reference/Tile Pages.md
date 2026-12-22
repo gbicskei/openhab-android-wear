@@ -1,4 +1,5 @@
 ---
+type: reference
 title: Tile Pages
 tags: [reference]
 migrated-from: docs/tile-pages.md

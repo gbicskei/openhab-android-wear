@@ -1,7 +1,13 @@
 ---
+type: feature
 title: Watch App
 tags: [feature, watch]
 source: watch/
+depends_on:
+  - "features/Complications.md"
+  - "features/Notifications.md"
+  - "reference/Tile Pages.md"
+reviewed: 2026-12-21
 ---
 # Watch App
 

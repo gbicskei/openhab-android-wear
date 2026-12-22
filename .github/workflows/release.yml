@@ -1,0 +1,212 @@
+name: Release
+
+# Builds signed release AABs and uploads them to Google Play with scripts/upload-to-play.sh.
+#
+# - Push to develop from a merged PR labelled `release`: validates the release notes, bumps
+#   the version codes (scripts/bump-version.sh), commits and tags the bump on develop, builds
+#   and uploads to the internal tracks.
+# - Manual run: builds the codes currently in gradle.properties (no bump) and uploads or
+#   dry-runs to the track you choose. Use it to retry an upload that failed after a bump.
+#
+# Promotion to closed (alpha) and production is done in Play Console. Play reuses the
+# already-uploaded version codes, so nothing is rebuilt or re-uploaded.
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to Google Play after building
+        type: boolean
+        default: false
+      track:
+        description: Play track (used when uploading)
+        type: choice
+        options: [internal, closed, open, production]
+        default: internal
+      status:
+        description: Release status (draft keeps it unpublished in Play Console for manual rollout)
+        type: choice
+        options: [completed, draft]
+        default: completed
+      dry_run:
+        description: Validate the Play edit without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      bump: ${{ steps.plan.outputs.bump }}
+      upload: ${{ steps.plan.outputs.upload }}
+      track: ${{ steps.plan.outputs.track }}
+      status: ${{ steps.plan.outputs.status }}
+      dry_run: ${{ steps.plan.outputs.dry_run }}
+    steps:
+      - name: Decide what to do
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          IN_UPLOAD: ${{ inputs.upload }}
+          IN_TRACK: ${{ inputs.track }}
+          IN_STATUS: ${{ inputs.status }}
+          IN_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          bump=false
+          if [ "$EVENT" = "push" ]; then
+            labels=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].labels[].name')
+            if printf '%s\n' "$labels" | grep -qx release; then
+              run=true; bump=true
+            else
+              run=false
+              echo "The merged PR has no 'release' label; nothing to release."
+            fi
+            upload=true; track=internal; status=completed; dry_run=false
+          else
+            run=true; upload="$IN_UPLOAD"; track="$IN_TRACK"; status="$IN_STATUS"; dry_run="$IN_DRY_RUN"
+          fi
+          {
+            echo "run=$run"
+            echo "bump=$bump"
+            echo "upload=$upload"
+            echo "track=$track"
+            echo "status=$status"
+            echo "dry_run=$dry_run"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    # Secrets live in the environments. Production has its own environment so it can require
+    # approval. Do not add required reviewers to `release`: the automatic internal upload would wait.
+    environment: ${{ (needs.plan.outputs.upload == 'true' && needs.plan.outputs.track == 'production') && 'production' || 'release' }}
+    steps:
+      - name: Guard branch for closed/open/production uploads
+        if: ${{ needs.plan.outputs.upload == 'true' && needs.plan.outputs.track != 'internal' && needs.plan.outputs.dry_run != 'true' && github.ref != 'refs/heads/master' }}
+        env:
+          TRACK: ${{ needs.plan.outputs.track }}
+        run: |
+          echo "::error::Publishing to '$TRACK' is only allowed from master (current ref: $GITHUB_REF)."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Play tooling
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON_CONTENT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON_CONTENT" > "$RUNNER_TEMP/play-service-account.json"
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet \
+            google-api-python-client google-auth-httplib2 google-auth-oauthlib
+
+      - name: Bump version codes, commit and tag
+        if: ${{ needs.plan.outputs.bump == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/play-service-account.json
+          PLAY_PYTHON: ${{ runner.temp }}/venv/bin/python
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pushed=false
+          for attempt in 1 2 3; do
+            # Always bump on top of the newest develop so the push is a fast-forward.
+            git fetch origin "$BRANCH" --tags
+            git reset --hard "origin/$BRANCH"
+            ./scripts/check-release-notes.sh
+            ./scripts/bump-version.sh
+            watch=$(grep -oP '^appVersionCodeWatch=\K\d+' gradle.properties)
+            phone=$(grep -oP '^appVersionCodePhone=\K\d+' gradle.properties)
+            version=$(grep -oP '^appVersionName=\K.+' gradle.properties)
+            tag="v${version}-${watch}"
+            git add gradle.properties
+            git commit -m "release: ${version} (watch=${watch}, phone=${phone})"
+            git tag -a "$tag" -m "Release ${version} (watch=${watch}, phone=${phone})"
+            if git push origin "HEAD:refs/heads/$BRANCH" "refs/tags/$tag"; then
+              pushed=true
+              break
+            fi
+            git tag -d "$tag"
+            sleep 5
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Could not push the version bump to $BRANCH after 3 attempts."
+            exit 1
+          fi
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build release bundles
+        run: ./gradlew :watch:bundleRelease :phone:bundleRelease --stacktrace
+
+      - name: Upload AABs as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-aabs
+          path: |
+            watch/build/outputs/bundle/release/watch-release.aab
+            phone/build/outputs/bundle/release/phone-release.aab
+          retention-days: 30
+
+      - name: Upload to Google Play
+        if: ${{ needs.plan.outputs.upload == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/play-service-account.json
+          PLAY_UPLOAD_VENV: ${{ runner.temp }}/venv
+          TRACK: ${{ needs.plan.outputs.track }}
+          STATUS: ${{ needs.plan.outputs.status }}
+          DRY_RUN: ${{ needs.plan.outputs.dry_run }}
+        run: |
+          args=(--track="$TRACK" --status="$STATUS")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          ./scripts/upload-to-play.sh "${args[@]}"
+
+      - name: Remove secrets
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/play-service-account.json"

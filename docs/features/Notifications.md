@@ -1,4 +1,5 @@
 ---
+type: feature
 title: Notifications
 tags: [feature]
 migrated-from: docs/notifications.md
