@@ -1,4 +1,3 @@
-// Shared module: code used by both the phone and the watch app.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
