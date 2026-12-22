@@ -13,11 +13,11 @@ reviewed: 2026-12-21
 
 | File | Trigger | What it does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push to `master` or `develop`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (report-only), uploads APKs and reports as artifacts. |
+| `.github/workflows/ci.yml` | push to `master` or `develop`, pull requests | Builds phone and watch debug APKs, runs unit tests, runs lint (blocking), uploads APKs and reports as artifacts. |
 | `.github/workflows/release-pr-check.yml` | PRs to `develop` labelled `release` | Fails when `releaseNotes` in `gradle.properties` is empty, over 500 characters, or unchanged from the base branch (`scripts/check-release-notes.sh`). |
 | `.github/workflows/release.yml` | push to `develop` from a merged PR labelled `release`, or manual (`workflow_dispatch`) | On a merge: re-checks the notes, bumps the version codes, commits and tags the bump, builds signed AABs and uploads them to the internal tracks. A manual run builds the current codes without bumping and uploads or dry-runs to the track you pick. |
 
-Lint is report-only because the watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb), which lint reports as an error. Remove `continue-on-error` in `ci.yml` after adding a lint baseline.
+Lint is blocking: a lint error fails the CI run. The watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb) and suppresses lint's `ProtectedPermissions` error for it with `tools:ignore`. Lint warnings do not fail the run. Run `./gradlew :phone:lintDebug :watch:lintDebug` locally before pushing.
 
 ## Release flow
 

@@ -31,8 +31,11 @@
     <!-- Re-register assistant after reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Required to register as system assistant (granted via ADB during setup) -->
-    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Required to register as system assistant. Not grantable through the normal flow: it is granted
+         via ADB during setup, so lint's ProtectedPermissions check does not apply. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:name=".OpenHabWearApp"

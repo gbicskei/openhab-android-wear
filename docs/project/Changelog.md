@@ -14,6 +14,13 @@ source: CHANGELOG.md
 
 ---
 
+## [1.10.3] — 2026-12-22
+### Summary
+Maintenance release with no changes to app behavior. Verifies the new automated release pipeline (CI, version bump, internal upload).
+### Changed
+- CI: GitHub Actions updated to Node 24 versions (`checkout` v7, `setup-java` v6, `upload-artifact` v7, `setup-python` v7).
+- CI: lint is now blocking. The watch manifest suppresses lint's `ProtectedPermissions` error for `WRITE_SECURE_SETTINGS`, which is granted via adb on purpose.
+---
 ## [1.9.10] — 2026-09-02
 
 ### Summary
