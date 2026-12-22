@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">wearOH</string>
+    <string name="tile_name">wearOH Items</string>
+    <string name="voice_command">Voice Command</string>
+    <string name="tile_items">Tile Items</string>
+    <string name="server_settings">Server Settings</string>
+    <string name="setup_title">wearOH</string>
+    <string name="sync_from_phone">Sync from phone</string>
+    <string name="manual_setup">Manual setup</string>
+    <string name="connected">Connected!</string>
+    <string name="loading">Loading...</string>
+    <string name="no_items_configured">No items configured.\nAdd \'wearTile\' metadata to items in openHAB Main UI.</string>
+    <string name="voice_prompt">openHAB command</string>
+    <string name="sending">Sending...</string>
+    <string name="done">Done</string>
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_and_connect">Save &amp; Connect</string>
+    <string name="about">About</string>
+    <string name="version_label">Version</string>
+
+    <!-- Complications -->
+    <string name="complication_label">wearOH Item</string>
+    <string name="complication_config_title">Select Item</string>
+    <string name="complication_no_items">No items configured for complications.\nAdd wearTile metadata with complication flag in openHAB.</string>
+</resources>

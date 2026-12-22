@@ -1,0 +1,31 @@
+*.iml
+*.code-workspace
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+/watch/build
+/phone/build
+/shared/build
+/app/build
+/app/google-services.json
+/watch/google-services.json
+/phone/google-services.json
+keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+tmp
+
+# Google Play API credentials
+play-service-account.json
+# Obsidian vault settings
+.obsidian/
+
+# Kotlin compiler session data
+.kotlin/
