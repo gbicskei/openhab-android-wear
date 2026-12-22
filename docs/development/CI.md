@@ -29,7 +29,7 @@ Branches: feature, fix, chore and docs branches target `develop`. `master` is up
    2. runs `scripts/bump-version.sh`: new codes are above both `gradle.properties` and the highest bundle on Play (watch = max+1, phone = max+2);
    3. commits `release: <version> (watch=…, phone=…)` and tags `v<version>-<watch code>` on `develop`, then pushes both;
    4. builds the signed AABs from that commit and uploads them to the internal tracks (phone `internal`, watch `wear:internal`).
-3. Test the internal build. Promote it to closed testing in Play Console (phone `alpha`, watch `wear:Alpha`), once for each form factor.
+3. Test the internal build. Promote it to closed testing in Play Console (phone `alpha`, watch `wear:alpha`), once for each form factor.
 4. Open a PR from `develop` to `master` (merge commit). Promote the same release to production in Play Console, for phone and watch.
 
 Promotion in Play Console reuses the version codes that were already uploaded, so the production build is the binary your testers ran and nothing is rebuilt. For a fix after testing, bump again with a new release PR on `develop`.
@@ -43,7 +43,7 @@ If the upload fails after the bump was pushed (the codes are already committed),
 | `track` input | Phone track | Watch track |
 |---|---|---|
 | `internal` | internal | wear:internal |
-| `closed` | alpha | wear:Alpha |
+| `closed` | alpha | wear:alpha |
 | `open` | beta | wear:beta |
 | `production` | production | wear:production |
 
