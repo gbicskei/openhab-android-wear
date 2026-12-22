@@ -16,7 +16,7 @@ Wear OS apps cannot be sideloaded by regular users, so Google Play is the distri
 |--------|----------|
 | ADB install | Developers with wireless debugging (see [Development: Deploy](Development.md#deploy)) |
 | Play internal testing | Up to 100 testers by email |
-| Play closed testing | Opt-in testers (watch track: `wear:Alpha`) |
+| Play closed testing | Opt-in testers (watch track: `wear:alpha`) |
 | Play open testing / production | Public |
 
 Release flow (details in [CI](CI.md)):
@@ -93,7 +93,7 @@ Uploads both AABs to Google Play via the Android Publisher API v3 (Python: `goog
 | `--track` | Phone track | Watch track |
 |-----------|-------------|-------------|
 | `internal` | `internal` | `wear:internal` |
-| `closed` / `alpha` | `alpha` | `wear:Alpha` |
+| `closed` / `alpha` | `alpha` | `wear:alpha` |
 | `open` / `beta` | `beta` | `wear:beta` |
 | `production` | `production` | `wear:production` |
 
