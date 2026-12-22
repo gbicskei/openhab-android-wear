@@ -17,9 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -33,15 +33,12 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
-      # Report-only: watch declares WRITE_SECURE_SETTINGS on purpose (granted via adb), which lint
-      # flags as an error. Remove continue-on-error once a lint baseline exists.
       - name: Lint
-        continue-on-error: true
         run: ./gradlew :phone:lintDebug :watch:lintDebug --stacktrace
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports
           path: |
@@ -51,7 +48,7 @@ jobs:
           retention-days: 7
 
       - name: Upload debug APKs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debug-apks
           path: |
