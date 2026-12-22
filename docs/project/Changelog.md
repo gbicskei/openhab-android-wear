@@ -14,6 +14,10 @@ source: CHANGELOG.md
 
 ---
 
+## [1.10.3] — 2026-12-22
+### Summary
+Maintenance release with no changes to app behavior. Verifies the new automated release pipeline (CI, version bump, internal upload).
+---
 ## [1.9.10] — 2026-09-02
 
 ### Summary
