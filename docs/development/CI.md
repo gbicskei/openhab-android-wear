@@ -38,6 +38,8 @@ Promotion in Play Console reuses the version codes that were already uploaded, s
 
 PRs without the `release` label and direct pushes to `develop` never bump or upload.
 
+Uploads commit the Play edit with `changesNotSentForReview=true`: the release lands on the track, but nothing is sent for review automatically. Send it for review (or publish it) by hand in Play Console → Publishing overview when needed.
+
 If the upload fails after the bump was pushed (the codes are already committed), run Actions > Release > Run workflow on `develop` with `upload` on, `track` internal and `dry_run` off. Manual runs never bump.
 
 ## Tracks

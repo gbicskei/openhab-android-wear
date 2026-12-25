@@ -286,8 +286,11 @@ try:
         edits.delete(packageName=package_name, editId=edit_id).execute()
     else:
         print("\nCommitting edit...")
-        edits.commit(packageName=package_name, editId=edit_id).execute()
-        print("  Committed successfully.")
+        # Never send for review from here: the release is saved on the track and any review
+        # is started by hand in Play Console (Publishing overview).
+        edits.commit(packageName=package_name, editId=edit_id,
+                     changesNotSentForReview=True).execute()
+        print("  Committed successfully (not sent for review; send it from Play Console if needed).")
 
 except Exception as e:
     print(f"\nERROR: {e}")
