@@ -61,7 +61,7 @@ Tile tap (`routeTileTap` in `tile/TapRouting.kt`, mapped to a Clickable by `Open
 | Non-empty `commandDescription.commandOptions` and `action` is not `"toggle"` | **ChoicePicker** |
 | Anything else | Toggle or fixed command via `TileActionReceiver` |
 
-`QuickActionActivity` auto-detect (double-tap or primary action without `action`) checks `Color` → `Rollershutter` → commandOptions → range/`Dimmer` → toggle (`routeAutoControl`). The single tap of a complement slot resolves in tile order instead (range first), so it opens the same control as the slot would without a double tap. If a double-tap item cannot be fetched or has an unknown type, it opens RotaryControl. With a confirmation, the action is routed when **Yes** is tapped.
+`QuickActionActivity` auto-detect (double-tap or primary action without `action`) checks `Color` → `Rollershutter` → commandOptions → range/`Dimmer` → toggle (`routeAutoControl`). The single tap of a complement slot resolves in tile order instead (range first), so it opens the same control as the slot would without a double tap. If a double-tap item cannot be fetched or has an unknown type, it opens RotaryControl. With a confirmation, the action is routed when ✓ is tapped.
 
 Complication tap (`ComplicationTapActivity`): read-only complications open the detail screen. Otherwise `Color` → ColorPicker, `Rollershutter` → RollerShutter, commandOptions → ChoicePicker, range or `Dimmer` → RotaryControl, `Switch`/`Group` (or `Dimmer` without range) → **ToggleControl**, else the detail screen (see [Complications](Complications.md)).
 
