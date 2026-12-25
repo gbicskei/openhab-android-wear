@@ -32,6 +32,7 @@ class WatchSettingsMergeTest {
             chimeSound = "bell",
             minReadAloudPriority = "high",
             theme = "BLUE",
+            appLanguage = "fi",
             debugMode = true,
             // Status fields in the transform result must be ignored.
             configTimestamp = "bogus",
@@ -53,6 +54,7 @@ class WatchSettingsMergeTest {
         assertEquals("bell", merged.chimeSound)
         assertEquals("high", merged.minReadAloudPriority)
         assertEquals("BLUE", merged.theme)
+        assertEquals("fi", merged.appLanguage)
         assertTrue(merged.debugMode)
         assertTrue(merged.settingsEqual(transformed))
         assertEquals(base.configTimestamp, merged.configTimestamp)
@@ -60,6 +62,27 @@ class WatchSettingsMergeTest {
         assertEquals(base.appVersion, merged.appVersion)
         assertEquals(base.appVersionCode, merged.appVersionCode)
         assertEquals(base.hasSpeaker, merged.hasSpeaker)
+    }
+
+    @Test
+    fun languageChangeIsASettingsChange() {
+        val merged = WatchSettingsDataStore.mergeSettings(base, base.copy(appLanguage = "de"))
+        assertEquals("de", merged.appLanguage)
+        assertFalse(merged.settingsEqual(base))
+    }
+
+    @Test
+    fun languageSurvivesTheServerBackupRoundTrip() {
+        val payload = base.copy(appLanguage = "pt-BR")
+        assertEquals("pt-BR", payload.toMetadataConfig()["appLanguage"])
+        assertEquals("pt-BR", WatchSettingsPayload.fromMetadataConfig(payload.toMetadataConfig()).appLanguage)
+    }
+
+    @Test
+    fun unsupportedLanguageIsTreatedAsSystemLanguage() {
+        val restored = WatchSettingsPayload.fromMetadataConfig(mapOf("appLanguage" to "ar"))
+        assertEquals("", restored.appLanguage)
+        assertEquals("", WatchSettingsPayload.fromMetadataConfig(emptyMap()).appLanguage)
     }
 
     @Test

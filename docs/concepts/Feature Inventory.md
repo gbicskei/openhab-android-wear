@@ -85,6 +85,7 @@ See [Watch App](../features/Watch%20App.md).
 | Toggle control (complications), SSE, closes after the send completes | `ToggleControlActivity` |
 | Shared control styling in the theme color | `ControlScreenComponents` |
 | Per-item SSE state stream | `OpenHabRepository.observeItemState` |
+| Language setting (system default or 40 languages, shared with the phone via `appLanguage`) | `SupportedLanguages`, `AppLanguage`, `SettingsActivity` |
 | Settings: Voice, Notifications, Theme, Debug Mode status; changes written back to the settings DataItem | `SettingsActivity`, `WatchSettingsDataStore.updateSettings` |
 | About: version, user key, config version | `AboutActivity` |
 | ADB credential injection (debug builds only) | `DebugSetupActivity` (`watch/src/debug`) |

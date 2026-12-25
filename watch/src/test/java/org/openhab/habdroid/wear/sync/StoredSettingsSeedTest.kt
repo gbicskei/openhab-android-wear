@@ -70,6 +70,13 @@ class StoredSettingsSeedTest {
     }
 
     @Test
+    fun storedLanguageOverridesDataItem_unsetKeepsIt() {
+        val withLanguage = dataItem.copy(appLanguage = "fi")
+        assertEquals("fi", WatchSettingsDataStore.applyStored(withLanguage, StoredSettings()).appLanguage)
+        assertEquals("de", WatchSettingsDataStore.applyStored(withLanguage, StoredSettings(appLanguage = "de")).appLanguage)
+    }
+
+    @Test
     fun plus_laterValueWins_nullKeepsEarlier() {
         val merged = StoredSettings(readAloudEnabled = true, chimeSound = "bell")
             .plus(StoredSettings(chimeSound = "none", debugMode = false))

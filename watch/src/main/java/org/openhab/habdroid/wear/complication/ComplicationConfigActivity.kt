@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.R
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
+import org.openhab.habdroid.wear.util.asString
 
 /**
  * Configuration activity for the complication data source.
@@ -124,7 +125,7 @@ private fun ComplicationConfigScreen(
         )
         is ComplicationConfigUiState.Empty -> EmptyContent()
         is ComplicationConfigUiState.Error -> ErrorContent(
-            message = state.message,
+            message = state.message.asString(),
             onRetry = { viewModel.retry() }
         )
     }
@@ -276,7 +277,7 @@ private fun ErrorContent(
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Button(onClick = onRetry) {
-            Text("Retry")
+            Text(stringResource(R.string.retry))
         }
     }
 }

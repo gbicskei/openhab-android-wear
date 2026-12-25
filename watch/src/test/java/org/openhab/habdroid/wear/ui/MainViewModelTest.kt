@@ -23,6 +23,8 @@ import org.openhab.habdroid.wear.data.repository.CredentialStore
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.shared.model.ServerCredentials
 import androidx.wear.tiles.TileService
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -90,7 +92,7 @@ class MainViewModelTest {
 
         val state = vm.reloadState.value
         assertTrue(state is ReloadState.Error)
-        assertEquals("Server unreachable", (state as ReloadState.Error).message)
+        assertEquals(UiText.Plain("Server unreachable"), (state as ReloadState.Error).message)
     }
 
     @Test

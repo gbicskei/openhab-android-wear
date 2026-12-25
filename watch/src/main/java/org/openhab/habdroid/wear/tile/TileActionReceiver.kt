@@ -19,6 +19,7 @@ import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.ui.components.ConfirmationContent
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
 
 /**
  * Transparent activity that handles tile button clicks.
@@ -84,7 +85,7 @@ class TileActionReceiver : ComponentActivity() {
             } else {
                 sendToggle(itemName)
             }
-            if (sendResult.isFailure) showToast(appContext, "Failed")
+            if (sendResult.isFailure) showToast(appContext, appContext.getString(R.string.tile_action_failed))
             if (sendResult.isFailure) return@launch
 
             // Refresh all states from server (picks up side effects like mutual exclusion in scenes)

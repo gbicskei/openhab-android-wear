@@ -23,7 +23,7 @@ Translation runs at development time, never in the app. Expected volume: a few h
 
 ## Required changes
 1. **`scripts/translate-strings.py`** (stdlib only: `urllib`, `json`, `xml.etree`). API key from the environment variable `GOOGLE_TRANSLATE_API_KEY`; never print it, never write it to a file. Endpoint `https://translation.googleapis.com/language/translate/v2`, `format=html`, source `en`, batches of up to 100 strings.
-2. **Language map** (Android folder → Google code): `in`→`id`, `nb`→`no`, `tl`→`tl`, `pt`→`pt-PT`, `pt-rBR`→`pt`, `zh`→`zh-TW`, `zh-rCN`→`zh-CN`, others identical.
+2. **Language map** (Android folder → Google code): `in`→`id`, `nb`→`no`, `tl`→`tl`, `pt`→`pt-PT`, `pt-rBR`→`pt`, `zh-rTW`→`zh-TW`, `zh-rCN`→`zh-CN`, others identical.
 3. **Protect before sending, restore after:** placeholders (`%s`, `%d`, `%1$s`, `%.1f`, `%%`), `\n`, Android escapes (`\'`, `\"`, `\@`), XML tags inside strings, and the names openHAB, myopenHAB, wearOH, Wear OS, Google — wrap each in `<span translate="no">…</span>`. Unescape HTML entities in the result and re-escape for Android (`'` → `\'`, leading `@`/`?`).
 4. **Plurals:** translate the `other` form (and `one`); fill every quantity the target language needs (`zero`, `two`, `few`, `many`) from `other`.
 5. **Incremental and edit-safe:** keep `res/values/translation-source.json` per module (English text per key at the time of the last translation). Translate a key only when it is missing in `values-xx` or its English text changed. Existing translations, including hand fixes, are kept. Remove keys that no longer exist in English.

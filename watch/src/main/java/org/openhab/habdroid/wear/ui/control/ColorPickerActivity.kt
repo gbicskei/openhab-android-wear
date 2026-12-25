@@ -38,6 +38,9 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dagger.hilt.android.AndroidEntryPoint
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
+import androidx.compose.ui.res.stringResource
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.asString
 
 /**
  * Color picker activity for Color items on the watch tile.
@@ -76,11 +79,11 @@ fun ColorPickerScreen(
     ) {
         when {
             state.isLoading -> {
-                Text("Loading...", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurface)
             }
 
             state.error != null -> {
-                Text("Error: ${state.error}", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.control_error, state.error?.asString().orEmpty()), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
 
             else -> {
@@ -113,7 +116,7 @@ fun ColorPickerScreen(
 
                     // On/Off label
                     Text(
-                        text = if (state.isOn) "On" else "Off",
+                        text = stringResource(if (state.isOn) R.string.state_on else R.string.state_off),
                         fontSize = 11.sp,
                         color = if (state.isOn) hsbToColor(state.hue, state.saturation, state.brightness)
                             else MaterialTheme.colorScheme.onSurfaceVariant,

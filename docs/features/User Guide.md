@@ -56,6 +56,10 @@ The watch doesn't watch for config changes. When you're done, tap **Sync to Watc
 
 Amber, Blue, Green, Purple or Red. Change it on the watch (press and hold the tile → pencil, then turn the crown), in the watch app's Settings → Theme, or on the phone in **Watch Settings** → Theme. The theme row in the tile designer only recolours the preview.
 
+### Language
+
+wearOH follows the system language of the watch and shows English where a language has no translation. To pick another one, open the watch app's Settings → Language and choose "System default" or one of 40 languages. The choice is shared with the phone app, so changing it on either device changes both.
+
 ## Reading the tile
 
 <p><img src="../attachments/featuretest/tile_main.png" width="240" alt="Main page of the feature-test tile"></p>

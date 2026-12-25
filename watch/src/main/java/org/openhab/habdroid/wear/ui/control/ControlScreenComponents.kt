@@ -17,6 +17,8 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import org.openhab.habdroid.wear.ui.theme.ArcTrack
+import android.content.Context
+import org.openhab.habdroid.wear.R
 
 /**
  * Shared styling constants and composables for control activities
@@ -101,16 +103,16 @@ fun ControlValue(
 
 /** Built-in display labels for common raw state values. */
 private val DISPLAY_LABELS = mapOf(
-    "ON" to "On",
-    "OFF" to "Off",
-    "OPEN" to "Open",
-    "CLOSED" to "Closed"
+    "ON" to R.string.state_on,
+    "OFF" to R.string.state_off,
+    "OPEN" to R.string.state_open,
+    "CLOSED" to R.string.state_closed
 )
 
 /**
  * Convert a raw state value to a human-friendly display string.
  * Checks stateDescription options, commandDescription options, then built-in mappings.
  */
-fun formatStateDisplay(state: String): String {
-    return DISPLAY_LABELS[state] ?: state
+fun formatStateDisplay(context: Context, state: String): String {
+    return DISPLAY_LABELS[state]?.let { context.getString(it) } ?: state
 }

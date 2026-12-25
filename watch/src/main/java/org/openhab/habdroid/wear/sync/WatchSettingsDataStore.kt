@@ -18,7 +18,9 @@ import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.data.repository.TileTheme
 import org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
 import org.openhab.habdroid.wear.BuildConfig
+import org.openhab.habdroid.wear.shared.SupportedLanguages
 import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
+import org.openhab.habdroid.wear.util.AppLanguage
 import org.openhab.habdroid.wear.util.AppLog
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -71,6 +73,7 @@ class WatchSettingsDataStore @Inject constructor(
             chimeSound = stored.chimeSound ?: base.chimeSound,
             minReadAloudPriority = stored.minReadAloudPriority ?: base.minReadAloudPriority,
             theme = stored.theme ?: base.theme,
+            appLanguage = stored.appLanguage ?: base.appLanguage,
             debugMode = stored.debugMode ?: base.debugMode
         )
 
@@ -130,6 +133,7 @@ class WatchSettingsDataStore @Inject constructor(
             chimeSound = updated.chimeSound,
             minReadAloudPriority = updated.minReadAloudPriority,
             theme = updated.theme,
+            appLanguage = updated.appLanguage,
             debugMode = updated.debugMode
         )
     }
@@ -240,6 +244,7 @@ class WatchSettingsDataStore @Inject constructor(
                 androidx.wear.tiles.TileService.getUpdater(context)
                     .requestUpdate(org.openhab.habdroid.wear.tile.OpenHabTileService::class.java)
             }
+            if (stored.appLanguage == null) AppLanguage.apply(context, next.appLanguage)
             if (stored.debugMode == null) {
                 credentialStore.setDebugMode(next.debugMode)
                 AppLog.debugMode = next.debugMode
@@ -255,7 +260,11 @@ class WatchSettingsDataStore @Inject constructor(
     private suspend fun readStoredSettings(): StoredSettings? = try {
         voicePreferenceStore.storedSettings()
             .plus(notificationPreferenceStore.storedSettings())
-            .copy(theme = themeStore.storedThemeName(), debugMode = credentialStore.getStoredDebugMode())
+            .copy(
+                theme = themeStore.storedThemeName(),
+                // Unset (system language) is not a stored choice; the DataItem value is kept then.
+                appLanguage = AppLanguage.currentTag(context).ifEmpty { null },
+                debugMode = credentialStore.getStoredDebugMode())
     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -347,6 +356,13 @@ class WatchSettingsDataStore @Inject constructor(
     }
 
     /**
+     * Update the app language (watch-side change from the language picker). Empty = system language.
+     */
+    suspend fun writeAppLanguage(tag: String) {
+        updateSettings { it.copy(appLanguage = SupportedLanguages.normalize(tag)) }
+    }
+
+    /**
      * Update debug mode on the watch side.
      */
     suspend fun writeDebugMode(enabled: Boolean) {
@@ -427,6 +443,7 @@ internal data class StoredSettings(
     val chimeSound: String? = null,
     val minReadAloudPriority: String? = null,
     val theme: String? = null,
+    val appLanguage: String? = null,
     val debugMode: Boolean? = null
 ) {
     /** Field-wise union; a value set in [other] wins. */
@@ -443,6 +460,7 @@ internal data class StoredSettings(
         chimeSound = other.chimeSound ?: chimeSound,
         minReadAloudPriority = other.minReadAloudPriority ?: minReadAloudPriority,
         theme = other.theme ?: theme,
+        appLanguage = other.appLanguage ?: appLanguage,
         debugMode = other.debugMode ?: debugMode
     )
 }

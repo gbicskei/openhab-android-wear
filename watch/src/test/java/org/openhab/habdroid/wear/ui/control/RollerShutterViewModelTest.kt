@@ -17,6 +17,8 @@ import org.junit.Before
 import org.junit.Test
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RollerShutterViewModelTest {
@@ -160,6 +162,6 @@ class RollerShutterViewModelTest {
         val vm = createViewModel()
 
         assertFalse(vm.state.value.isLoading)
-        assertEquals("Timeout", vm.state.value.error)
+        assertEquals(UiText.Plain("Timeout"), vm.state.value.error)
     }
 }

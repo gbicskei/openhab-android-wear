@@ -31,6 +31,11 @@ import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
+import androidx.compose.ui.platform.LocalContext
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.asString
+import org.openhab.habdroid.wear.util.uiText
 
 /**
  * Full-screen activity showing an item's current value in large text.
@@ -92,28 +97,28 @@ private fun ComplicationDetailScreen(
                 null
             }
         if (itemName == null) {
-            state = DetailState.Error("No item configured")
+            state = DetailState.Error(UiText.res(R.string.complication_no_item_configured))
             return@LaunchedEffect
         }
 
         val result = repository.getItem(itemName)
         state = result.fold(
             onSuccess = { DetailState.Success(it) },
-            onFailure = { DetailState.Error(it.message ?: "Failed to load") }
+            onFailure = { DetailState.Error(it.uiText(R.string.complication_load_failed)) }
         )
     }
 
     when (val s = state) {
         is DetailState.Loading -> LoadingView()
         is DetailState.Success -> ItemDetailView(s.item)
-        is DetailState.Error -> ErrorView(s.message)
+        is DetailState.Error -> ErrorView(s.message.asString())
     }
 }
 
 private sealed interface DetailState {
     data object Loading : DetailState
     data class Success(val item: Item) : DetailState
-    data class Error(val message: String) : DetailState
+    data class Error(val message: UiText) : DetailState
 }
 
 @Composable
@@ -149,7 +154,7 @@ private fun ItemDetailView(item: Item) {
 
             // Value in large text
             Text(
-                text = ComplicationValueFormatter.format(item, item.stateDescription?.pattern),
+                text = ComplicationValueFormatter.format(item, item.stateDescription?.pattern, ComplicationValueFormatter.translatedStateLabels(LocalContext.current)),
                 fontSize = 36.sp,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.primary,

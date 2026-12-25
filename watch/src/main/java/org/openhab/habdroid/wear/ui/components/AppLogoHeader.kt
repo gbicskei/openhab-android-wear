@@ -22,6 +22,7 @@ import org.openhab.habdroid.wear.ui.theme.StatusChecking
 import org.openhab.habdroid.wear.ui.theme.StatusOffline
 import org.openhab.habdroid.wear.ui.theme.StatusOnline
 import org.openhab.habdroid.wear.ui.MainViewModel
+import androidx.compose.ui.res.stringResource
 
 /**
  * Shared app logo header with optional connection status indicator.
@@ -47,7 +48,7 @@ fun AppLogoHeader(serverOnline: Boolean? = null, showIndicator: Boolean = true) 
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_wearoh_logo),
-            contentDescription = "openHAB",
+            contentDescription = stringResource(R.string.openhab),
             modifier = Modifier.size(40.dp)
         )
         if (showIndicator) {

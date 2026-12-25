@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.uiText
 
 data class ColorPickerState(
     val itemName: String = "",
@@ -20,7 +23,7 @@ data class ColorPickerState(
     val saturation: Float = 100f, // 0-100
     val brightness: Float = 100f, // 0-100
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: UiText? = null
 ) {
     /** HSB command string for openHAB (e.g. "120,100,50") */
     val hsbCommand: String
@@ -100,7 +103,7 @@ class ColorPickerViewModel @Inject constructor(
                 .onFailure { error ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = error.localizedMessage ?: "Failed to load item"
+                        error = error.uiText(R.string.control_load_failed)
                     )
                 }
         }

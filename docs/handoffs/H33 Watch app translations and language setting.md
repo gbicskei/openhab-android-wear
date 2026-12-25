@@ -2,7 +2,7 @@
 type: handoff
 title: "H33 Watch app translations and language setting"
 id: H33
-status: open
+status: in-progress
 priority: P2
 area: watch, shared
 tags: [handoff, i18n]
@@ -22,7 +22,7 @@ Owner decisions (2026-12-25):
 
 Built on the same branch after [H30](H30%20Confirmation%20dialog%20language%20and%20buttons.md).
 
-Languages and resource folders (Android qualifiers; the same set as the openHAB app, minus right-to-left and `es-rUS`): `af bg ca cs da de el es et fi fr hi hr hu in is it ja ko lb lt lv nb nl pl pt pt-rBR ro ru sk sl sr sv th tl tr uk vi zh zh-rCN`. `values-zh` is Traditional Chinese, `values-zh-rCN` Simplified, `values-pt` European Portuguese, `values-pt-rBR` Brazilian.
+Languages and resource folders (Android qualifiers; the same set as the openHAB app, minus right-to-left and `es-rUS`): `af bg ca cs da de el es et fi fr hi hr hu in is it ja ko lb lt lv nb nl pl pt pt-rBR ro ru sk sl sr sv th tl tr uk vi zh-rTW zh-rCN`. `values-zh-rTW` is Traditional Chinese (a plain `values-zh` would be read as Simplified), `values-zh-rCN` Simplified, `values-pt` European Portuguese, `values-pt-rBR` Brazilian.
 
 ## Evidence
 - `watch/src/main/res/values/strings.xml`: 22 entries; no other `values-*` folder.
@@ -34,7 +34,7 @@ Languages and resource folders (Android qualifiers; the same set as the openHAB 
 - The openHAB Android app turns on `androidResources { generateLocaleConfig true }` and `pseudoLocalesEnabled true` (debug).
 
 ## Required changes
-1. **Shared list of languages.** Add `SupportedLanguages` in `shared/` (BCP-47 tags matching the folders above, e.g. `id` for `in`, `zh-TW` for `zh`, `zh-CN`, `pt-BR`) with a helper that returns each language's own name (`Locale.forLanguageTag(tag).getDisplayName(locale)`, capitalised). Both apps' pickers use it.
+1. **Shared list of languages.** Add `SupportedLanguages` in `shared/` (BCP-47 tags matching the folders above, e.g. `id` for `in`, `zh-TW` for `zh-rTW`, `zh-CN`, `pt-BR`) with a helper that returns each language's own name (`Locale.forLanguageTag(tag).getDisplayName(locale)`, capitalised). Both apps' pickers use it.
 2. **Shared setting.** Add `appLanguage: String = ""` (empty = system language) to `WatchSettingsPayload` (Appearance, next to `theme`), with its DataMap key, merge and write-back exactly like `theme`. Unknown or unsupported tags are treated as empty.
 3. **Apply on the watch.** When `appLanguage` changes (from the phone or the watch picker), call `LocaleManager.setApplicationLocales(LocaleList.forLanguageTags(tag))` (empty list for system). Request a tile and complication update afterwards so tile text follows.
 4. **Picker.** New "Language" row in watch Settings (below Theme), secondary label the current choice. Screen: "System default" first, then the 40 languages by their own name. Selecting writes the setting (it syncs to the phone).
@@ -64,3 +64,23 @@ Languages and resource folders (Android qualifiers; the same set as the openHAB 
 - [Connection](../concepts/Connection.md): `appLanguage` in the settings DataItem.
 - [User Guide](../features/User%20Guide.md): a short "Language" section (system default, picker, shared with the phone).
 - [Feature Inventory](../concepts/Feature%20Inventory.md): language setting row.
+## Resolution
+Implemented on `feat/translations` (uncommitted). `SupportedLanguages` (shared), `appLanguage` in the settings payload and watch DataStore (merge, restore, write-back), `AppLanguage` (LocaleManager plus tile and complication refresh), Language row and picker, `UiText` for view-model texts, about 150 strings in `values/strings.xml`, `generateLocaleConfig`, `resources.properties`, debug pseudo-locales. Build and unit tests pass; the pseudo-locale walk-through and the on-device language switch are still manual checks for the owner.
+
+Literals left in `watch/src/main` on purpose:
+- Product names: "openHAB" (logo content description, audio notification title, speak display default title), "wearOH" (notification fallback title).
+- Tile back arrow `←` and the "–" / "…" placeholders; `?` fallback glyph in `IconCompositor`.
+- `PresetColor` names in `ColorPickerViewModel`: never shown.
+- "Connection failed" fallback in `OpenHabComplicationService`: matched by text to pick the short error ("No conn"), so it stays English.
+- `NotConfiguredException("Not set up")`: exception message for logs; the Main screen shows the translated `main_not_set_up`.
+- Server-sent text (item labels, notification texts, voice interpreter answers and server error messages) is shown as received.
+- Log messages, item states, commands, units and number formats for commands.
+
+Review fixes:
+- Traditional Chinese uses `values-zh-rTW`: Android treats a plain `values-zh` as Simplified, so a device set to Traditional Chinese would not pick it. Updated `SupportedLanguages` (comment), this page and H35.
+- Removed 12 unused strings (lint `UnusedResources`: e.g. `voice_command`, `server_settings`, `manual_setup`) so they are not translated 40 times; added "where" comments to the remaining older strings; `...` replaced by `…` (lint `TypographyEllipsis`).
+- Checked: number display (`String.format` without locale in tile, complication and rotary display) follows the app language on purpose; command formatting keeps `Locale.ROOT`.
+
+Manual checks pending (owner): pseudo-locale `en-XA` walk-through of every screen, the tile and the complications; a language change from the picker reaching the running tile and complications; `Accept-Language` of a voice command after a change; text drawn into tile icon bitmaps (`IconCompositor`) has no length handling yet.
+
+Status moves to `done` when `feat/translations` is merged into `develop`.

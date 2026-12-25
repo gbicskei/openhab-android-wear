@@ -15,6 +15,9 @@ import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.ThemeStore
 import java.util.Locale
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.uiText
 
 data class RotaryControlState(
     val itemName: String = "",
@@ -28,7 +31,7 @@ data class RotaryControlState(
     val unit: String = "",
     val themeColor: Long = ControlStyle.DEFAULT_THEME_COLOR,
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: UiText? = null
 ) {
     /** Formatted display value */
     val displayValue: String
@@ -164,7 +167,7 @@ class RotaryControlViewModel @Inject constructor(
                     if (_state.value.isLoading) {
                         _state.value = _state.value.copy(
                             isLoading = false,
-                            error = error.localizedMessage ?: "Failed to load item"
+                            error = error.uiText(R.string.control_load_failed)
                         )
                     }
                 }

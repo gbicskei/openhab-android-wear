@@ -18,6 +18,8 @@ import org.junit.Before
 import org.junit.Test
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ColorPickerViewModelTest {
@@ -221,7 +223,7 @@ class ColorPickerViewModelTest {
         viewModel = createViewModel("Light")
 
         assertFalse(viewModel.state.value.isLoading)
-        assertEquals("Network error", viewModel.state.value.error)
+        assertEquals(UiText.Plain("Network error"), viewModel.state.value.error)
     }
 
     // --- isOn ---

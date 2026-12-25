@@ -1,6 +1,8 @@
 package org.openhab.habdroid.wear.complication
 
 import org.openhab.habdroid.wear.data.model.Item
+import android.content.Context
+import org.openhab.habdroid.wear.R
 
 /**
  * Formats an openHAB item's state into a short string for complication display.
@@ -24,15 +26,30 @@ object ComplicationValueFormatter {
 
     private val NULL_STATES = setOf("NULL", "UNDEF")
 
-    /** Built-in display labels for common raw state values without stateDescription options. */
-    private val BUILT_IN_STATE_LABELS = mapOf(
+    /**
+     * Built-in display labels for common raw state values without stateDescription options.
+     * English; callers show the app language by passing the translated labels to [format].
+     */
+    val BUILT_IN_STATE_LABELS = mapOf(
         "ON" to "On",
         "OFF" to "Off",
         "OPEN" to "Open",
         "CLOSED" to "Closed"
     )
 
-    fun format(item: Item, pattern: String?): String {
+    /** [BUILT_IN_STATE_LABELS] in the app language. */
+    fun translatedStateLabels(context: Context): Map<String, String> = mapOf(
+        "ON" to context.getString(R.string.state_on),
+        "OFF" to context.getString(R.string.state_off),
+        "OPEN" to context.getString(R.string.state_open),
+        "CLOSED" to context.getString(R.string.state_closed)
+    )
+
+    fun format(
+        item: Item,
+        pattern: String?,
+        builtInLabels: Map<String, String> = BUILT_IN_STATE_LABELS
+    ): String {
         // 1. transformedState (transform-service output) — already display-ready.
         val transformed = item.transformedState
         if (transformed != null && transformed !in NULL_STATES) return transformed.take(MAX_LEN)
@@ -44,7 +61,7 @@ object ComplicationValueFormatter {
             ?: item.commandDescription?.commandOptions
                 ?.find { it.command == item.state }
                 ?.label
-            ?: BUILT_IN_STATE_LABELS[item.state]
+            ?: builtInLabels[item.state]
         if (optionLabel != null) return optionLabel.take(MAX_LEN)
 
         // 3. Quantity formatting with UoM conversion (the correct path for Number:X items).

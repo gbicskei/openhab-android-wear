@@ -10,6 +10,9 @@ import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.uiText
 
 /**
  * ViewModel for the complication configuration activity.
@@ -45,7 +48,7 @@ class ComplicationConfigViewModel @Inject constructor(
                 }
                 .onFailure { error ->
                     _uiState.value = ComplicationConfigUiState.Error(
-                        error.message ?: "Failed to load items"
+                        error.uiText(R.string.complication_load_items_failed)
                     )
                 }
         }
@@ -73,5 +76,5 @@ sealed interface ComplicationConfigUiState {
         val configs: List<org.openhab.habdroid.wear.data.model.WearComplicationConfig> = emptyList()
     ) : ComplicationConfigUiState
     data object Empty : ComplicationConfigUiState
-    data class Error(val message: String) : ComplicationConfigUiState
+    data class Error(val message: UiText) : ComplicationConfigUiState
 }
