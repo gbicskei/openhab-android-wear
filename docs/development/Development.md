@@ -257,7 +257,7 @@ GOOGLE_TRANSLATE_API_KEY=<key> ./scripts/translate-strings.py --module watch --l
 
 ## Tech Stack Versions
 
-From `gradle/libs.versions.toml` and module build files (current release 1.10.2).
+From `gradle/libs.versions.toml` and module build files (current release 1.11.0).
 
 | Component | Version |
 |-----------|---------|

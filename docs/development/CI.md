@@ -25,7 +25,7 @@ Lint is blocking: a lint error fails the CI run. The watch manifest declares `WR
 
 Branches: feature, fix, chore and docs branches target `develop`. `master` is updated from `develop` only through a PR (merge commit, no squash). Merged branches are deleted locally and on `origin` by hand (the repository does not delete them automatically), except a branch still checked out in the main checkout.
 
-1. Open a release PR to `develop`. It contains new `releaseNotes` in `gradle.properties` (max 500 characters, en-US, drafted from the history since the last tag) and an `appVersionName` bump if needed, and updates `CHANGELOG.md` and its mirror [Changelog](../project/Changelog.md) to match. Add the `release` label. The PR check fails until the notes changed. The owner reviews the notes before the merge.
+1. Open a release PR to `develop`. It contains new `releaseNotes` in `gradle.properties` (max 500 characters, en-US, drafted from the history since the last tag; short bullet points, one per line, written as `- item\n- item` on one line: `scripts/upload-to-play.sh` turns `\n` into a line break) and an `appVersionName` bump if needed, and updates `CHANGELOG.md` and its mirror [Changelog](../project/Changelog.md) to match. Add the `release` label. The PR check fails until the notes changed. The owner reviews the notes before the merge.
 2. Merge the PR. The release workflow then:
    1. runs `scripts/check-release-notes.sh` against the newest tag;
    2. runs `scripts/bump-version.sh`: new codes are above both `gradle.properties` and the highest bundle on Play (watch = max+1, phone = max+2);

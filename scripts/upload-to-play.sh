@@ -200,7 +200,8 @@ phone_aab     = sys.argv[8]
 version_name  = sys.argv[9]
 watch_code    = sys.argv[10]
 phone_code    = sys.argv[11]
-release_notes = sys.argv[12]
+# \n in gradle.properties stands for a line break (bullet lists in the Play release notes)
+release_notes = sys.argv[12].replace('\\n', '\n')
 
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
