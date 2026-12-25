@@ -85,7 +85,7 @@ Notes:
 
 - `action: "toggle"` / `"command"` do not override Color and Rollershutter routing; `"command"` does not override command options. `"toggle"` does bypass the rotary and choice picker.
 - `stateDescription.readOnly` doesn't block taps; only `Contact` is display-only.
-- `actionConfirmation` shows a Yes/No dialog before toggle/command and double-tap actions. Control screens open without confirmation.
+- `actionConfirmation` shows a confirmation dialog (✕ / ✓) before toggle/command and double-tap actions. Control screens open without confirmation.
 - Slot taps never wait for liveness. The dot is information only (green/red: SSE stream open or not; blinking: talking to the server); fixed commands and toggles are sent as soon as a network is available (retried for up to 15s).
 
 ![confirmation](../attachments/confirmation.png)
@@ -294,7 +294,7 @@ The phone blocks **Sync to Watch** when phone and watch differ in major.minor ve
 | Component | File | Role |
 |-----------|------|------|
 | `OpenHabTileService` | `tile/OpenHabTileService.kt` | Page resolution, layout, tap routing, icon resources |
-| `TileActionReceiver` | `tile/TileActionReceiver.kt` | Toggle / fixed command, optional Yes/No |
+| `TileActionReceiver` | `tile/TileActionReceiver.kt` | Toggle / fixed command, optional confirmation |
 | `QuickActionActivity` | `tile/QuickActionActivity.kt` | Single/double-tap detection (350ms) and routing |
 | `PageNavigationActivity` | `tile/PageNavigationActivity.kt` | Device-credential-gated page navigation |
 | `TileStateEventSource` | `data/api/TileStateEventSource.kt` | Per-page SSE with polling fallback, live/offline state |

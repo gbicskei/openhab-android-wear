@@ -41,7 +41,7 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | State display color / value / none | `ValueDisplay`, `IconState` |
 | Invert state | `TileItem.invertValue` |
 | Separate state item and action item | `TileItem.valueItem`, `commandItemName` |
-| Toggle and fixed command, optional Yes/No confirmation | `TileActionReceiver` |
+| Toggle and fixed command, optional confirmation (✕ / ✓) | `TileActionReceiver` |
 | Optimistic cache update after a command (Dimmer 100/0) | `TileActionReceiver` |
 | Contact items are display-only | `routeTileTap` |
 | Auto routing to rotary / color / shutter / choice screens (pure, table-tested) | `TapRouting.kt` (`routeTileTap`), `buildItemClickable` |

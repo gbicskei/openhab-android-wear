@@ -181,7 +181,7 @@ See [Configuration Schema: Tap action routing (watch-side)](Configuration%20Sche
 - Contact → display only
 - Slot with double-tap → `QuickActionActivity` (350ms window)
 - Range, Color, Rollershutter, command-option items → dedicated control activities
-- Everything else → `TileActionReceiver` (toggle or fixed command, optional Yes/No confirmation)
+- Everything else → `TileActionReceiver` (toggle or fixed command, optional confirmation)
 
 ![confirmation](../attachments/confirmation.png)
 
