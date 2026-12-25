@@ -2,7 +2,7 @@
 type: handoff
 title: "H35 Translation script and 40 languages"
 id: H35
-status: open
+status: in-progress
 priority: P2
 area: scripts, watch, phone
 tags: [handoff, i18n]
@@ -48,3 +48,18 @@ Translation runs at development time, never in the app. Expected volume: a few h
 ## Docs to update
 - [Development](../development/Development.md): "Translations" (when and how to run the script, the env variable, the length report, hand fixes are kept).
 - [User Guide](../features/User%20Guide.md): the language list.
+## Resolution
+- `scripts/translate-strings.py` added (stdlib only, `--check`, `--dry-run`, `--module`, `--lang`, `--self-test`). Generated `values-*/strings.xml` for 40 languages in `watch` and `phone`.
+- Deviations: `translation-source.json` lives in the module folder (`watch/`, `phone/`) because the Android resource merger rejects non-XML files in `res/values/`. `\'`, `\"`, `\@`, `\?` are sent as the plain character and escaped again afterwards, because wrapping them split words such as "server's" and the API garbled the result.
+- Length: no watch entry is over 1.5× English. 466 watch entries (65 keys) were shortened by hand. 164 watch entries between 1.3× and 1.5× remain flagged; see `build/reports/translations-length.md` (not committed).
+- Known weakness: machine translation without context reads wrong for a few short words (for example "About" in German). Fix them by hand in `values-xx`; the script keeps them.
+
+Review:
+- Independent check of all 80 files (keys equal to English, placeholders, product names, entities, apostrophes): no findings. `--self-test` passes; `--dry-run` with no key finds nothing to translate (the second run makes no API call). The key is sent in the `X-goog-api-key` header, never in the URL or output.
+- Builds: debug and release of both apps; lint shows no errors and no `MissingTranslation` / `StringFormat` findings. The generated locale config lists `en-US` plus the 40 languages (release without the pseudo-locales).
+- Spot-checked German and Hungarian watch strings: correct and short. One hand fix: Hungarian "System default" was the cut-off "Rendszer alapért." and is now "Rendszernyelv".
+- `scripts/__pycache__/` removed and `__pycache__/` added to the root `.gitignore`.
+
+Manual checks pending (owner): watch and phone in German, Finnish, Japanese and Hindi; tile, complications, settings, tile designer.
+
+Status moves to `done` when `feat/translations` is merged into `develop`.

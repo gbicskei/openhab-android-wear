@@ -219,6 +219,26 @@ curl -s -u "user:pass" \
 adb -t <watch_transport_id> shell am broadcast -a com.google.android.clockwork.home.action.FORCE_UPDATE_TILES
 ```
 
+## Translations
+
+The watch and phone apps ship 40 machine-translated languages (folders `values-xx` in each module). `scripts/translate-strings.py` makes them with the Google Cloud Translation API; the translation runs at development time, never in the app, and there is no CI job for it (no API key in CI).
+
+Run it after the English `values/strings.xml` changed:
+
+```bash
+GOOGLE_TRANSLATE_API_KEY=<key> ./scripts/translate-strings.py              # both modules, all languages
+GOOGLE_TRANSLATE_API_KEY=<key> ./scripts/translate-strings.py --module watch --lang de,fi
+./scripts/translate-strings.py --check       # validate placeholders, write the length report, no API call
+./scripts/translate-strings.py --self-test
+```
+
+- Only strings that are missing in `values-xx` or whose English text changed since the last run are sent. `<module>/translation-source.json` stores the English text of the last run. A second run makes no API call.
+- Existing translations are kept, so hand fixes survive. To retranslate a string, delete it from the `values-xx` file. Keys removed from English are removed from all languages.
+- Placeholders (`%1$s`), `\n`, tags and the names openHAB, myopenHAB, wearOH, Wear OS and Google are protected. The script exits non-zero if the placeholders of a translation differ from English.
+- `build/reports/translations-length.md` lists translations longer than English by more than 30 % (watch) or 50 % (phone) and at least 8 characters. Shorten watch strings that are over 1.5× by hand in the `values-xx` file, then run `--check` again.
+- Commit the generated `values-*/strings.xml` and `translation-source.json` per module.
+- The JSON file sits in the module folder, not in `res/values/`: the Android resource merger rejects non-XML files there.
+
 ## Tech Stack Versions
 
 From `gradle/libs.versions.toml` and module build files (current release 1.10.2).
