@@ -17,6 +17,8 @@ reviewed: 2026-12-21
 | `.github/workflows/release-pr-check.yml` | PRs to `develop` labelled `release` | Fails when `releaseNotes` in `gradle.properties` is empty, over 500 characters, or unchanged from the base branch (`scripts/check-release-notes.sh`). |
 | `.github/workflows/release.yml` | push to `develop` from a merged PR labelled `release`, or manual (`workflow_dispatch`) | On a merge: re-checks the notes, bumps the version codes, commits and tags the bump, builds signed AABs and uploads them to the internal tracks. A manual run builds the current codes without bumping and uploads or dry-runs to the track you pick. |
 
+Dependency downloads: both workflows raise Gradle's repository retries to 6 with a 2 s initial back-off (`~/.gradle/gradle.properties`), and the CI unit-test step retries once after 60 s only if its log contains `status code 429` (Maven Central rate limit). Other failures fail at once.
+
 Lint is blocking: a lint error fails the CI run. The watch manifest declares `WRITE_SECURE_SETTINGS` on purpose (granted via adb) and suppresses lint's `ProtectedPermissions` error for it with `tools:ignore`. Lint warnings do not fail the run. Run `./gradlew :phone:lintDebug :watch:lintDebug` locally before pushing.
 
 ## Release flow

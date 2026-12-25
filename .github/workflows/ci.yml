@@ -25,13 +25,35 @@ jobs:
           java-version: 17
           cache: gradle
 
+      # Gradle's internal properties for repository download retries (default: 3 retries, 125 ms
+      # back-off, too short for a Maven Central 429). Set through the user-home gradle.properties
+      # because GRADLE_OPTS only reaches the client JVM, not the daemon that resolves dependencies.
+      - name: Configure Gradle download retries
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "systemProp.org.gradle.internal.repository.max.retries=6"
+            echo "systemProp.org.gradle.internal.repository.initial.backoff=2000"
+          } >> ~/.gradle/gradle.properties
+
       # No keystore.properties on CI: the debug variants build unsigned by the release key,
       # which is enough to verify compilation.
       - name: Build debug APKs
         run: ./gradlew :phone:assembleDebug :watch:assembleDebug --stacktrace
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        # Last safety net: retry once after 60 s, only when the log shows an HTTP 429 from a
+        # repository. Any other failure fails at once.
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee unit-tests.log && exit 0
+          if grep -q 'status code 429' unit-tests.log; then
+            echo "::warning::Dependency download got HTTP 429, retrying once in 60 s"
+            sleep 60
+            ./gradlew testDebugUnitTest --stacktrace
+          else
+            exit 1
+          fi
 
       - name: Lint
         run: ./gradlew :phone:lintDebug :watch:lintDebug --stacktrace
