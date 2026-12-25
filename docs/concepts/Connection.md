@@ -203,6 +203,8 @@ When out of sync, "Watch config out of sync" appears above **Sync to Watch** in 
 - A probe is successful for HTTP 100–499 (401 counts as reachable); 5xx and exceptions count as unreachable.
 - Neither reachable → cloud URL (the real request fails with a meaningful error).
 - `reset()` is called on phone connection sync, by `TileStateEventSource` at the start of a live connection and after a failure that suggests the network changed (unknown host, no route, connect refused or timed out; `shouldResetServerSelector`), not after event timeouts or long sessions, and by `FcmConfigWorker` / `FcmRegistrationWorker`.
+- `DefaultNetworkMonitor` (singleton, started from `OpenHabWearApp.onCreate`) holds one process-wide default network callback and calls `reset()` when the default network really changes (`NetworkChangeTracker`; not the first callback, not blocked-status changes). So the next request re-races even when no tile live connection runs.
+- `AuthInterceptor` fails over once: if `chain.proceed` throws a failure where the request never reached the server (`shouldFailOver(method, failure)`: unknown host, no route, connect refused, connect timeout; also any socket timeout for GET/HEAD), it resets the selector, re-races, and retries once against the new winner with that server's auth header. If the winner is unchanged it rethrows. Requests with a body are not retried after a read timeout or any response, so a command is never sent twice. The failover is logged in debug mode as `Failover: local -> cloud`.
 
 `resolveAuthHeader()`: local active → Bearer token > Basic(local user/pass) > none; cloud active → Basic(cloud user/pass) > none.
 

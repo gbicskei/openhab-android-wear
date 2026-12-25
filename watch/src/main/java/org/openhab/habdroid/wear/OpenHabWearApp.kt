@@ -39,10 +39,14 @@ class OpenHabWearApp : Application(), Configuration.Provider {
     @Inject
     lateinit var watchSettingsDataStore: org.openhab.habdroid.wear.sync.WatchSettingsDataStore
 
+    @Inject
+    lateinit var defaultNetworkMonitor: org.openhab.habdroid.wear.data.api.DefaultNetworkMonitor
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
+        defaultNetworkMonitor.start()
         AppLog.onErrorLogged = { debugLogWriter.publish() }
 
         // Warm the theme cache so activities render the correct color on first frame

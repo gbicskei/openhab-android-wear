@@ -36,6 +36,8 @@ Open the phone app → **Connection**.
 | Allow watch to use this server | Turn on so the watch uses the local server at home. Faster, and works without NAT loopback. |
 | Google Cloud TTS API Key | Optional, for Google voices ([Voice Commands](Voice%20Commands.md#google-cloud-tts-setup)). |
 
+To switch automatically between home and away, set the cloud (or your public URL) as Main Server and your local address as Config Server with **Allow watch to use this server**. The watch then uses the local server at home and the Main Server elsewhere. With only a local Main Server there is nothing to switch to.
+
 Tap **Test Connection** for each server, then **Save & Sync**. The credentials are stored encrypted on the phone and sent to the watch; you never type them on the watch.
 
 ### 3. Add the tile
