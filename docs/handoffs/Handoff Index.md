@@ -13,7 +13,7 @@ Self-contained work packages. Each handoff came out of the 1.9.10 code audit (se
 |----|-------|----------|--------|-------|
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
 | [H27 Multiple tiles](H27%20Multiple%20tiles.md) | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
-| [H30 Confirmation dialog language and buttons](H30%20Confirmation%20dialog%20language%20and%20buttons.md) | One dialog, icon-only ✕ / ✓, texts in resources | P2 | open | Forum feedback; `feat/translations`, 1st |
+| [H30 Confirmation dialog language and buttons](H30%20Confirmation%20dialog%20language%20and%20buttons.md) | One dialog, icon-only ✕ / ✓, texts in resources | P2 | in-progress | Forum feedback; `feat/translations`, 1st; implemented, device checks pending |
 | [H33 Watch app translations and language setting](H33%20Watch%20app%20translations%20and%20language%20setting.md) | Watch strings in resources, shared language setting, picker | P2 | open | `feat/translations`, 2nd |
 | [H34 Phone app translations and language setting](H34%20Phone%20app%20translations%20and%20language%20setting.md) | Phone strings in resources, language picker, sync | P2 | open | `feat/translations`, 3rd |
 | [H35 Translation script and 40 languages](H35%20Translation%20script%20and%2040%20languages.md) | Google Translate script, 40 languages, length check | P2 | open | `feat/translations`, 4th |

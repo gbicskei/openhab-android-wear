@@ -2,7 +2,7 @@
 type: handoff
 title: "H30 Confirmation dialog language and buttons"
 id: H30
-status: open
+status: in-progress
 priority: P2
 area: watch
 tags: [handoff]
@@ -47,3 +47,12 @@ First package on `feat/translations`; H33 builds on it.
 - [Design System](../reference/Design%20System.md): "Confirmation dialogs" row (one composable, icon-only ✕ / ✓).
 - [User Guide](../features/User%20Guide.md): "Yes/No" in the gate opener table and in "Confirm before toggling" → ✕ / ✓.
 - [Configuration Schema](../reference/Configuration%20Schema.md): "Yes/No dialog" for `actionConfirmation` and `doubleTapConfirmation` → "confirmation dialog".
+
+## Resolution
+Branch `feat/translations`.
+- New `ui/components/ConfirmationContent.kt`: label (max 3 lines), question (1 line), `FilledTonalIconButton` ✕ and `FilledIconButton` ✓ with content descriptions. Used by `TileActionReceiver` (sends, then `finish()`) and `QuickActionActivity.showConfirmation` (calls `onConfirm`, keeps the opaque background).
+- Strings `confirm_question`, `confirm_cancel`, `confirm_confirm` in `watch/src/main/res/values/strings.xml`, each with a comment.
+- Review fixes: an unused import removed from `QuickActionActivity`; doc wording.
+- Tests: `:watch:assembleDebug :phone:assembleDebug :watch:testDebugUnitTest :phone:testDebugUnitTest` pass. No new unit test (Compose UI only).
+- Manual checks pending (owner): tile tap with Confirmation on and double tap with Double Tap Confirmation on; ✕ sends nothing, ✓ sends once; TalkBack reads "Cancel" / "Confirm". Retake the `attachments/featuretest/ctl_confirm.png` screenshot in the User Guide (it still shows Yes/No).
+- Status moves to `done` when `feat/translations` is merged into `develop`.

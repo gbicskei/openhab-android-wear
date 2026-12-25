@@ -113,7 +113,7 @@ On the watch, `WearOHTheme` uses the preset as `primary` and derives the other p
 | Scrolling screens | `ScreenScaffold { contentPadding -> TransformingLazyColumn(contentPadding = ...) }` |
 | Bottom padding | `contentPadding.calculateBottomPadding() + 48.dp` (ensures last item fully visible) |
 | Non-scrolling controls | No ScreenScaffold (Rotary, RollerShutter, ColorPicker, Toggle) |
-| Confirmation dialogs | `TileActionReceiver` / `QuickActionActivity`: label, "Are you sure?", No (✕) / Yes (✓) buttons, inside `WearOHTheme` |
+| Confirmation dialogs | `TileActionReceiver` / `QuickActionActivity`: one shared composable `ConfirmationContent` (`ui/components/`): label, question, icon-only ✕ (cancel) / ✓ (confirm) buttons, inside `WearOHTheme` |
 | TimeText | Provided automatically by AppScaffold, scrolls away on scroll |
 | Theme loading | `ThemeStore.cachedTheme` warmed in `Application.onCreate()` — no flash |
 | Auto-close controls | ChoicePicker and ToggleControl `finish()` after command sent |

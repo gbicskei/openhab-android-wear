@@ -24,4 +24,10 @@
     <string name="complication_label">wearOH Item</string>
     <string name="complication_config_title">Select Item</string>
     <string name="complication_no_items">No items configured for complications.\nAdd wearTile metadata with complication flag in openHAB.</string>
+    <!-- Confirmation dialog: question under the slot label, one short line -->
+    <string name="confirm_question">Are you sure?</string>
+    <!-- Confirmation dialog: screen-reader name of the ✕ button -->
+    <string name="confirm_cancel">Cancel</string>
+    <!-- Confirmation dialog: screen-reader name of the ✓ button -->
+    <string name="confirm_confirm">Confirm</string>
 </resources>

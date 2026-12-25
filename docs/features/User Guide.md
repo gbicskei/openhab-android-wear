@@ -81,7 +81,7 @@ With **Action** on **Auto**, the item type decides what a tap does:
 | Item with command options | Choice picker |
 | Contact | Nothing (display only) |
 
-**Toggle** forces a toggle (skips rotary and choice picker, but not the color or shutter screens). **Fixed Command** sends one command. **Navigate to Page** switches page. **Confirmation** adds a Yes/No question before the action. Full routing rules: [Configuration Schema](../reference/Configuration%20Schema.md#tap-action-routing-watch-side).
+**Toggle** forces a toggle (skips rotary and choice picker, but not the color or shutter screens). **Fixed Command** sends one command. **Navigate to Page** switches page. **Confirmation** adds a confirmation question (✕ / ✓) before the action. Full routing rules: [Configuration Schema](../reference/Configuration%20Schema.md#tap-action-routing-watch-side).
 
 ## Tile recipes
 
@@ -157,13 +157,13 @@ A `Contact` is display only; taps do nothing.
 
 The gate takes a pulse command, a separate sensor tells whether it's open, and you don't want to open it by accident.
 
-<p><img src="../attachments/featuretest/tile_more.png" width="200" alt="More page"> <img src="../attachments/featuretest/ctl_confirm.png" width="200" alt="Yes/No confirmation"></p>
+<p><img src="../attachments/featuretest/tile_more.png" width="200" alt="More page"> <img src="../attachments/featuretest/ctl_confirm.png" width="200" alt="Confirmation dialog"></p>
 
 | Setting | Value |
 |---------|-------|
 | Item | `FT_Gate` (the trigger) |
 | Action | **Fixed Command**, command `ON` |
-| Confirmation | on (Yes/No before sending) |
+| Confirmation | on (✕ / ✓ before sending) |
 | Advanced → State Item | `FT_GateState` (the contact) |
 | Advanced → Invert State | on if your sensor reports the opposite of what the ring should show |
 | State Display | **Color** |
@@ -176,7 +176,7 @@ Use **Action Item** in the same way when the button should show one item but sen
 
 ### Confirm before toggling
 
-For a lock, siren or anything you don't want to hit by accident: Action **Toggle**, **Confirmation** on. The watch asks Yes/No first.
+For a lock, siren or anything you don't want to hit by accident: Action **Toggle**, **Confirmation** on. The watch asks for confirmation (✕ / ✓) first.
 
 - *Try it:* `more` slot 2 (`FT_Lock`, also shows a `material:lock` icon), `secure` slot 1 (`FT_Siren`).
 
@@ -226,7 +226,7 @@ A rollershutter "toggle" moves it `UP` from 50% or more, `DOWN` below.
 
 ### Double tap sends a command
 
-A tap toggles a light, a double tap starts the party scene after a Yes/No.
+A tap toggles a light, a double tap starts the party scene after a ✕ / ✓ confirmation.
 
 - Item `FT_Light2`, Action **Toggle**.
 - Double Tap Item `FT_Scene`, Action **Fixed Command** `Party`, Confirmation on, State Display **Value** (the button text shows the scene).
