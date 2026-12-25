@@ -14,13 +14,13 @@ Self-contained work packages. Each handoff came out of the 1.9.10 code audit (se
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
 | [H27 Multiple tiles](H27%20Multiple%20tiles.md) | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
 | [H31 Live shutter position](H31%20Live%20shutter%20position.md) | Shutter ring follows the reported position while open | P2 | in-progress | Forum feedback; `fix/h31-shutter-position`; implemented, device checks pending |
+| [H32 Switch server after a network change](H32%20Switch%20server%20after%20a%20network%20change.md) | Re-race on network change, one failover retry in the interceptor | P2 | open | Forum feedback; `fix/h32-server-switch` |
 | [H36 Branded launch screen on the watch](H36%20Branded%20launch%20screen%20on%20the%20watch.md) | App icon 48 dp on black at start (Google Play Wear quality warning) | P1 | in-progress | `fix/h36-branded-launch`; implemented, device checks pending |
 | [H30 Confirmation dialog language and buttons](H30%20Confirmation%20dialog%20language%20and%20buttons.md) | One dialog, icon-only ✕ / ✓, texts in resources | P2 | in-progress | Forum feedback; `feat/translations`, 1st; implemented, device checks pending |
 | [H33 Watch app translations and language setting](H33%20Watch%20app%20translations%20and%20language%20setting.md) | Watch strings in resources, shared language setting, picker | P2 | in-progress | `feat/translations`, 2nd; implemented, device checks pending |
 | [H34 Phone app translations and language setting](H34%20Phone%20app%20translations%20and%20language%20setting.md) | Phone strings in resources, language picker, sync | P2 | in-progress | `feat/translations`, 3rd; implemented, device checks pending |
 | [H35 Translation script and 40 languages](H35%20Translation%20script%20and%2040%20languages.md) | Google Translate script, 40 languages, length check | P2 | in-progress | `feat/translations`, 4th; implemented, device checks pending |
 
-H32 (re-pick the server after a failed command) is reserved for the last forum point; not written yet.
 
 ## Follow-ups
 
