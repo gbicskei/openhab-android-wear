@@ -48,6 +48,7 @@ class RollerShutterViewModel @Inject constructor(
     val state: StateFlow<RollerShutterState> = _state.asStateFlow()
 
     private var sendJob: Job? = null
+    private var sseJob: Job? = null
 
     init {
         loadCurrentState()
@@ -88,7 +89,7 @@ class RollerShutterViewModel @Inject constructor(
     fun sendUp() {
         val current = _state.value
         if (current.isLoading || current.error != null) return
-        _state.value = current.copy(isMoving = true, position = 0f)
+        _state.value = current.copy(isMoving = true)
         viewModelScope.launch {
             repository.sendCommand(itemName, "UP")
             complicationRefresher.requestUpdate()
@@ -102,7 +103,7 @@ class RollerShutterViewModel @Inject constructor(
     fun sendDown() {
         val current = _state.value
         if (current.isLoading || current.error != null) return
-        _state.value = current.copy(isMoving = true, position = 100f)
+        _state.value = current.copy(isMoving = true)
         viewModelScope.launch {
             repository.sendCommand(itemName, "DOWN")
             complicationRefresher.requestUpdate()
@@ -141,10 +142,45 @@ class RollerShutterViewModel @Inject constructor(
 
         // Debounce: send position command after 500ms
         sendJob?.cancel()
+        // The job stays active for CROWN_QUIET_MS after the command so live updates
+        // do not pull the ring back to the old position while the user is turning.
         sendJob = viewModelScope.launch {
             delay(500)
             sendPosition(newPosition.toInt())
+            delay(CROWN_QUIET_MS)
         }
+    }
+
+    /**
+     * Turns the item's live subscription on or off. The activity calls this with
+     * [ControlLiveGate.active], so the connection only exists while the screen is
+     * started and not ambient.
+     */
+    fun setLiveUpdates(active: Boolean) {
+        if (!active) {
+            sseJob?.cancel()
+            sseJob = null
+            return
+        }
+        if (sseJob?.isActive == true) return
+        sseJob = viewModelScope.launch {
+            repository.observeItemState(itemName).collect { newState ->
+                if (sendJob?.isActive == true) return@collect
+                val position = newState.substringBefore(' ').toFloatOrNull()
+                if (position != null && position.isFinite()) {
+                    _state.value = _state.value.copy(position = position.coerceIn(0f, 100f))
+                }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        sseJob?.cancel()
+    }
+
+    private companion object {
+        const val CROWN_QUIET_MS = 1000L
     }
 
     private suspend fun sendPosition(position: Int) {

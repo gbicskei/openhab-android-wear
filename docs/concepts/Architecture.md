@@ -180,7 +180,7 @@ Tap
   → double tap slot → QuickActionActivity (350ms window)
   → range / Color / Rollershutter / command options → control activity
   → otherwise       → TileActionReceiver
-                         optional Yes/No → toggle or fixed command
+                         optional confirmation → toggle or fixed command
                          → optimistic cache update → 500ms → refreshStates() → tile update
 ```
 

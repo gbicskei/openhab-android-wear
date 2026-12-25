@@ -41,7 +41,7 @@ See [Tile Pages](../reference/Tile%20Pages.md), [Configuration Schema](../refere
 | State display color / value / none | `ValueDisplay`, `IconState` |
 | Invert state | `TileItem.invertValue` |
 | Separate state item and action item | `TileItem.valueItem`, `commandItemName` |
-| Toggle and fixed command, optional Yes/No confirmation | `TileActionReceiver` |
+| Toggle and fixed command, optional confirmation (✕ / ✓) | `TileActionReceiver` |
 | Optimistic cache update after a command (Dimmer 100/0) | `TileActionReceiver` |
 | Contact items are display-only | `routeTileTap` |
 | Auto routing to rotary / color / shutter / choice screens (pure, table-tested) | `TapRouting.kt` (`routeTileTap`), `buildItemClickable` |
@@ -80,7 +80,7 @@ See [Watch App](../features/Watch%20App.md).
 | FCM token re-registration on resume | `FcmRegistrationWorker.scheduleIfNeeded` |
 | Rotary control: bezel (40 px per step, accumulated), step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
 | Color picker: 10 presets, bezel brightness, On/Off, 400ms debounce | `ColorPickerActivity` / `ViewModel` |
-| Roller shutter: Up/Stop/Down, bezel position, 500ms debounce | `RollerShutterActivity` / `ViewModel` |
+| Roller shutter: Up/Stop/Down, bezel position, 500ms debounce, live position while open | `RollerShutterActivity` / `ViewModel` |
 | Choice picker: command options (state options fallback), closes after the send completes | `ChoicePickerActivity` / `ViewModel` |
 | Toggle control (complications), SSE, closes after the send completes | `ToggleControlActivity` |
 | Shared control styling in the theme color | `ControlScreenComponents` |

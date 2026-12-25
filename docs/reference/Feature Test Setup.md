@@ -86,14 +86,14 @@ Layouts 6 and 7 are shown by `layouts` (6 buttons) and `main`, `controls`, `doub
 | 4 | `FT_DimmerOpt` | complement, auto | Dimmer **with** command options: tap still opens rotary (tile order) |
 | 5 | `FT_Color2` | complement, auto, color | Complement on a Color item |
 | 6 | `FT_Shutter2` | complement, auto | Complement on a Rollershutter |
-| 7 | `FT_Light2` | toggle; double tap `FT_Scene` command `Party`, confirmation | Double tap sends a fixed command to another item, after Yes/No |
+| 7 | `FT_Light2` | toggle; double tap `FT_Scene` command `Party`, confirmation | Double tap sends a fixed command to another item, after a confirmation |
 
 ### more (layout 7)
 
 | Slot | Item | Config | Demonstrates |
 |------|------|--------|--------------|
 | 1 | `FT_Gate` | command `ON`, confirmation; state `FT_GateState`, inverted | Gate pattern: pulse command, ring shows the separate sensor |
-| 2 | `FT_Lock` | toggle, confirmation, Material icon | Yes/No before toggling; `material:` icon |
+| 2 | `FT_Lock` | toggle, confirmation, Material icon | Confirmation before toggling; `material:` icon |
 | 3 | `FT_Trigger` | command `run`, value | Fixed command on a String item |
 | 4 | `FT_Light1` | toggle, `none` | Same item as main slot 1 with its own label and icon (per-slot resources) |
 | 5 | → `layouts` | nav, `aggregateState` | Aggregate nav |
@@ -104,7 +104,7 @@ Layouts 6 and 7 are shown by `layouts` (6 buttons) and `main`, `controls`, `doub
 
 | Slot | Item | Config | Demonstrates |
 |------|------|--------|--------------|
-| 1 | `FT_Siren` | toggle, confirmation | Yes/No on a protected page |
+| 1 | `FT_Siren` | toggle, confirmation | Confirmation on a protected page |
 | 2 | `FT_Missing` | toggle | Item that doesn't exist on the server (404): slot still renders with its label and icon; cold load logs one warning |
 
 ### layouts and l1 … l5

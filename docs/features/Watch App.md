@@ -61,13 +61,13 @@ Tile tap (`routeTileTap` in `tile/TapRouting.kt`, mapped to a Clickable by `Open
 | Non-empty `commandDescription.commandOptions` and `action` is not `"toggle"` | **ChoicePicker** |
 | Anything else | Toggle or fixed command via `TileActionReceiver` |
 
-`QuickActionActivity` auto-detect (double-tap or primary action without `action`) checks `Color` → `Rollershutter` → commandOptions → range/`Dimmer` → toggle (`routeAutoControl`). The single tap of a complement slot resolves in tile order instead (range first), so it opens the same control as the slot would without a double tap. If a double-tap item cannot be fetched or has an unknown type, it opens RotaryControl. With a confirmation, the action is routed when **Yes** is tapped.
+`QuickActionActivity` auto-detect (double-tap or primary action without `action`) checks `Color` → `Rollershutter` → commandOptions → range/`Dimmer` → toggle (`routeAutoControl`). The single tap of a complement slot resolves in tile order instead (range first), so it opens the same control as the slot would without a double tap. If a double-tap item cannot be fetched or has an unknown type, it opens RotaryControl. With a confirmation, the action is routed when ✓ is tapped.
 
 Complication tap (`ComplicationTapActivity`): read-only complications open the detail screen. Otherwise `Color` → ColorPicker, `Rollershutter` → RollerShutter, commandOptions → ChoicePicker, range or `Dimmer` → RotaryControl, `Switch`/`Group` (or `Dimmer` without range) → **ToggleControl**, else the detail screen (see [Complications](Complications.md)).
 
 After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
-Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
+Control screens that subscribe to item SSE (RotaryControl, ToggleControl, RollerShutter) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
 
 ### RotaryControl (range / dimmer)
 
@@ -104,10 +104,10 @@ Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close 
 - Row of three 56dp icon buttons in the theme color: **Up**, **Stop**, **Down**
 - Position shown as a percentage (0 = open, 100 = closed)
 - Edge arc starts at the top and fills clockwise as the shutter closes
-- **Up**/**Down** send `UP`/`DOWN` immediately and set the displayed position to 0% / 100% right away
+- **Up**/**Down** send `UP`/`DOWN` immediately. The ring and percentage keep the last reported position and follow the live updates (no jump to 0% / 100%)
 - **Stop** sends `STOP`, then re-reads the position from the server after 500ms
-- **Bezel/crown**: one full rotation (about 1800 scroll px) = 100%. Scrolling down closes. The integer position is sent **500ms** after the last rotation
-- No live SSE updates
+- **Bezel/crown**: one full rotation (about 1800 scroll px) = 100%. Scrolling down closes. The integer position is sent **500ms** after the last rotation. Incoming positions are ignored while a crown change is pending and for 1 s after it is sent
+- **Live position**: while the screen is started and not ambient (`ControlLiveGate`, as RotaryControl), it subscribes to `observeItemState`. Numeric states (unit suffix stripped, clamped to 0–100) set the position; `NULL`, `UNDEF` and non-numeric states are ignored
 
 ### ChoicePicker (command options)
 
