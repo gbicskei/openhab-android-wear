@@ -104,7 +104,7 @@
     <string name="ws_notifications">Tilkynningar</string>
     <string name="ws_misc">Ýmislegt</string>
     <string name="ws_theme">Þema</string>
-    <string name="language_system">Sjálfgefið kerfi</string>
+    <string name="language_system">Tungumál tækis</string>
     <string name="ws_disconnected">Úrið er aftengt</string>
     <string name="ws_reading">Að lesa stillingar úr úrinu…</string>
     <string name="ws_load_failed">Mistókst að hlaða stillingum</string>

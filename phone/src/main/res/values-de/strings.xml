@@ -104,7 +104,7 @@
     <string name="ws_notifications">Benachrichtigungen</string>
     <string name="ws_misc">Verschiedenes</string>
     <string name="ws_theme">Thema</string>
-    <string name="language_system">Systemstandard</string>
+    <string name="language_system">Gerätesprache</string>
     <string name="ws_disconnected">Uhr getrennt</string>
     <string name="ws_reading">Einstellungen von der Uhr auslesen…</string>
     <string name="ws_load_failed">Einstellungen konnten nicht geladen werden</string>

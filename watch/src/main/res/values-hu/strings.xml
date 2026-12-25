@@ -36,7 +36,7 @@
     <string name="settings_notifications">Értesítések</string>
     <string name="settings_theme">Téma</string>
     <string name="settings_language">Nyelv</string>
-    <string name="settings_language_system">Rendszernyelv</string>
+    <string name="settings_language_system">Eszköznyelv</string>
     <string name="settings_debug_mode">Hibakeresési mód</string>
     <string name="settings_debug_on">Be • Beállítva telefonon</string>
     <string name="settings_debug_off">Ki • Beállítva telefonon</string>

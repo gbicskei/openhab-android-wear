@@ -104,7 +104,7 @@
     <string name="ws_notifications">Обавештења</string>
     <string name="ws_misc">Разно</string>
     <string name="ws_theme">Тема</string>
-    <string name="language_system">Системска подразумевана вредност</string>
+    <string name="language_system">Језик уређаја</string>
     <string name="ws_disconnected">Сат није повезан</string>
     <string name="ws_reading">Читање подешавања са сата…</string>
     <string name="ws_load_failed">Учитавање подешавања није успело</string>

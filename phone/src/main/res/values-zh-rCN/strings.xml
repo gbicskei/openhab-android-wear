@@ -104,7 +104,7 @@
     <string name="ws_notifications">通知</string>
     <string name="ws_misc">杂项</string>
     <string name="ws_theme">主题</string>
-    <string name="language_system">系统默认设置</string>
+    <string name="language_system">设备语言</string>
     <string name="ws_disconnected">手表已断开连接</string>
     <string name="ws_reading">读取手表设置…</string>
     <string name="ws_load_failed">设置加载失败</string>

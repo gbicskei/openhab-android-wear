@@ -104,7 +104,7 @@
     <string name="ws_notifications">알림</string>
     <string name="ws_misc">기타</string>
     <string name="ws_theme">테마</string>
-    <string name="language_system">시스템 기본값</string>
+    <string name="language_system">기기 언어</string>
     <string name="ws_disconnected">워치 연결이 끊겼습니다</string>
     <string name="ws_reading">워치에서 설정을 읽는 중…</string>
     <string name="ws_load_failed">설정을 불러오는 데 실패했습니다</string>

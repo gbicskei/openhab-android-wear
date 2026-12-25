@@ -37,7 +37,7 @@
     <string name="settings_notifications">Notificações</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_language_system">Padrão do sistema</string>
+    <string name="settings_language_system">Idioma do dispositivo</string>
     <string name="settings_debug_mode">Modo de depuração</string>
     <string name="settings_debug_on">Ligado • No telefone</string>
     <string name="settings_debug_off">Desligado • No telefone</string>

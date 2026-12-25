@@ -104,7 +104,7 @@
     <string name="ws_notifications">Bildirimler</string>
     <string name="ws_misc">Çeşitli</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Sistem varsayılanı</string>
+    <string name="language_system">Cihaz dili</string>
     <string name="ws_disconnected">Saat bağlantısı kesildi</string>
     <string name="ws_reading">Saatten ayarları okuma…</string>
     <string name="ws_load_failed">Ayarlar yüklenemedi</string>

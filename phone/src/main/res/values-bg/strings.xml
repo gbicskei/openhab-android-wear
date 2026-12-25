@@ -104,7 +104,7 @@
     <string name="ws_notifications">Известия</string>
     <string name="ws_misc">Разни</string>
     <string name="ws_theme">Тема</string>
-    <string name="language_system">Системно по подразбиране</string>
+    <string name="language_system">Език на устройството</string>
     <string name="ws_disconnected">Връзката с часовника е прекъсната</string>
     <string name="ws_reading">Четене на настройки от часовника…</string>
     <string name="ws_load_failed">Зареждането на настройките не бе успешно</string>

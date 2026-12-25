@@ -36,7 +36,7 @@
     <string name="settings_notifications">Kennisgewings</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Taal</string>
-    <string name="settings_language_system">Stelselverstek</string>
+    <string name="settings_language_system">Toesteltaal</string>
     <string name="settings_debug_mode">Ontfoutmodus</string>
     <string name="settings_debug_on">Aan • Stel op foon</string>
     <string name="settings_debug_off">Af • Stel op foon</string>

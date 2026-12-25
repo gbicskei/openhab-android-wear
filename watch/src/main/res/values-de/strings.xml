@@ -36,7 +36,7 @@
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_language">Sprache</string>
-    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_system">Gerätesprache</string>
     <string name="settings_debug_mode">Debug-Modus</string>
     <string name="settings_debug_on">Ein • Am Telefon</string>
     <string name="settings_debug_off">Aus • Am Telefon</string>

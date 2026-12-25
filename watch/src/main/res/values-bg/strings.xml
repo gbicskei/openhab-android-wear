@@ -36,7 +36,7 @@
     <string name="settings_notifications">Известия</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_language">Език</string>
-    <string name="settings_language_system">Системен</string>
+    <string name="settings_language_system">Език на устройството</string>
     <string name="settings_debug_mode">Режим дебъг</string>
     <string name="settings_debug_on">Вкл. • От телефона</string>
     <string name="settings_debug_off">Изкл. • От телефона</string>

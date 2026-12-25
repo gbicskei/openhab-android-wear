@@ -37,7 +37,7 @@
     <string name="settings_notifications">Notificări</string>
     <string name="settings_theme">Temă</string>
     <string name="settings_language">Limbă</string>
-    <string name="settings_language_system">Implicit sistem</string>
+    <string name="settings_language_system">Limba dispozitivului</string>
     <string name="settings_debug_mode">Mod de depanare</string>
     <string name="settings_debug_on">Pornit • Setați pe tel.</string>
     <string name="settings_debug_off">Oprit • Setați pe tel.</string>

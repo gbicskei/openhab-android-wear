@@ -104,7 +104,7 @@
     <string name="ws_notifications">Meldingen</string>
     <string name="ws_misc">Diversen</string>
     <string name="ws_theme">Thema</string>
-    <string name="language_system">Systeemstandaard</string>
+    <string name="language_system">Apparaattaal</string>
     <string name="ws_disconnected">Horloge losgekoppeld</string>
     <string name="ws_reading">Instellingen van het horloge uitlezen…</string>
     <string name="ws_load_failed">Instellingen laden mislukt</string>

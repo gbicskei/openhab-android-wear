@@ -104,7 +104,7 @@
     <string name="ws_notifications">Ειδοποιήσεις</string>
     <string name="ws_misc">Διάφορα</string>
     <string name="ws_theme">Θέμα</string>
-    <string name="language_system">Προεπιλογή συστήματος</string>
+    <string name="language_system">Γλώσσα συσκευής</string>
     <string name="ws_disconnected">Το ρολόι είναι αποσυνδεδεμένο</string>
     <string name="ws_reading">Ανάγνωση ρυθμίσεων από το ρολόι…</string>
     <string name="ws_load_failed">Η φόρτωση των ρυθμίσεων απέτυχε</string>

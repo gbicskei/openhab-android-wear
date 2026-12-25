@@ -104,7 +104,7 @@
     <string name="ws_notifications">Teavitused</string>
     <string name="ws_misc">Muu</string>
     <string name="ws_theme">Teema</string>
-    <string name="language_system">Süsteemi vaikeseade</string>
+    <string name="language_system">Seadme keel</string>
     <string name="ws_disconnected">Kellaühendus katkes</string>
     <string name="ws_reading">Kella seadete lugemine…</string>
     <string name="ws_load_failed">Seadete laadimine ebaõnnestus</string>

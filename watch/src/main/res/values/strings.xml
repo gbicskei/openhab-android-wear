@@ -83,8 +83,8 @@
     <string name="settings_theme">Theme</string>
     <!-- Settings: row that opens the language picker; also the title of that picker -->
     <string name="settings_language">Language</string>
-    <!-- Settings: first entry of the language picker and its row label; follow the system language -->
-    <string name="settings_language_system">System default</string>
+    <!-- Settings: first entry of the language picker and its row label; each device follows its own language; keep it short -->
+    <string name="settings_language_system">Device language</string>
     <!-- Settings: debug mode row -->
     <string name="settings_debug_mode">Debug Mode</string>
     <!-- Settings: debug mode row, secondary line when on (it is switched on the phone) -->

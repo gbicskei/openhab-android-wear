@@ -104,7 +104,7 @@
     <string name="ws_notifications">Kennisgewings</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Stelselverstek</string>
+    <string name="language_system">Toesteltaal</string>
     <string name="ws_disconnected">Horlosie ontkoppel</string>
     <string name="ws_reading">Lees instellings vanaf horlosie…</string>
     <string name="ws_load_failed">Kon nie instellings laai nie</string>

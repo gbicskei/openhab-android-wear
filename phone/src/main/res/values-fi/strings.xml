@@ -104,7 +104,7 @@
     <string name="ws_notifications">Ilmoitukset</string>
     <string name="ws_misc">Sekalaiset</string>
     <string name="ws_theme">Teema</string>
-    <string name="language_system">Järjestelmän oletusarvo</string>
+    <string name="language_system">Laitteen kieli</string>
     <string name="ws_disconnected">Kello irrotettu</string>
     <string name="ws_reading">Luetaan asetuksia kellosta…</string>
     <string name="ws_load_failed">Asetusten lataaminen epäonnistui</string>

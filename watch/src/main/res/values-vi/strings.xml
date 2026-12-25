@@ -35,7 +35,7 @@
     <string name="settings_notifications">Thông báo</string>
     <string name="settings_theme">Chủ đề</string>
     <string name="settings_language">Ngôn ngữ</string>
-    <string name="settings_language_system">Mặc định hệ thống</string>
+    <string name="settings_language_system">Ngôn ngữ thiết bị</string>
     <string name="settings_debug_mode">Chế độ gỡ lỗi</string>
     <string name="settings_debug_on">Bật • Trên điện thoại</string>
     <string name="settings_debug_off">Tắt • Trên điện thoại</string>

@@ -104,7 +104,7 @@
     <string name="ws_notifications">Сповіщення</string>
     <string name="ws_misc">Різне</string>
     <string name="ws_theme">Тема</string>
-    <string name="language_system">Системні за замовчуванням</string>
+    <string name="language_system">Мова пристрою</string>
     <string name="ws_disconnected">Годинник відключено</string>
     <string name="ws_reading">Зчитування налаштувань з годинника…</string>
     <string name="ws_load_failed">Не вдалося завантажити налаштування</string>

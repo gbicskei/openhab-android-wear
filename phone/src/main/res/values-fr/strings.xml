@@ -104,7 +104,7 @@
     <string name="ws_notifications">Notifications</string>
     <string name="ws_misc">Divers</string>
     <string name="ws_theme">Thème</string>
-    <string name="language_system">Valeurs par défaut du système</string>
+    <string name="language_system">Langue de l\'appareil</string>
     <string name="ws_disconnected">Montre déconnectée</string>
     <string name="ws_reading">Lecture des paramètres de la montre…</string>
     <string name="ws_load_failed">Échec du chargement des paramètres</string>

@@ -222,8 +222,8 @@
     <string name="ws_misc">Misc</string>
     <!-- Watch Settings, section card and title -->
     <string name="ws_theme">Theme</string>
-    <!-- Language screen, first entry -->
-    <string name="language_system">System default</string>
+    <!-- Language screen, first entry, and Home card subtitle; each device follows its own language; keep it short -->
+    <string name="language_system">Device language</string>
     <!-- Toast -->
     <string name="ws_disconnected">Watch disconnected</string>
     <!-- Watch Settings, loading -->

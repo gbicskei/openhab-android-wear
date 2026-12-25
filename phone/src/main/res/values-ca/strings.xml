@@ -104,7 +104,7 @@
     <string name="ws_notifications">Notificacions</string>
     <string name="ws_misc">Diversos</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Per defecte del sistema</string>
+    <string name="language_system">Idioma del dispositiu</string>
     <string name="ws_disconnected">Rellotge desconnectat</string>
     <string name="ws_reading">Llegint la configuració del rellotge…</string>
     <string name="ws_load_failed">No s\'ha pogut carregar la configuració</string>

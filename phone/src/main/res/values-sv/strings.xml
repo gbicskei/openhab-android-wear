@@ -104,7 +104,7 @@
     <string name="ws_notifications">Aviseringar</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Systemstandard</string>
+    <string name="language_system">Enhetsspråk</string>
     <string name="ws_disconnected">Klockan är frånkopplad</string>
     <string name="ws_reading">Läser inställningar från klockan…</string>
     <string name="ws_load_failed">Misslyckades med att ladda inställningarna</string>

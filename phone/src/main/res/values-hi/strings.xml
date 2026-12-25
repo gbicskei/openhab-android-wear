@@ -104,7 +104,7 @@
     <string name="ws_notifications">सूचनाएं</string>
     <string name="ws_misc">विविध</string>
     <string name="ws_theme">थीम</string>
-    <string name="language_system">प्रणालीगत चूक</string>
+    <string name="language_system">डिवाइस भाषा</string>
     <string name="ws_disconnected">घड़ी डिस्कनेक्ट हो गई</string>
     <string name="ws_reading">घड़ी की सेटिंग्स पढ़ी जा रही हैं…</string>
     <string name="ws_load_failed">सेटिंग्स लोड करने में विफल</string>

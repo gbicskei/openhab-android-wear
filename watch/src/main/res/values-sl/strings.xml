@@ -38,7 +38,7 @@
     <string name="settings_notifications">Obvestila</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Jezik</string>
-    <string name="settings_language_system">Privzeto sistemsko</string>
+    <string name="settings_language_system">Jezik naprave</string>
     <string name="settings_debug_mode">Način debug</string>
     <string name="settings_debug_on">Vklop • Nastavi v tel.</string>
     <string name="settings_debug_off">Izklop • Nastavi v tel.</string>

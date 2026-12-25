@@ -38,7 +38,7 @@
     <string name="settings_notifications">Oznámení</string>
     <string name="settings_theme">Téma</string>
     <string name="settings_language">Jazyk</string>
-    <string name="settings_language_system">Podle systému</string>
+    <string name="settings_language_system">Jazyk zařízení</string>
     <string name="settings_debug_mode">Režim ladění</string>
     <string name="settings_debug_on">Zapnuto • V telefonu</string>
     <string name="settings_debug_off">Vypnuto • V telefonu</string>

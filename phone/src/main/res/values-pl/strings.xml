@@ -104,7 +104,7 @@
     <string name="ws_notifications">Powiadomienia</string>
     <string name="ws_misc">Różne</string>
     <string name="ws_theme">Motyw</string>
-    <string name="language_system">Domyślne ustawienie systemu</string>
+    <string name="language_system">Język urządzenia</string>
     <string name="ws_disconnected">Zegarek odłączony</string>
     <string name="ws_reading">Odczyt ustawień z zegarka…</string>
     <string name="ws_load_failed">Nie udało się załadować ustawień</string>

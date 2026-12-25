@@ -38,7 +38,7 @@
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_language">Язык</string>
-    <string name="settings_language_system">Как в системе</string>
+    <string name="settings_language_system">Язык устройства</string>
     <string name="settings_debug_mode">Режим отладки</string>
     <string name="settings_debug_on">Вкл. • Задать на тел.</string>
     <string name="settings_debug_off">Выкл. • Задать на тел.</string>

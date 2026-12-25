@@ -104,7 +104,7 @@
     <string name="ws_notifications">Pranešimai</string>
     <string name="ws_misc">Įvairūs</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Sistemos numatytieji nustatymai</string>
+    <string name="language_system">Įrenginio kalba</string>
     <string name="ws_disconnected">Laikrodis atjungtas</string>
     <string name="ws_reading">Skaitomi nustatymai iš laikrodžio…</string>
     <string name="ws_load_failed">Nepavyko įkelti nustatymų</string>

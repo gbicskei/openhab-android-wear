@@ -104,7 +104,7 @@
     <string name="ws_notifications">Oznámení</string>
     <string name="ws_misc">Různé</string>
     <string name="ws_theme">Téma</string>
-    <string name="language_system">Výchozí nastavení systému</string>
+    <string name="language_system">Jazyk zařízení</string>
     <string name="ws_disconnected">Hodinky odpojené</string>
     <string name="ws_reading">Načítání nastavení z hodinek…</string>
     <string name="ws_load_failed">Nastavení se nepodařilo načíst</string>

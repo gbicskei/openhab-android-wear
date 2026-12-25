@@ -104,7 +104,7 @@
     <string name="ws_notifications">Notifiche</string>
     <string name="ws_misc">Varie</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Impostazioni predefinite del sistema</string>
+    <string name="language_system">Lingua del dispositivo</string>
     <string name="ws_disconnected">Orologio disconnesso</string>
     <string name="ws_reading">Lettura delle impostazioni dall\'orologio…</string>
     <string name="ws_load_failed">Impossibile caricare le impostazioni</string>

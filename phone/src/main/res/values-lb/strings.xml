@@ -104,7 +104,7 @@
     <string name="ws_notifications">Notifikatiounen</string>
     <string name="ws_misc">Verschiddenes</string>
     <string name="ws_theme">Thema</string>
-    <string name="language_system">Systemstandard</string>
+    <string name="language_system">Sprooch vum Apparat</string>
     <string name="ws_disconnected">Auer getrennt</string>
     <string name="ws_reading">Astellungen vun der Auer liesen…</string>
     <string name="ws_load_failed">Astellunge konnten net geluede ginn</string>

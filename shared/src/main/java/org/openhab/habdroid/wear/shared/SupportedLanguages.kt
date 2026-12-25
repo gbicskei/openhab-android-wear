@@ -3,7 +3,8 @@ package org.openhab.habdroid.wear.shared
 import java.util.Locale
 
 /**
- * Languages the apps are translated into (left-to-right languages of the openHAB Android app).
+ * Languages offered in the language pickers: English (the source language, `values/`) first, then the
+ * languages the apps are translated into (left-to-right languages of the openHAB Android app).
  *
  * Each entry is a BCP-47 tag. The matching Android resource folders are the same list written with
  * Android qualifiers (`id` = `values-in`, `zh-TW` = `values-zh-rTW`, `zh-CN` = `values-zh-rCN`,
@@ -14,6 +15,7 @@ import java.util.Locale
  */
 object SupportedLanguages {
     val TAGS: List<String> = listOf(
+        "en",
         "af", "bg", "ca", "cs", "da", "de", "el", "es", "et", "fi",
         "fr", "hi", "hr", "hu", "id", "is", "it", "ja", "ko", "lb",
         "lt", "lv", "nb", "nl", "pl", "pt-PT", "pt-BR", "ro", "ru", "sk",

@@ -36,7 +36,7 @@
     <string name="settings_notifications">Ειδοποιήσεις</string>
     <string name="settings_theme">Θέμα</string>
     <string name="settings_language">Γλώσσα</string>
-    <string name="settings_language_system">Προεπιλογή συστήματος</string>
+    <string name="settings_language_system">Γλώσσα συσκευής</string>
     <string name="settings_debug_mode">Λειτ. Debug</string>
     <string name="settings_debug_on">Ενεργό • Στο τηλέφωνο</string>
     <string name="settings_debug_off">Ανενεργό • Στο τηλέφωνο</string>

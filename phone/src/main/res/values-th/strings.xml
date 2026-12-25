@@ -104,7 +104,7 @@
     <string name="ws_notifications">การแจ้งเตือน</string>
     <string name="ws_misc">เบ็ดเตล็ด</string>
     <string name="ws_theme">ธีม</string>
-    <string name="language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="language_system">ภาษาของอุปกรณ์</string>
     <string name="ws_disconnected">นาฬิกาตัดการเชื่อมต่อ</string>
     <string name="ws_reading">กำลังอ่านการตั้งค่าจากนาฬิกา…</string>
     <string name="ws_load_failed">ไม่สามารถโหลดการตั้งค่าได้</string>

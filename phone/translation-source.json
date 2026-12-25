@@ -103,7 +103,7 @@
   "ws_notifications": "Notifications",
   "ws_misc": "Misc",
   "ws_theme": "Theme",
-  "language_system": "System default",
+  "language_system": "Device language",
   "ws_disconnected": "Watch disconnected",
   "ws_reading": "Reading settings from watch…",
   "ws_load_failed": "Failed to load settings",

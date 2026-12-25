@@ -36,7 +36,7 @@
     <string name="settings_notifications">Bildirimler</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Dil</string>
-    <string name="settings_language_system">Sistem varsayılanı</string>
+    <string name="settings_language_system">Cihaz dili</string>
     <string name="settings_debug_mode">Hata ayıklama</string>
     <string name="settings_debug_on">Açık • Telefonda ayarla</string>
     <string name="settings_debug_off">Kapalı • Telefonda ayarla</string>

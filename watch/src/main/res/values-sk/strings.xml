@@ -38,7 +38,7 @@
     <string name="settings_notifications">Upozornenia</string>
     <string name="settings_theme">Téma</string>
     <string name="settings_language">Jazyk</string>
-    <string name="settings_language_system">Podľa systému</string>
+    <string name="settings_language_system">Jazyk zariadenia</string>
     <string name="settings_debug_mode">Režim ladenia</string>
     <string name="settings_debug_on">Zapnuté • Nastaviť v tel.</string>
     <string name="settings_debug_off">Vypnuté • Nastaviť v tel.</string>

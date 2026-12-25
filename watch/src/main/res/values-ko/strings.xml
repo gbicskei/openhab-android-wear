@@ -35,7 +35,7 @@
     <string name="settings_notifications">알림</string>
     <string name="settings_theme">테마</string>
     <string name="settings_language">언어</string>
-    <string name="settings_language_system">시스템 기본값</string>
+    <string name="settings_language_system">기기 언어</string>
     <string name="settings_debug_mode">디버그 모드</string>
     <string name="settings_debug_on">켜짐 • 휴대폰에서 설정</string>
     <string name="settings_debug_off">끄기 • 휴대폰에서 설정</string>

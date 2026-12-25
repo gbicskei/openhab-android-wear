@@ -104,7 +104,7 @@
     <string name="ws_notifications">通知</string>
     <string name="ws_misc">その他</string>
     <string name="ws_theme">テーマ</string>
-    <string name="language_system">システムデフォルト</string>
+    <string name="language_system">デバイス言語</string>
     <string name="ws_disconnected">ウォッチの接続が切断されました</string>
     <string name="ws_reading">ウォッチから設定を読み込んでいます…</string>
     <string name="ws_load_failed">設定の読み込みに失敗しました</string>

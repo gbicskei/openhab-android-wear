@@ -85,7 +85,7 @@ See [Watch App](../features/Watch%20App.md).
 | Toggle control (complications), SSE, closes after the send completes | `ToggleControlActivity` |
 | Shared control styling in the theme color | `ControlScreenComponents` |
 | Per-item SSE state stream | `OpenHabRepository.observeItemState` |
-| Language setting (system default or 40 languages, shared with the phone via `appLanguage`) | `SupportedLanguages`, `AppLanguage`, `SettingsActivity` |
+| Language setting (device language, English or 40 translations, shared with the phone via `appLanguage`) | `SupportedLanguages`, `AppLanguage`, `SettingsActivity` |
 | Phone: Language picker on the Home screen (works without a watch), shared with the watch; phone strings in resources | `AppLanguage` (phone), `LanguageHolder`, `UiText`, `LanguageScreen`, `LanguageViewModel` |
 | Settings: Voice, Notifications, Theme, Debug Mode status; changes written back to the settings DataItem | `SettingsActivity`, `WatchSettingsDataStore.updateSettings` |
 | About: version, user key, config version | `AboutActivity` |

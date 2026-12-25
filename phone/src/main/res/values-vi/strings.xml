@@ -104,7 +104,7 @@
     <string name="ws_notifications">Thông báo</string>
     <string name="ws_misc">Khác</string>
     <string name="ws_theme">Chủ đề</string>
-    <string name="language_system">Mặc định hệ thống</string>
+    <string name="language_system">Ngôn ngữ thiết bị</string>
     <string name="ws_disconnected">Đồng hồ bị ngắt kết nối</string>
     <string name="ws_reading">Đang đọc cài đặt từ đồng hồ…</string>
     <string name="ws_load_failed">Không thể tải cài đặt</string>

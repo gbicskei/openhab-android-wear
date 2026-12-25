@@ -36,7 +36,7 @@
     <string name="settings_notifications">Ilmoitukset</string>
     <string name="settings_theme">Teema</string>
     <string name="settings_language">Kieli</string>
-    <string name="settings_language_system">Järjestelmän oletus</string>
+    <string name="settings_language_system">Laitteen kieli</string>
     <string name="settings_debug_mode">Debug-tila</string>
     <string name="settings_debug_on">Päällä • Aseta puhelimeen</string>
     <string name="settings_debug_off">Pois • Aseta puhelimessa</string>

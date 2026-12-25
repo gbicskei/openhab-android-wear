@@ -35,7 +35,7 @@
     <string name="settings_notifications">通知</string>
     <string name="settings_theme">主題</string>
     <string name="settings_language">語言</string>
-    <string name="settings_language_system">系統預設設定</string>
+    <string name="settings_language_system">裝置語言</string>
     <string name="settings_debug_mode">偵錯模式</string>
     <string name="settings_debug_on">開啟 • 設定在手機上</string>
     <string name="settings_debug_off">關閉 • 手機設定</string>

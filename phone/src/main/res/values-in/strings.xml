@@ -104,7 +104,7 @@
     <string name="ws_notifications">Pemberitahuan</string>
     <string name="ws_misc">Lain-lain</string>
     <string name="ws_theme">Tema</string>
-    <string name="language_system">Pengaturan default sistem</string>
+    <string name="language_system">Bahasa perangkat</string>
     <string name="ws_disconnected">Jam tangan terputus</string>
     <string name="ws_reading">Membaca pengaturan dari jam tangan…</string>
     <string name="ws_load_failed">Gagal memuat pengaturan</string>

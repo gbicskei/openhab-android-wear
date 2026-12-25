@@ -37,7 +37,7 @@
     <string name="settings_notifications">Paziņojumi</string>
     <string name="settings_theme">Tēma</string>
     <string name="settings_language">Valoda</string>
-    <string name="settings_language_system">Sistēmas noklusējums</string>
+    <string name="settings_language_system">Ierīces valoda</string>
     <string name="settings_debug_mode">Atkļūdošana</string>
     <string name="settings_debug_on">Iesl. • Iestatīt tālrunī</string>
     <string name="settings_debug_off">Izsl. • Iestatīt tālrunī</string>
