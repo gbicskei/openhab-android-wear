@@ -5,6 +5,7 @@ import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageEvent
+import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import org.openhab.habdroid.wear.phone.ui.MainActivity
 import org.openhab.habdroid.wear.shared.sync.SyncConstants
@@ -47,6 +48,14 @@ class PhoneWearListenerService : WearableListenerService() {
                 val theme = dataMap.getString(WatchSettingsPayload.KEY_THEME)
                 if (!theme.isNullOrBlank()) {
                     ThemeHolder.update(theme, applicationContext)
+                }
+                // The phone's own item also arrives here; only the watch's choice is applied.
+                if (dataMap.containsKey(WatchSettingsPayload.KEY_APP_LANGUAGE)) {
+                    val language = dataMap.getString(WatchSettingsPayload.KEY_APP_LANGUAGE, "")
+                    val host = event.dataItem.uri.host
+                    Wearable.getNodeClient(this).localNode.addOnSuccessListener { local ->
+                        if (host != local.id) LanguageHolder.update(language, applicationContext)
+                    }
                 }
             }
         }

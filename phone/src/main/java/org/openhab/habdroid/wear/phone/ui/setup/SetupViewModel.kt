@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import org.openhab.habdroid.wear.phone.R
+import org.openhab.habdroid.wear.phone.util.uiText
+import org.openhab.habdroid.wear.phone.util.UiText
 import okhttp3.Credentials
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
@@ -288,10 +291,7 @@ class SetupViewModel @Inject constructor(
             ).onSuccess {
                 _uiState.update { it.copy(connectionStatus = ConnectionStatus.Success) }
             }.onFailure { error ->
-                val message = when (error) {
-                    is InvalidCredentialsException -> "Invalid username or password"
-                    else -> error.message ?: "Connection failed"
-                }
+                val message = error.uiText(R.string.connection_failed)
                 _uiState.update { it.copy(connectionStatus = ConnectionStatus.Failed, errorMessage = message) }
             }
         }
@@ -364,7 +364,7 @@ class SetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             googleTtsTestStatus = ConnectionStatus.Failed,
-                            googleTtsTestError = error.message ?: "TTS test failed"
+                            googleTtsTestError = error.uiText(R.string.tts_test_failed)
                         )
                     }
                 }
@@ -389,9 +389,8 @@ class SetupViewModel @Inject constructor(
                 _uiState.update { it.copy(configConnectionStatus = ConnectionStatus.Success) }
             }.onFailure { error ->
                 val message = when (error) {
-                    is InvalidCredentialsException -> "Invalid username or password"
-                    is WriteNotAllowedException -> "Write access denied — enable Basic Auth in Settings > API Security"
-                    else -> error.message ?: "Connection failed"
+                    is WriteNotAllowedException -> UiText.res(R.string.error_write_denied_basic_auth)
+                    else -> error.uiText(R.string.connection_failed)
                 }
                 _uiState.update { it.copy(configConnectionStatus = ConnectionStatus.Failed, configErrorMessage = message) }
             }
@@ -424,7 +423,7 @@ class SetupViewModel @Inject constructor(
         _uiState.update { it.copy(saveStatus = SaveStatus.Testing) }
 
         return try {
-            val errors = mutableListOf<String>()
+            val errors = mutableListOf<UiText>()
 
             // Test main server connection if credentials are configured
             val effectivePassword = getEffectivePassword()
@@ -436,10 +435,11 @@ class SetupViewModel @Inject constructor(
                 ).onSuccess {
                     _uiState.update { it.copy(connectionStatus = ConnectionStatus.Success, errorMessage = null) }
                 }.onFailure { error ->
-                    val message = when (error) {
-                        is InvalidCredentialsException -> "Main Server: Invalid username or password"
-                        else -> "Main Server: ${error.message ?: "Connection failed"}"
-                    }
+                    val message = UiText.res(
+                        R.string.error_prefixed,
+                        UiText.res(R.string.label_main_server),
+                        error.uiText(R.string.connection_failed)
+                    )
                     errors.add(message)
                     _uiState.update { it.copy(connectionStatus = ConnectionStatus.Failed, errorMessage = message) }
                 }
@@ -457,11 +457,11 @@ class SetupViewModel @Inject constructor(
                 ).onSuccess {
                     _uiState.update { it.copy(configConnectionStatus = ConnectionStatus.Success, configErrorMessage = null) }
                 }.onFailure { error ->
-                    val message = when (error) {
-                        is InvalidCredentialsException -> "Config Server: Invalid username or password"
-                        is WriteNotAllowedException -> "Config Server: Write access denied"
-                        else -> "Config Server: ${error.message ?: "Connection failed"}"
+                    val reason = when (error) {
+                        is WriteNotAllowedException -> UiText.res(R.string.error_write_denied_short)
+                        else -> error.uiText(R.string.connection_failed)
                     }
+                    val message = UiText.res(R.string.error_prefixed, UiText.res(R.string.label_config_server), reason)
                     errors.add(message)
                     _uiState.update { it.copy(configConnectionStatus = ConnectionStatus.Failed, configErrorMessage = message) }
                 }
@@ -476,8 +476,10 @@ class SetupViewModel @Inject constructor(
                         _uiState.update { it.copy(googleTtsTestStatus = ConnectionStatus.Success, googleTtsTestError = null) }
                     }
                     .onFailure { error ->
-                        errors.add("Google TTS: ${error.message ?: "Test failed"}")
-                        _uiState.update { it.copy(googleTtsTestStatus = ConnectionStatus.Failed, googleTtsTestError = error.message) }
+                        errors.add(UiText.res(R.string.error_prefixed, UiText.res(R.string.label_google_tts), error.uiText(R.string.test_failed)))
+                        _uiState.update {
+                            it.copy(googleTtsTestStatus = ConnectionStatus.Failed, googleTtsTestError = error.uiText(R.string.test_failed))
+                        }
                     }
             }
 
@@ -495,7 +497,7 @@ class SetupViewModel @Inject constructor(
         } catch (e: Exception) {
             AppLog.w("SetupVM", "Save failed: ${e.message}")
             _uiState.update { it.copy(saveStatus = SaveStatus.Idle) }
-            SaveOutcome.Failed(e.message ?: "Save failed")
+            SaveOutcome.Failed(e.uiText(R.string.save_failed))
         }
     }
 
@@ -523,7 +525,7 @@ class SetupViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         saveStatus = SaveStatus.Idle,
-                        syncResult = if (syncAfterSave) SyncResult.Error(e.message ?: "Save failed") else it.syncResult
+                        syncResult = if (syncAfterSave) SyncResult.Error(e.uiText(R.string.save_failed)) else it.syncResult
                     )
                 }
                 return@launch
@@ -668,12 +670,7 @@ class SetupViewModel @Inject constructor(
                 checkConfigSync()
             }
             .onFailure { error ->
-                val message = when (error) {
-                    is NoWatchConnectedException -> "No watch connected"
-                    is NoNetworkException -> "No network connection"
-                    else -> error.message ?: "Failed to send"
-                }
-                _uiState.update { it.copy(syncResult = SyncResult.Error(message)) }
+                _uiState.update { it.copy(syncResult = SyncResult.Error(error.uiText(R.string.sync_send_failed))) }
             }
     }
 
@@ -739,7 +736,7 @@ data class SetupUiState(
     val hasStoredServerUrl: Boolean = false,
     val passwordModifiedThisSession: Boolean = false,
     val connectionStatus: ConnectionStatus = ConnectionStatus.Idle,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     // User key (namespace for multi-user config)
     val userKey: String = "",
     // Watch device name (stable identifier for audio sink binding)
@@ -754,13 +751,13 @@ data class SetupUiState(
     val configHasStoredApiToken: Boolean = false,
     val configPasswordModifiedThisSession: Boolean = false,
     val configConnectionStatus: ConnectionStatus = ConnectionStatus.Idle,
-    val configErrorMessage: String? = null,
+    val configErrorMessage: UiText? = null,
     // Other — Google Cloud TTS
     val googleTtsApiKey: String = "",
     val hasStoredGoogleTtsApiKey: Boolean = false,
     val googleTtsApiKeyModifiedThisSession: Boolean = false,
     val googleTtsTestStatus: ConnectionStatus = ConnectionStatus.Idle,
-    val googleTtsTestError: String? = null,
+    val googleTtsTestError: UiText? = null,
     // Watch
     val watchStatus: WatchStatus = WatchStatus.Unknown,
     val watchName: String? = null,
@@ -784,17 +781,17 @@ data class SetupUiState(
     val canSendToWatch: Boolean get() = sendToWatchBlockedReason == null && syncResult != SyncResult.Sending
 
     /** Why Sync to Watch is disabled, or null when only a running send (or nothing) blocks it. */
-    val sendToWatchBlockedReason: String? get() = when {
-        watchStatus == WatchStatus.NotFound || watchStatus == WatchStatus.Unknown -> "Connect a watch"
-        watchStatus == WatchStatus.AppNotInstalled -> "Install wearOH on the watch"
-        watchVersionMismatch -> "Update the watch app"
-        connectionStatus != ConnectionStatus.Success && !hasStoredServerUrl -> "Configure the server"
+    val sendToWatchBlockedReason: UiText? get() = when {
+        watchStatus == WatchStatus.NotFound || watchStatus == WatchStatus.Unknown -> UiText.res(R.string.send_blocked_connect_watch)
+        watchStatus == WatchStatus.AppNotInstalled -> UiText.res(R.string.send_blocked_install_watch)
+        watchVersionMismatch -> UiText.res(R.string.send_blocked_update_watch)
+        connectionStatus != ConnectionStatus.Success && !hasStoredServerUrl -> UiText.res(R.string.send_blocked_configure_server)
         else -> null
     }
-    val connectionTypeLabel: String? get() = when {
+    val connectionTypeLabel: UiText? get() = when {
         watchStatus == WatchStatus.NotFound || watchStatus == WatchStatus.Unknown || watchStatus == WatchStatus.AppNotInstalled -> null
-        watchNearby -> "Bluetooth"
-        else -> "Cloud"
+        watchNearby -> UiText.res(R.string.connection_type_bluetooth)
+        else -> UiText.res(R.string.connection_type_cloud)
     }
     val passwordPlaceholder: String get() = if (hasStoredPassword && !passwordModifiedThisSession) "••••••••" else ""
     val configPasswordPlaceholder: String get() = if (configHasStoredPassword && !configPasswordModifiedThisSession) "••••••••" else ""
@@ -807,14 +804,14 @@ enum class WatchStatus { Unknown, NotFound, AppNotInstalled, Connected, Synced }
 sealed interface SyncResult {
     data object Sending : SyncResult
     data object Success : SyncResult
-    data class Error(val message: String) : SyncResult
+    data class Error(val message: UiText) : SyncResult
 }
 
 /** Result of [SetupViewModel.performSave]. */
 sealed interface SaveOutcome {
     data object Saved : SaveOutcome
-    data class NeedsConfirmation(val errors: List<String>) : SaveOutcome
-    data class Failed(val message: String) : SaveOutcome
+    data class NeedsConfirmation(val errors: List<UiText>) : SaveOutcome
+    data class Failed(val message: UiText) : SaveOutcome
 }
 
 sealed interface SaveStatus {
@@ -822,5 +819,5 @@ sealed interface SaveStatus {
     data object Testing : SaveStatus
     data object Saving : SaveStatus
     data object Success : SaveStatus
-    data class Warning(val errors: List<String>) : SaveStatus
+    data class Warning(val errors: List<UiText>) : SaveStatus
 }

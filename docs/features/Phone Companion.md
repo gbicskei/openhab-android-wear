@@ -145,11 +145,12 @@ Migration helper: reads items with `wearTile` metadata (`/rest/items?metadata=we
 
 `ui/watchsettings/WatchSettingsScreen.kt` + `WatchSettingsViewModel`. Remote editor for the settings DataItem `/openhab/watch-settings`. Values load instantly from the watch's locally cached DataItem when the screen opens, and watch-side edits made while it is open appear at once (a DataClient listener in the ViewModel; a phone edit changes one field on top of the latest watch state). If there is no DataItem and no watch, it shows "Watch not connected" with **Retry**. A green/red dot next to the title shows connectivity, and the screen closes with a "Watch disconnected" toast if the watch drops. There is no Save button: every change is written to the DataItem at once and applied by the watch.
 
-Overview cards: **Voice**, **Notifications**, **Theme**, **Misc**.
+Overview cards: **Voice**, **Notifications**, **Theme**, **Language**, **Misc**.
 
 - **Voice** (brief): Voice Commands; Read Aloud; Google TTS (needs Read Aloud, a stored API key and a Config Server) with a voice dropdown for the phone's language; Speech Rate and Pitch sliders 0.5–2.0× (system TTS); **Test Voice** plays on the watch (`/openhab/tts-test`). Audio options are hidden when the watch reports no speaker. See [Voice Commands](Voice%20Commands.md).
 - **Notifications** (brief): shown only when the Config Server reports push ready (`/mobileaudio/fcm-config`). Enabled, Read Aloud, Alert Sound, Read Priority (Low / Normal / High). Otherwise an explanation about the Mobile Audio binding is shown. See [Notifications](Notifications.md).
 - **Theme**: Amber, Blue, Green, Purple, Red. Applies to the watch tile and to the phone's accent colour.
+- **Language** (subtitle "Phone and watch"): "System default" first, then the 40 languages by their own name. The choice is one setting for both apps: it is written to the DataItem as `appLanguage`, and a change on the watch switches the phone app. On Android 13+ it is kept in step with the system "App languages" screen; before that the phone app applies it itself. Implementation: `util/AppLanguage`, `PhoneCredentialStore.saveAppLanguage`, `sync/LanguageHolder`.
 - **Misc**: **Debug Mode** (also enables phone-side debug capture and the Debug Log card), **Server Backup**, **Restore from Backup**, and the **Watch Voice Assistant** section ([Assistant Setup](#assistant-setup)).
 
 ### Server Backup / Restore

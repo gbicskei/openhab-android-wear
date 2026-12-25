@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign.components
 
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -147,10 +149,9 @@ fun IconPickerDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Choose Icon", style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.icons_title), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                 }
             }
 
@@ -160,12 +161,12 @@ fun IconPickerDialog(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search icons...") },
+                placeholder = { Text(stringResource(R.string.icons_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear))
                         }
                     }
                 },
@@ -180,17 +181,17 @@ fun IconPickerDialog(
                 FilterChip(
                     selected = selectedSource == IconSource.MDI,
                     onClick = { selectedSource = IconSource.MDI; searchResults = emptyList() },
-                    label = { Text("MDI") }
+                    label = { Text(stringResource(R.string.icons_source_mdi), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 FilterChip(
                     selected = selectedSource == IconSource.MATERIAL,
                     onClick = { selectedSource = IconSource.MATERIAL; searchResults = emptyList() },
-                    label = { Text("Material") }
+                    label = { Text(stringResource(R.string.icons_source_material), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 FilterChip(
                     selected = selectedSource == IconSource.OPENHAB,
                     onClick = { selectedSource = IconSource.OPENHAB; searchResults = emptyList() },
-                    label = { Text("openHAB") }
+                    label = { Text(stringResource(R.string.openhab), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
             }
 
@@ -212,7 +213,7 @@ fun IconPickerDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No icons found. Try a different term.",
+                            stringResource(R.string.icons_none_found),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

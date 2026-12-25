@@ -1,5 +1,9 @@
 package org.openhab.habdroid.wear.phone.ui.complications
 
+import org.openhab.habdroid.wear.phone.util.LocalizedException
+import org.openhab.habdroid.wear.phone.util.uiText
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.R
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +31,7 @@ sealed interface ComplicationUiState {
         val iconBaseUrl: String? = null,
         val iconAuthHeader: String? = null
     ) : ComplicationUiState
-    data class Error(val message: String) : ComplicationUiState
+    data class Error(val message: UiText) : ComplicationUiState
 }
 
 /**
@@ -56,8 +60,8 @@ class ComplicationViewModel @Inject constructor(
     private val _confirmingDelete = MutableStateFlow<Int?>(null)
     val confirmingDelete: StateFlow<Int?> = _confirmingDelete.asStateFlow()
 
-    private val _snackbarMessage = MutableStateFlow<String?>(null)
-    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+    private val _snackbarMessage = MutableStateFlow<UiText?>(null)
+    val snackbarMessage: StateFlow<UiText?> = _snackbarMessage.asStateFlow()
 
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
@@ -89,7 +93,7 @@ class ComplicationViewModel @Inject constructor(
                 serverUrl = remote.serverUrl
                 authHeader = if (remote.hasAuth) okhttp3.Credentials.basic(remote.username, remote.password) else null
             } else {
-                _uiState.value = ComplicationUiState.Error("No server configured")
+                _uiState.value = ComplicationUiState.Error(UiText.res(R.string.cmp_err_no_server))
                 return@launch
             }
 
@@ -101,7 +105,7 @@ class ComplicationViewModel @Inject constructor(
                 apiService.getComplicationList(serverUrl, remote!!.username, remote.password, namespace)
             }
             val dto = complicationResult.getOrElse { e ->
-                _uiState.value = ComplicationUiState.Error("Failed to load: ${e.message}")
+                _uiState.value = ComplicationUiState.Error(UiText.res(R.string.cmp_err_load, e.message.orEmpty()))
                 return@launch
             }
 
@@ -268,11 +272,11 @@ class ComplicationViewModel @Inject constructor(
     fun importFromMetadata() {
         viewModelScope.launch {
             _isSaving.value = true
-            _snackbarMessage.value = "Importing from metadata..."
+            _snackbarMessage.value = UiText.res(R.string.td_importing)
 
             val config = localConfig
             if (config == null) {
-                _snackbarMessage.value = "Local server not configured"
+                _snackbarMessage.value = UiText.res(R.string.cmp_no_local)
                 _isSaving.value = false
                 return@launch
             }
@@ -280,7 +284,7 @@ class ComplicationViewModel @Inject constructor(
             // Fetch items with wearTile metadata
             val itemsResult = apiService.getItemsWithMetadata(config)
             if (itemsResult.isFailure) {
-                _snackbarMessage.value = "Failed to fetch: ${itemsResult.exceptionOrNull()?.message}"
+                _snackbarMessage.value = UiText.res(R.string.cmp_fetch_failed, itemsResult.exceptionOrNull()?.message.orEmpty())
                 _isSaving.value = false
                 return@launch
             }
@@ -295,7 +299,7 @@ class ComplicationViewModel @Inject constructor(
             }
 
             if (complicationItems.isEmpty()) {
-                _snackbarMessage.value = "No complication items found in metadata"
+                _snackbarMessage.value = UiText.res(R.string.cmp_no_items)
                 _isSaving.value = false
                 return@launch
             }
@@ -312,7 +316,7 @@ class ComplicationViewModel @Inject constructor(
             val newItems = complicationItems.filter { it.name !in existingItemNames }
 
             if (newItems.isEmpty()) {
-                _snackbarMessage.value = "All ${complicationItems.size} items already configured"
+                _snackbarMessage.value = UiText.res(R.string.cmp_all_configured, complicationItems.size)
                 _isSaving.value = false
                 return@launch
             }
@@ -343,10 +347,8 @@ class ComplicationViewModel @Inject constructor(
             _uiState.value = state.copy(editor = updated)
             save(updated)
 
-            val message = buildString {
-                append("Imported $assignedCount complications")
-                if (skipped > 0) append(" ($skipped skipped — no empty slots)")
-            }
+            val imported = UiText.plural(R.plurals.cmp_imported, assignedCount, assignedCount)
+            val message = if (skipped > 0) UiText.res(R.string.cmp_imported_skipped, imported, skipped) else imported
             _snackbarMessage.value = message
             _isSaving.value = false
         }
@@ -372,7 +374,7 @@ class ComplicationViewModel @Inject constructor(
                         dto, namespace
                     )
                 } else {
-                    Result.failure(Exception("No server configured"))
+                    Result.failure(LocalizedException(UiText.res(R.string.cmp_err_no_server), "No server configured"))
                 }
             } else {
                 // Try PUT first (document may exist from previous version), then POST
@@ -381,7 +383,7 @@ class ComplicationViewModel @Inject constructor(
                 } else if (remote != null) {
                     LocalServerConfig(serverUrl = remote.serverUrl, username = remote.username, password = remote.password)
                 } else {
-                    _snackbarMessage.value = "No server configured"
+                    _snackbarMessage.value = UiText.res(R.string.cmp_err_no_server)
                     _isSaving.value = false
                     return@launch
                 }
@@ -402,7 +404,7 @@ class ComplicationViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     AppLog.w(TAG, "Failed to save complications", e)
-                    _snackbarMessage.value = "Save failed: ${e.message}"
+                    _snackbarMessage.value = UiText.res(R.string.cmp_save_failed, e.uiText(R.string.unknown_error))
                 }
 
             _isSaving.value = false

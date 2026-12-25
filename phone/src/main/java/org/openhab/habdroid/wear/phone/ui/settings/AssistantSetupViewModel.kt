@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.settings
 
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +29,7 @@ data class AssistantSetupState(
     val isTesting: Boolean = false,
     val isRegistering: Boolean = false,
     val testResult: TestResult? = null,
-    val statusMessage: String? = null
+    val statusMessage: UiText? = null
 )
 
 data class TestResult(
@@ -59,7 +61,7 @@ class AssistantSetupViewModel @Inject constructor(
             try {
                 val node = dataLayerSender.getConnectedWatch()
                 if (node == null) {
-                    _state.update { it.copy(statusMessage = "Watch not connected") }
+                    _state.update { it.copy(statusMessage = UiText.res(R.string.ws_err_watch_not_connected)) }
                     return@launch
                 }
                 messageClient.sendMessage(
@@ -73,7 +75,7 @@ class AssistantSetupViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 AppLog.d(TAG, "Register failed: ${e.message}")
-                _state.update { it.copy(statusMessage = "Register failed: ${e.message}") }
+                _state.update { it.copy(statusMessage = UiText.res(R.string.assist_register_failed, e.message ?: "")) }
             } finally {
                 _state.update { it.copy(isRegistering = false) }
             }
@@ -92,7 +94,7 @@ class AssistantSetupViewModel @Inject constructor(
             try {
                 val node = dataLayerSender.getConnectedWatch()
                 if (node == null) {
-                    _state.update { it.copy(isTesting = false, statusMessage = "Watch not connected") }
+                    _state.update { it.copy(isTesting = false, statusMessage = UiText.res(R.string.ws_err_watch_not_connected)) }
                     return@launch
                 }
                 val response = CompletableDeferred<TestResult>()
@@ -116,13 +118,13 @@ class AssistantSetupViewModel @Inject constructor(
                 if (result != null) {
                     _state.update { it.copy(isTesting = false, testResult = result) }
                 } else {
-                    _state.update { it.copy(isTesting = false, statusMessage = "Watch not connected or did not respond. Make sure the openHAB watch app is installed.") }
+                    _state.update { it.copy(isTesting = false, statusMessage = UiText.res(R.string.assist_no_response)) }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 AppLog.d(TAG, "Test failed: ${e.message}")
-                _state.update { it.copy(isTesting = false, statusMessage = "Test failed: ${e.message}") }
+                _state.update { it.copy(isTesting = false, statusMessage = UiText.res(R.string.assist_test_failed, e.message ?: "")) }
             } finally {
                 listener?.let { messageClient.removeListener(it) }
             }

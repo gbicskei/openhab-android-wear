@@ -2,7 +2,7 @@
 type: handoff
 title: "H34 Phone app translations and language setting"
 id: H34
-status: open
+status: in-progress
 priority: P2
 area: phone
 tags: [handoff, i18n]
@@ -53,3 +53,28 @@ Mechanism (owner, 2026-12-25): no AppCompat. The phone app has a single activity
 - [Phone Companion](../features/Phone%20Companion.md): Language entry.
 - [User Guide](../features/User%20Guide.md): the "Language" section from H33 (phone side).
 - [Feature Inventory](../concepts/Feature%20Inventory.md).
+
+## Resolution
+Done on `feat/translations`; status moves to `done` when merged into `develop`. `shared/` was not changed.
+- Strings: about 330 entries and 3 plurals in `phone/src/main/res/values/strings.xml`, each with a "where" comment. View models return `UiText` (new `util/UiText`); connection and send errors are `LocalizedException`s that carry a `UiText`.
+- Language: `util/AppLanguage` keeps the choice in a plain preferences file (needed in `attachBaseContext` before Hilt; not secret) and `PhoneCredentialStore.appLanguageState` exposes it. Android 13+: `LocaleManager` wins at start (system "App languages" screen); the change is written to the DataItem. Before 13: `attachBaseContext` wrapper in the activity and application, `recreate()` on change.
+- Sync: `appLanguage` is part of every payload the phone writes; `LanguageHolder` applies a watch change (ignores the phone's own item).
+- Picker: Watch Settings → Language. Build: `generateLocaleConfig`, `resources.properties`, pseudo-locales in debug. Test: `AppLanguageTest`.
+Left as is:
+- Debug screens, and the "Debug Log" card on Home.
+- Config key names in the complication sheet (`SHORT_TEXT`, `title`, `text`, `min`, `max`, `monochromaticImage`, `activeIcon`) and the format-pattern examples (`%.0f°C`, `Temperature: %.1f °C`): they mirror the server config.
+- Default page label "Main" and the backup item label (server data); HTTP error details in `ApiException`/`BackupApiException`; the spoken Google/system TTS test sentences (spoken in the voice's language).
+- Restoring a backup without `appLanguage` keeps the current language.
+Manual checks pending (owner): `en-XA` walk-through, picker on Android 12 and 13+, phone ↔ watch both directions. The Language entry is inside Watch Settings, which is enabled only while a watch is connected.
+
+Review fixes:
+- `AppLanguage.prefs()` used `context.applicationContext`, which is still null inside `Application.attachBaseContext`, where `wrap()` runs. On Android 11 and 12 that would have crashed the app at every start. It now uses the passed context.
+- Count messages reworded so they read correctly in every language without plurals (`td_imported`, `td_slots_used`, `cmp_slots_count`, `cmp_all_configured`, `cmp_imported_skipped`; lint `PluralsCandidate`).
+- Removed 2 unused strings (`home_debug_log`, `slot_double_tap_confirmation_help`); `...` replaced by `…`.
+- The watch's voice test sentence is now `translatable="false"`, the same as the phone's: both are spoken by the chosen voice (default `en-US`).
+
+Open (owner decision): the Language card is inside Watch Settings, which is only enabled while a watch is connected. Without a watch, the phone language can only be changed in the system "App languages" screen (Android 13+); on Android 11 and 12 not at all.
+
+Manual checks pending (owner): pseudo-locale `en-XA` walk-through; picker on Android 12 and 13+ (start the app on Android 12 once to confirm the startup fix); a change in the system "App languages" screen; phone ↔ watch sync in both directions.
+
+Status moves to `done` when `feat/translations` is merged into `develop`.

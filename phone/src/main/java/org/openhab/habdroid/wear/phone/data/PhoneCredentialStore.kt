@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import org.openhab.habdroid.wear.phone.util.AppLanguage
 import org.openhab.habdroid.wear.shared.model.ServerCredentials
 import org.openhab.habdroid.wear.shared.sync.SyncConstants
 import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload.Companion.DEFAULT_SERVER_TTS_VOICE
@@ -244,6 +245,30 @@ class PhoneCredentialStore @Inject constructor(
                 .apply()
         }
         selectedThemeState.value = themeName
+    }
+
+    /**
+     * Observable app language (a [org.openhab.habdroid.wear.shared.SupportedLanguages] tag, empty =
+     * system language). The value itself lives in [AppLanguage] because it is needed before this
+     * store can be created.
+     */
+    val appLanguageState = kotlinx.coroutines.flow.MutableStateFlow(AppLanguage.reconcile(context))
+
+    /** Store and apply the app language ([tag] empty = system language). */
+    fun saveAppLanguage(tag: String) {
+        AppLanguage.apply(context, tag)
+        appLanguageState.value = AppLanguage.stored(context)
+    }
+
+    /**
+     * Re-read the language after a change made outside the app (system "App languages" screen).
+     * Returns true if it changed.
+     */
+    fun refreshAppLanguage(): Boolean {
+        val tag = AppLanguage.reconcile(context)
+        val changed = tag != appLanguageState.value
+        appLanguageState.value = tag
+        return changed
     }
 
     /** Get the stored Google Cloud TTS API key. Empty string if not set. */

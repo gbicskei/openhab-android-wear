@@ -86,6 +86,7 @@ See [Watch App](../features/Watch%20App.md).
 | Shared control styling in the theme color | `ControlScreenComponents` |
 | Per-item SSE state stream | `OpenHabRepository.observeItemState` |
 | Language setting (system default or 40 languages, shared with the phone via `appLanguage`) | `SupportedLanguages`, `AppLanguage`, `SettingsActivity` |
+| Phone: Language picker in Watch Settings, shared with the watch; phone strings in resources | `AppLanguage` (phone), `LanguageHolder`, `UiText`, `WatchSettingsScreen` |
 | Settings: Voice, Notifications, Theme, Debug Mode status; changes written back to the settings DataItem | `SettingsActivity`, `WatchSettingsDataStore.updateSettings` |
 | About: version, user key, config version | `AboutActivity` |
 | ADB credential injection (debug builds only) | `DebugSetupActivity` (`watch/src/debug`) |

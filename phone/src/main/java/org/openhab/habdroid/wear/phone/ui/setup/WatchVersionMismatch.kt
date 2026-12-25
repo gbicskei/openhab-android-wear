@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import org.openhab.habdroid.wear.phone.R
+import org.openhab.habdroid.wear.phone.util.UiText
 import org.openhab.habdroid.wear.shared.sync.VersionCompat
 
 /**
@@ -17,5 +19,4 @@ internal fun computeWatchVersionMismatch(
 }
 
 /** Sync result shown when Save & Sync is blocked by an incompatible watch app version. */
-internal const val VERSION_MISMATCH_SYNC_MESSAGE =
-    "Watch app version is incompatible. Update both apps to the same version, then sync."
+internal val VERSION_MISMATCH_SYNC_MESSAGE: UiText = UiText.res(R.string.sync_version_mismatch)

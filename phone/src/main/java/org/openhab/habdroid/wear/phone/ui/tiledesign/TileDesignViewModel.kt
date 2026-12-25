@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign
 
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.R
 import org.openhab.habdroid.wear.phone.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +43,7 @@ sealed interface TileDesignUiState {
         val iconAuthHeader: String? = null,
         val watchScreenWidthDp: Int? = null
     ) : TileDesignUiState
-    data class Error(val message: String) : TileDesignUiState
+    data class Error(val message: UiText) : TileDesignUiState
 }
 
 /**
@@ -72,8 +74,8 @@ class TileDesignViewModel @Inject constructor(
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
-    private val _snackbarMessage = MutableStateFlow<String?>(null)
-    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+    private val _snackbarMessage = MutableStateFlow<UiText?>(null)
+    val snackbarMessage: StateFlow<UiText?> = _snackbarMessage.asStateFlow()
 
     /** Selected theme name. */
     private val _selectedTheme = MutableStateFlow(credentialStore.getSelectedTheme())
@@ -135,7 +137,7 @@ class TileDesignViewModel @Inject constructor(
             localConfig = local
 
             if (local == null || !local.isConfigured || (!local.hasAuth && !local.hasApiToken)) {
-                _uiState.value = TileDesignUiState.Error("Local server not configured — required for tile designer")
+                _uiState.value = TileDesignUiState.Error(UiText.res(R.string.td_err_no_local))
                 return@launch
             }
 
@@ -146,7 +148,7 @@ class TileDesignViewModel @Inject constructor(
             val tilesResult = apiService.getAllTilePages(local, namespace)
             if (tilesResult.isFailure) {
                 _uiState.value = TileDesignUiState.Error(
-                    tilesResult.exceptionOrNull()?.message ?: "Failed to load tile config"
+                    tilesResult.exceptionOrNull()?.message?.let { UiText.Plain(it) } ?: UiText.res(R.string.td_err_load)
                 )
                 return@launch
             }
@@ -296,7 +298,7 @@ class TileDesignViewModel @Inject constructor(
         // Show the "preview only" hint just once per editor session.
         if (!themePreviewHintShown) {
             themePreviewHintShown = true
-            _snackbarMessage.value = THEME_PREVIEW_HINT
+            _snackbarMessage.value = UiText.res(R.string.td_theme_preview_hint)
         }
     }
 
@@ -406,8 +408,8 @@ class TileDesignViewModel @Inject constructor(
             val config = localConfig ?: return@launch
             val namespace = credentialStore.tileNamespace
             apiService.createTilePage(config, newPage.toDto(), namespace)
-                .onFailure { _snackbarMessage.value = "Failed to create page: ${it.message}" }
-                .onSuccess { _snackbarMessage.value = "Page created" }
+                .onFailure { _snackbarMessage.value = UiText.res(R.string.td_create_failed, it.message.orEmpty()) }
+                .onSuccess { _snackbarMessage.value = UiText.res(R.string.td_page_created) }
         }
         persistPageOrder()
     }
@@ -446,8 +448,8 @@ class TileDesignViewModel @Inject constructor(
             val config = localConfig ?: return@launch
             val namespace = credentialStore.tileNamespace
             apiService.createTilePage(config, newPage.toDto(), namespace)
-                .onFailure { _snackbarMessage.value = "Failed to duplicate page: ${it.message}" }
-                .onSuccess { _snackbarMessage.value = "Page duplicated" }
+                .onFailure { _snackbarMessage.value = UiText.res(R.string.td_duplicate_failed, it.message.orEmpty()) }
+                .onSuccess { _snackbarMessage.value = UiText.res(R.string.td_page_duplicated) }
         }
         persistPageOrder()
     }
@@ -467,8 +469,8 @@ class TileDesignViewModel @Inject constructor(
             val config = localConfig ?: return@launch
             val namespace = credentialStore.tileNamespace
             apiService.deleteTilePage(config, pageUid, namespace)
-                .onFailure { _snackbarMessage.value = "Failed to delete page: ${it.message}" }
-                .onSuccess { _snackbarMessage.value = "Page deleted" }
+                .onFailure { _snackbarMessage.value = UiText.res(R.string.td_delete_failed, it.message.orEmpty()) }
+                .onSuccess { _snackbarMessage.value = UiText.res(R.string.td_page_deleted) }
         }
         persistPageOrder()
     }
@@ -490,11 +492,11 @@ class TileDesignViewModel @Inject constructor(
     fun importFromMetadata() {
         viewModelScope.launch {
             _isSaving.value = true
-            _snackbarMessage.value = "Importing from metadata..."
+            _snackbarMessage.value = UiText.res(R.string.td_importing)
 
             val config = localConfig
             if (config == null || !config.isConfigured) {
-                _snackbarMessage.value = "Local server not configured"
+                _snackbarMessage.value = UiText.res(R.string.td_no_local)
                 _isSaving.value = false
                 return@launch
             }
@@ -502,14 +504,14 @@ class TileDesignViewModel @Inject constructor(
             // Fetch items with wearTile metadata
             val itemsResult = apiService.getItemsWithMetadata(config)
             if (itemsResult.isFailure) {
-                _snackbarMessage.value = "Failed to fetch metadata: ${itemsResult.exceptionOrNull()?.message}"
+                _snackbarMessage.value = UiText.res(R.string.td_fetch_failed, itemsResult.exceptionOrNull()?.message.orEmpty())
                 _isSaving.value = false
                 return@launch
             }
 
             val items = itemsResult.getOrDefault(emptyList())
             if (items.isEmpty()) {
-                _snackbarMessage.value = "No items with wearTile metadata found"
+                _snackbarMessage.value = UiText.res(R.string.td_no_metadata)
                 _isSaving.value = false
                 return@launch
             }
@@ -581,7 +583,7 @@ class TileDesignViewModel @Inject constructor(
                 created++
             }
 
-            _snackbarMessage.value = "Imported $created page(s) with ${slotsByPage.values.sumOf { it.size }} slots"
+            _snackbarMessage.value = UiText.res(R.string.td_imported, created, slotsByPage.values.sumOf { it.size })
             _isSaving.value = false
 
             // Reload to show imported data
@@ -634,7 +636,7 @@ class TileDesignViewModel @Inject constructor(
             try {
             val config = localConfig
             if (config == null || !config.isConfigured) {
-                _snackbarMessage.value = "Local server not configured — cannot save"
+                _snackbarMessage.value = UiText.res(R.string.td_save_no_local)
                 return@launch
             }
 
@@ -664,9 +666,9 @@ class TileDesignViewModel @Inject constructor(
                     // If 404, the page doesn't exist yet — create it
                     if (e is ApiException && e.code == 404) {
                         apiService.createTilePage(config, pageToSave.toDto(), namespace)
-                            .onFailure { _snackbarMessage.value = "Save failed: ${it.message}" }
+                            .onFailure { _snackbarMessage.value = UiText.res(R.string.td_save_failed, it.message.orEmpty()) }
                     } else {
-                        _snackbarMessage.value = "Save failed: ${e.message}"
+                        _snackbarMessage.value = UiText.res(R.string.td_save_failed, e.message.orEmpty())
                     }
                 }
             _isSaving.value = false
@@ -895,6 +897,5 @@ class TileDesignViewModel @Inject constructor(
         private const val TAG = "TileDesignVM"
 
         /** One-time hint shown when the user changes the editor's preview theme. */
-        const val THEME_PREVIEW_HINT = "Preview only. Change the theme in Watch Settings."
     }
 }

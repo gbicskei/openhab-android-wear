@@ -58,7 +58,7 @@ Amber, Blue, Green, Purple or Red. Change it on the watch (press and hold the ti
 
 ### Language
 
-wearOH follows the system language of the watch and shows English where a language has no translation. To pick another one, open the watch app's Settings → Language and choose "System default" or one of 40 languages. The choice is shared with the phone app, so changing it on either device changes both.
+wearOH follows the system language of the watch and shows English where a language has no translation. To pick another one, open the watch app's Settings → Language and choose "System default" or one of 40 languages. The choice is shared with the phone app, so changing it on either device changes both. On the phone, open Watch Settings → Language. On Android 13 and later the phone's system "App languages" screen works too.
 
 ## Reading the tile
 

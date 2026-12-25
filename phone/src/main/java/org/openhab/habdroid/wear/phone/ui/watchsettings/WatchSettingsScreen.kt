@@ -1,5 +1,12 @@
 package org.openhab.habdroid.wear.phone.ui.watchsettings
 
+import org.openhab.habdroid.wear.shared.SupportedLanguages
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -71,26 +78,27 @@ fun WatchSettingsScreen(
     // Auto-navigate back if watch disconnects
     LaunchedEffect(watchDisconnected) {
         if (watchDisconnected) {
-            Toast.makeText(context, "Watch disconnected", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.ws_disconnected), Toast.LENGTH_SHORT).show()
             onBack()
         }
     }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val title = when (currentSection) {
-        SettingsSection.VOICE -> "Voice"
-        SettingsSection.NOTIFICATIONS -> "Notifications"
-        SettingsSection.MISC -> "Misc"
-        SettingsSection.THEME -> "Theme"
-        null -> "Watch Settings"
-    }
+    val title = stringResource(when (currentSection) {
+        SettingsSection.VOICE -> R.string.ws_voice
+        SettingsSection.NOTIFICATIONS -> R.string.ws_notifications
+        SettingsSection.MISC -> R.string.ws_misc
+        SettingsSection.THEME -> R.string.ws_theme
+        SettingsSection.LANGUAGE -> R.string.ws_language
+        null -> R.string.home_watch_settings
+    })
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(title)
+                        Text(title, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
@@ -106,7 +114,7 @@ fun WatchSettingsScreen(
                     IconButton(onClick = {
                         if (currentSection != null) currentSection = null else onBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 scrollBehavior = scrollBehavior
@@ -123,7 +131,7 @@ fun WatchSettingsScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Reading settings from watch...")
+                        Text(stringResource(R.string.ws_reading), textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -135,12 +143,13 @@ fun WatchSettingsScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            state.errorMessage ?: "Failed to load settings",
-                            color = MaterialTheme.colorScheme.error
+                            state.errorMessage?.asString() ?: stringResource(R.string.ws_load_failed),
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(onClick = { viewModel.loadSettingsFromWatch() }) {
-                            Text("Retry")
+                            Text(stringResource(R.string.retry), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -183,6 +192,16 @@ fun WatchSettingsScreen(
                             .padding(horizontal = 16.dp)
                             .verticalScroll(rememberScrollState())
                     )
+                    SettingsSection.LANGUAGE -> LanguageSettingsContent(
+                        state = state,
+                        viewModel = viewModel,
+                        onDone = { currentSection = null },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(horizontal = 16.dp)
+                            .verticalScroll(rememberScrollState())
+                    )
                     SettingsSection.THEME -> ThemeSettingsContent(
                         state = state,
                         viewModel = viewModel,
@@ -198,7 +217,7 @@ fun WatchSettingsScreen(
     }
 }
 
-private enum class SettingsSection { VOICE, NOTIFICATIONS, MISC, THEME }
+private enum class SettingsSection { VOICE, NOTIFICATIONS, MISC, THEME, LANGUAGE }
 
 @Composable
 private fun SettingsOverview(
@@ -208,30 +227,36 @@ private fun SettingsOverview(
 ) {
     Column(modifier = modifier.padding(top = 8.dp)) {
         SettingsCategoryCard(
-            title = "Voice",
-            subtitle = if (state.snapshot.voiceCommandsEnabled) "Commands enabled" else "Commands disabled",
+            title = stringResource(R.string.ws_voice),
+            subtitle = stringResource(if (state.snapshot.voiceCommandsEnabled) R.string.ws_commands_enabled else R.string.ws_commands_disabled),
             onClick = { onSectionSelected(SettingsSection.VOICE) }
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsCategoryCard(
-            title = "Notifications",
-            subtitle = if (!state.bindingInstalled) "Not available"
-                else if (state.snapshot.notificationsEnabled) "Enabled" else "Disabled",
+            title = stringResource(R.string.ws_notifications),
+            subtitle = stringResource(
+                if (!state.bindingInstalled) R.string.ws_not_available
+                else if (state.snapshot.notificationsEnabled) R.string.enabled else R.string.disabled
+            ),
             onClick = { onSectionSelected(SettingsSection.NOTIFICATIONS) }
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsCategoryCard(
-            title = "Theme",
-            subtitle = state.selectedTheme.ifBlank { "Amber" }.replaceFirstChar { it.uppercase() },
+            title = stringResource(R.string.ws_theme),
+            subtitle = stringResource(themeNameRes(state.selectedTheme)),
             onClick = { onSectionSelected(SettingsSection.THEME) }
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsCategoryCard(
-            title = "Misc",
-            subtitle = buildString {
-                if (state.snapshot.debugMode) append("Debug on")
-                else append("Debug off")
-                if (state.backupEnabled) append(" · Backup on")
+            title = stringResource(R.string.ws_language),
+            subtitle = stringResource(R.string.ws_language_subtitle),
+            onClick = { onSectionSelected(SettingsSection.LANGUAGE) }
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsCategoryCard(
+            title = stringResource(R.string.ws_misc),
+            subtitle = stringResource(if (state.snapshot.debugMode) R.string.ws_debug_on else R.string.ws_debug_off).let {
+                if (state.backupEnabled) stringResource(R.string.ws_misc_backup_on, it) else it
             },
             onClick = { onSectionSelected(SettingsSection.MISC) }
         )
@@ -250,11 +275,13 @@ private fun SettingsCategoryCard(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -274,18 +301,18 @@ private fun VoiceSettingsContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         SettingSwitch(
-            label = "Voice Commands",
+            label = stringResource(R.string.ws_voice_commands),
             checked = snapshot.voiceCommandsEnabled,
             onCheckedChange = viewModel::setVoiceCommandsEnabled
         )
         if (hasSpeaker) {
             SettingSwitch(
-                label = "Read Aloud",
+                label = stringResource(R.string.ws_read_aloud),
                 checked = snapshot.readAloudEnabled,
                 onCheckedChange = viewModel::setReadAloudEnabled
             )
             SettingSwitch(
-                label = "Google TTS",
+                label = stringResource(R.string.label_google_tts),
                 checked = snapshot.useServerTts,
                 enabled = snapshot.readAloudEnabled && googleTtsAvailable,
                 onCheckedChange = viewModel::setUseServerTts
@@ -301,18 +328,18 @@ private fun VoiceSettingsContent(
             }
             if (!snapshot.useServerTts) {
                 SettingSlider(
-                    label = "Speech Rate",
+                    label = stringResource(R.string.ws_speech_rate),
                     value = snapshot.speechRate,
                     onValueChange = viewModel::setTtsSpeechRate,
                     valueRange = 0.5f..2.0f,
-                    valueLabel = "${String.format("%.1f", snapshot.speechRate)}x"
+                    valueLabel = stringResource(R.string.ws_multiplier, snapshot.speechRate)
                 )
                 SettingSlider(
-                    label = "Pitch",
+                    label = stringResource(R.string.ws_pitch),
                     value = snapshot.pitch,
                     onValueChange = viewModel::setTtsPitch,
                     valueRange = 0.5f..2.0f,
-                    valueLabel = "${String.format("%.1f", snapshot.pitch)}x"
+                    valueLabel = stringResource(R.string.ws_multiplier, snapshot.pitch)
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -321,12 +348,12 @@ private fun VoiceSettingsContent(
                 enabled = !state.testPlaying && snapshot.readAloudEnabled,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (state.testPlaying) "Playing..." else "Test Voice")
+                Text(stringResource(if (state.testPlaying) R.string.ws_playing else R.string.ws_test_voice), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "Audio response settings unavailable — watch has no speaker.",
+                stringResource(R.string.ws_no_speaker_voice),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -349,32 +376,31 @@ private fun NotificationSettingsContent(
 
         if (!state.bindingInstalled) {
             Text(
-                "Push notifications are not available. Install the Mobile Audio binding on your openHAB server and " +
-                    "configure its Firebase service account and client config to enable notifications to the watch.",
+                stringResource(R.string.ws_notifications_unavailable),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
             SettingSwitch(
-                label = "Enabled",
+                label = stringResource(R.string.enabled),
                 checked = snapshot.notificationsEnabled,
                 onCheckedChange = viewModel::setNotificationsEnabled
             )
             if (hasSpeaker) {
                 SettingSwitch(
-                    label = "Read Aloud",
+                    label = stringResource(R.string.ws_read_aloud),
                     checked = snapshot.notificationReadAloudEnabled,
                     enabled = snapshot.notificationsEnabled,
                     onCheckedChange = viewModel::setNotificationReadAloud
                 )
                 SettingSwitch(
-                    label = "Alert Sound",
+                    label = stringResource(R.string.ws_alert_sound),
                     checked = snapshot.chimeEnabled,
                     enabled = snapshot.notificationsEnabled && snapshot.notificationReadAloudEnabled,
                     onCheckedChange = viewModel::setChimeEnabled
                 )
                 PriorityDropdown(
-                    label = "Read Priority",
+                    label = stringResource(R.string.ws_read_priority),
                     selected = snapshot.minReadAloudPriority,
                     enabled = snapshot.notificationsEnabled && snapshot.notificationReadAloudEnabled,
                     onSelected = viewModel::setMinReadAloudPriority
@@ -382,7 +408,7 @@ private fun NotificationSettingsContent(
             } else {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Audio settings unavailable — watch has no speaker.",
+                    stringResource(R.string.ws_no_speaker_audio),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -404,7 +430,7 @@ private fun MiscSettingsContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         SettingSwitch(
-            label = "Debug Mode",
+            label = stringResource(R.string.ws_debug_mode),
             checked = snapshot.debugMode,
             onCheckedChange = viewModel::setDebugMode
         )
@@ -412,7 +438,7 @@ private fun MiscSettingsContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         SettingSwitch(
-            label = "Server Backup",
+            label = stringResource(R.string.ws_server_backup),
             checked = state.backupEnabled,
             onCheckedChange = viewModel::setBackupEnabled
         )
@@ -422,7 +448,7 @@ private fun MiscSettingsContent(
             onClick = { viewModel.restoreFromBackup() },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Restore from Backup")
+            Text(stringResource(R.string.ws_restore_backup))
         }
         Spacer(modifier = Modifier.height(24.dp))
         AssistantSetupSection()
@@ -438,13 +464,6 @@ private fun ThemeSettingsContent(
     modifier: Modifier = Modifier
 ) {
     val themes = listOf("AMBER", "BLUE", "GREEN", "PURPLE", "RED")
-    val displayNames = mapOf(
-        "AMBER" to "Amber",
-        "BLUE" to "Blue",
-        "GREEN" to "Green",
-        "PURPLE" to "Purple",
-        "RED" to "Red"
-    )
     val colors = mapOf(
         "AMBER" to Color(0xFFFFB950),
         "BLUE" to Color(0xFFA8C8FF),
@@ -478,7 +497,10 @@ private fun ThemeSettingsContent(
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = displayNames[theme] ?: theme,
+                        text = stringResource(themeNameRes(theme)),
+                        modifier = Modifier.weight(1f, fill = false),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyLarge
                     )
                     if (isSelected) {
@@ -563,7 +585,11 @@ private fun PriorityDropdown(
     onSelected: (String) -> Unit
 ) {
     val options = listOf("low", "normal", "high")
-    val displayLabels = mapOf("low" to "Low", "normal" to "Normal", "high" to "High")
+    val displayLabels = mapOf(
+        "low" to stringResource(R.string.priority_low),
+        "normal" to stringResource(R.string.priority_normal),
+        "high" to stringResource(R.string.priority_high)
+    )
     var expanded by remember { mutableStateOf(false) }
 
     Row(
@@ -583,12 +609,12 @@ private fun PriorityDropdown(
             onExpandedChange = { if (enabled) expanded = it }
         ) {
             OutlinedTextField(
-                value = displayLabels[selected] ?: "Normal",
+                value = displayLabels[selected] ?: stringResource(R.string.priority_normal),
                 onValueChange = {},
                 readOnly = true,
                 enabled = enabled,
                 modifier = Modifier
-                    .width(140.dp)
+                    .widthIn(min = 140.dp)
                     .menuAnchor(MenuAnchorType.PrimaryNotEditable),
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 singleLine = true
@@ -623,14 +649,14 @@ private fun VoicePickerDropdown(
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Loading voices...", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.ws_loading_voices), style = MaterialTheme.typography.bodySmall)
         }
         return
     }
 
     if (voices.isEmpty()) {
         Text(
-            "No voices available",
+            stringResource(R.string.ws_no_voices),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -638,7 +664,7 @@ private fun VoicePickerDropdown(
     }
 
     var expanded by remember { mutableStateOf(false) }
-    val displayLabel = selectedVoice.ifBlank { "Select a voice" }
+    val displayLabel = selectedVoice.ifBlank { stringResource(R.string.ws_select_voice) }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -648,7 +674,7 @@ private fun VoicePickerDropdown(
             value = displayLabel,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Voice") },
+            label = { Text(stringResource(R.string.ws_voice_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -670,7 +696,7 @@ private fun VoicePickerDropdown(
                     leadingIcon = if (voice == selectedVoice) {
                         { androidx.compose.material3.Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(R.string.selected),
                             tint = MaterialTheme.colorScheme.primary
                         ) }
                     } else null,
@@ -679,6 +705,65 @@ private fun VoicePickerDropdown(
                         expanded = false
                     }
                 )
+            }
+        }
+    }
+}
+
+/** Names of the tile themes. The theme keys are also sent to the watch, so only the shown name is translated. */
+private fun themeNameRes(theme: String): Int = when (theme.uppercase()) {
+    "BLUE" -> R.string.theme_blue
+    "GREEN" -> R.string.theme_green
+    "PURPLE" -> R.string.theme_purple
+    "RED" -> R.string.theme_red
+    else -> R.string.theme_amber
+}
+
+/** The language of both apps: "System default" first, then every supported language in its own name. */
+@Composable
+private fun LanguageSettingsContent(
+    state: WatchSettingsUiState,
+    viewModel: WatchSettingsViewModel,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val choices = remember { listOf("") + SupportedLanguages.TAGS }
+    Column(modifier = modifier.padding(top = 8.dp)) {
+        choices.forEach { tag ->
+            val isSelected = tag == state.appLanguage
+            ElevatedCard(
+                onClick = {
+                    viewModel.selectLanguage(tag)
+                    onDone()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = if (isSelected) 4.dp else 1.dp
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (tag.isEmpty()) stringResource(R.string.ws_language_system) else SupportedLanguages.displayName(tag),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (isSelected) {
+                        Text(
+                            text = "\u2713",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
     }

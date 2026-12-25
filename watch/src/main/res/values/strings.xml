@@ -105,8 +105,8 @@
     <string name="settings_playing">Playing…</string>
     <!-- Voice settings: button that plays a sample sentence -->
     <string name="settings_test_voice">Test Voice</string>
-    <!-- Spoken sample sentence of the voice test -->
-    <string name="settings_voice_test_phrase">This is a voice test.</string>
+    <!-- Spoken sample sentence of the voice test; English like the phone, the default voice is en-US -->
+    <string name="settings_voice_test_phrase" translatable="false">This is a voice test.</string>
     <!-- Voice settings: hint on watches without speaker -->
     <string name="settings_no_speaker_voice">Audio response unavailable — no speaker detected</string>
     <!-- Voice picker: shown while the voice list loads -->
