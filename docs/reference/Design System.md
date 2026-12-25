@@ -116,6 +116,7 @@ On the watch, `WearOHTheme` uses the preset as `primary` and derives the other p
 | Confirmation dialogs | `TileActionReceiver` / `QuickActionActivity`: one shared composable `ConfirmationContent` (`ui/components/`): label, question, icon-only ✕ (cancel) / ✓ (confirm) buttons, inside `WearOHTheme` |
 | TimeText | Provided automatically by AppScaffold, scrolls away on scroll |
 | Theme loading | `ThemeStore.cachedTheme` warmed in `Application.onCreate()` — no flash |
+| Launch screen | AndroidX SplashScreen (`Theme.WearOH.Splash`, `installSplashScreen()` in `MainActivity` only): launcher icon (`@mipmap/ic_launcher`) at 48 dp, centred on black, then `Theme.DeviceDefault`. Required by Play's branded launch guideline. Other entry points (tile, complications, `VoiceCommandActivity`) have none, to avoid delaying the action |
 | Auto-close controls | ChoicePicker and ToggleControl `finish()` after command sent |
 
 ### Tile (ProtoLayout)
