@@ -264,7 +264,7 @@ From `gradle/libs.versions.toml` and module build files (current release 1.10.2)
 | kotlinx.serialization JSON | 1.7.3 |
 | Coroutines | 1.9.0 |
 | Firebase BOM (watch only, firebase-messaging-ktx) | 33.7.0 |
-| AndroidX core-ktx / activity-compose / lifecycle | 1.15.0 / 1.9.3 / 2.8.7 |
+| AndroidX core-ktx / core-splashscreen / activity-compose / lifecycle | 1.15.0 / 1.2.0 / 1.9.3 / 2.8.7 |
 | DataStore Preferences (watch) / WorkManager (watch) | 1.1.1 / 2.10.0 |
 | security-crypto (phone) | 1.1.0-alpha06 |
 | Coil (+ svg) / androidsvg-aar (watch) | 2.7.0 / 1.4 |

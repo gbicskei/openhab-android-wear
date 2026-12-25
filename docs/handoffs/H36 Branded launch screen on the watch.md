@@ -2,7 +2,7 @@
 type: handoff
 title: "H36 Branded launch screen on the watch"
 id: H36
-status: open
+status: in-progress
 priority: P1
 area: watch
 tags: [handoff, play-policy]
@@ -26,7 +26,7 @@ Google's guide: [Wear OS splash screen](https://developer.android.com/training/w
 - No `core-splashscreen` in `gradle/libs.versions.toml`; `core-ktx` is `1.15.0`.
 
 ## Required changes
-1. Add `androidx.core:core-splashscreen` (stable `1.0.1`) to the version catalog and to `watch/build.gradle.kts`.
+1. Add `androidx.core:core-splashscreen` (stable; `1.2.0` at the time of the review) to the version catalog and to `watch/build.gradle.kts`.
 2. New `watch/src/main/res/drawable/splash_icon.xml`: a `layer-list` with one centred item `@mipmap/ic_launcher`, width and height `@dimen/splash_screen_icon_size`.
 3. `watch/src/main/res/values/dimens.xml`: `splash_screen_icon_size` = `48dp` (the Wear launcher icon is round).
 4. `Theme.WearOH.Splash`: parent `Theme.SplashScreen`; `windowSplashScreenBackground` = `@color/background` (black); `windowSplashScreenAnimatedIcon` = `@drawable/splash_icon`; `postSplashScreenTheme` = `@android:style/Theme.DeviceDefault` (the theme `MainActivity` effectively uses after start). Remove the old platform `android:windowSplashScreen*` items.
@@ -51,3 +51,15 @@ Google's guide: [Wear OS splash screen](https://developer.android.com/training/w
 ## Docs to update
 - [Design System](../reference/Design%20System.md): launch screen (AndroidX SplashScreen, launcher icon 48 dp on black, `MainActivity` only).
 - [Development](../development/Development.md): `core-splashscreen` in the tech stack versions table.
+
+## Resolution
+Branch `fix/h36-branded-launch`.
+- `core-splashscreen` added to the version catalog and `watch/build.gradle.kts`.
+- New `drawable/splash_icon.xml` (layer-list: `@mipmap/ic_launcher`, centred, `@dimen/splash_screen_icon_size`) and `values/dimens.xml` (`48dp`).
+- `Theme.WearOH.Splash`: parent `Theme.SplashScreen`, background `@color/background` (black), icon `@drawable/splash_icon`, `postSplashScreenTheme` `@android:style/Theme.DeviceDefault`; the old platform `android:windowSplashScreen*` items removed.
+- `MainActivity.onCreate`: `installSplashScreen()` before `super.onCreate()`.
+- `ic_wearoh_logo` kept (used by `AppLogoHeader` and `SpeakDisplayActivity`).
+- Review: library raised from `1.0.1` to the current stable `1.2.0` (lint `GradleDependency`); `:watch:lintDebug` report read, no errors.
+- Tests: `:watch:assembleDebug :phone:assembleDebug :watch:assembleRelease`, unit tests of all modules and `:watch:lintDebug` pass.
+- Manual checks pending (owner, internal-track build): cold start, warm start and start after a reboot show the icon at 48 dp on black; no light flash after the launch screen; tile, complications and voice assistant unchanged; the Play pre-launch report no longer shows the warning.
+- Status moves to `done` when the fix is merged into `develop`.
