@@ -38,4 +38,31 @@ class ServerSelectorResetPolicyTest {
         assertFalse(failureSuggestsNetworkChange(IOException("wrapped", IllegalStateException())))
         assertFalse(failureSuggestsNetworkChange(null))
     }
+
+    @Test
+    fun failOverTable() {
+        val connectTimeout = SocketTimeoutException("failed to connect to /10.0.0.2 (port 8080) after 10000ms")
+        val readTimeout = SocketTimeoutException("timeout")
+        for (method in listOf("GET", "HEAD")) {
+            assertTrue(shouldFailOver(method, UnknownHostException("h")))
+            assertTrue(shouldFailOver(method, NoRouteToHostException()))
+            assertTrue(shouldFailOver(method, ConnectException()))
+            assertTrue(shouldFailOver(method, connectTimeout))
+            assertTrue(shouldFailOver(method, readTimeout))
+            assertFalse(shouldFailOver(method, SocketException("Software caused connection abort")))
+            assertFalse(shouldFailOver(method, IOException("unexpected end of stream")))
+        }
+        for (method in listOf("POST", "PUT", "DELETE")) {
+            assertTrue(shouldFailOver(method, UnknownHostException("h")))
+            assertTrue(shouldFailOver(method, NoRouteToHostException()))
+            assertTrue(shouldFailOver(method, ConnectException()))
+            assertTrue(shouldFailOver(method, connectTimeout))
+            assertFalse(shouldFailOver(method, readTimeout))
+            assertFalse(shouldFailOver(method, SocketTimeoutException("Read timed out")))
+            assertFalse(shouldFailOver(method, SocketException("Connection reset")))
+            assertFalse(shouldFailOver(method, IOException("unexpected end of stream")))
+        }
+        assertFalse(shouldFailOver("GET", null))
+        assertTrue(shouldFailOver("POST", IOException("wrapped", ConnectException())))
+    }
 }

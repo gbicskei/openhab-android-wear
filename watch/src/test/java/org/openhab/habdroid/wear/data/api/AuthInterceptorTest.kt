@@ -267,4 +267,83 @@ class AuthInterceptorTest {
         assertEquals("http://192.168.1.100:8080/rest/items", response.request.url.toString())
         assertEquals("Bearer oh.tok", response.request.header("Authorization"))
     }
+
+    private fun failoverSetup(
+        newWinner: String,
+        newIsLocal: Boolean,
+        method: String = "GET",
+        failure: java.io.IOException = java.net.ConnectException("refused")
+    ): Triple<AuthInterceptor, Interceptor.Chain, MutableList<Request>> {
+        val credentialStore = mockk<CredentialStore>()
+        every { credentialStore.credentials } returns flowOf(
+            ServerCredentials(serverUrl = "https://myopenhab.org", username = "u", password = "p")
+        )
+        every { credentialStore.localCredentials } returns flowOf(LocalCredentials(apiToken = "oh.tok"))
+        val selector = mockk<ServerSelector>(relaxed = true)
+        var local = true
+        every { selector.getActiveUrlOrDefault() } returns "http://192.168.1.100:8080"
+        every { selector.isLocalActive() } answers { local }
+        coEvery { selector.resolveUrl() } answers { local = newIsLocal; newWinner }
+        val sent = mutableListOf<Request>()
+        val chain = mockk<Interceptor.Chain>()
+        val body = if (method == "GET") null else okhttp3.RequestBody.create(null, "ON")
+        every { chain.request() } returns Request.Builder()
+            .url("https://placeholder.openhab.org/rest/items/x").method(method, body).build()
+        every { chain.proceed(any()) } answers {
+            val req = firstArg<Request>()
+            sent += req
+            if (sent.size == 1 || req.url.host == "192.168.1.100") throw failure
+            Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("OK").build()
+        }
+        return Triple(AuthInterceptor(credentialStore, selector), chain, sent)
+    }
+
+    @Test
+    fun `retries once against the new winner with matching auth`() {
+        val (interceptor, chain, sent) = failoverSetup("https://myopenhab.org", newIsLocal = false, method = "POST")
+        val response = interceptor.intercept(chain)
+        assertEquals(200, response.code)
+        assertEquals(2, sent.size)
+        assertEquals("http://192.168.1.100:8080/rest/items/x", sent[0].url.toString())
+        assertEquals("Bearer oh.tok", sent[0].header("Authorization"))
+        assertEquals("https://myopenhab.org/rest/items/x", sent[1].url.toString())
+        assertTrue(sent[1].header("Authorization")!!.startsWith("Basic "))
+    }
+
+    @Test
+    fun `rethrows when the winner is unchanged`() {
+        val (interceptor, chain, sent) = failoverSetup("http://192.168.1.100:8080", newIsLocal = true)
+        try {
+            interceptor.intercept(chain)
+            org.junit.Assert.fail("expected ConnectException")
+        } catch (e: java.net.ConnectException) {
+            assertEquals(1, sent.size)
+        }
+    }
+
+    @Test
+    fun `does not retry a command after a read timeout`() {
+        val (interceptor, chain, sent) = failoverSetup(
+            "https://myopenhab.org", newIsLocal = false, method = "POST",
+            failure = java.net.SocketTimeoutException("timeout")
+        )
+        try {
+            interceptor.intercept(chain)
+            org.junit.Assert.fail("expected timeout")
+        } catch (e: java.net.SocketTimeoutException) {
+            assertEquals(1, sent.size)
+        }
+    }
+
+    @Test
+    fun `retried request is not retried again`() {
+        val (interceptor, chain, sent) = failoverSetup("https://myopenhab.org", newIsLocal = false)
+        every { chain.proceed(any()) } answers { sent += firstArg<Request>(); throw java.net.ConnectException("down") }
+        try {
+            interceptor.intercept(chain)
+            org.junit.Assert.fail("expected ConnectException")
+        } catch (e: java.net.ConnectException) {
+            assertEquals(2, sent.size)
+        }
+    }
 }

@@ -2,7 +2,7 @@
 type: handoff
 title: "H32 Switch server after a network change"
 id: H32
-status: open
+status: in-progress
 priority: P2
 area: watch
 tags: [handoff]
@@ -55,3 +55,13 @@ How it works today: `ServerSelector` races the local and the cloud URL once and 
 ## Docs to update
 - [Connection](../concepts/Connection.md): `ServerSelector` reset triggers (process-wide network change) and the interceptor failover.
 - [User Guide](../features/User%20Guide.md): in "Connect to your server", say that switching between home and away needs the cloud (or a public URL) as Main Server and the local address as Config Server with "Allow watch to use this server"; with only a local Main Server there is nothing to switch to.
+
+## Resolution
+Branch `fix/h32-server-switch`.
+- `data/api/DefaultNetworkMonitor.kt` (new, started from `OpenHabWearApp.onCreate`): one process-wide default network callback; `ServerSelector.reset()` only when `NetworkChangeTracker` reports a real change.
+- `ServerSelectorResetPolicy.kt` → `shouldFailOver(method, failure)`: unknown host, no route, connect refused and connect timeout for every method; any socket timeout for GET/HEAD only. A connect timeout is told apart by "connect" in the `SocketTimeoutException` message (OkHttp has no separate type).
+- `AuthInterceptor`: on a failover-worthy `IOException` it resets the selector, resolves again and retries once if the winner changed (auth header for the new server), otherwise rethrows. Debug log `Failover: local -> cloud (<exception>)`, no URLs or credentials.
+- Tests: `shouldFailOver` table, 4 new `AuthInterceptorTest` cases, `DefaultNetworkMonitorTest` (19 / 5 / 3 tests, all pass); builds, unit tests of all modules and `:watch:lintDebug` (no errors) pass.
+- Review notes: OkHttp application interceptors may call `proceed` twice, so the retry is valid. With one server only, the re-race returns the same URL and the error is rethrown (covered by the "winner unchanged" test). A failover after a connect timeout still waits for the main client's 30 s connect timeout first; the network monitor normally resets the choice before that happens. Shorter timeouts stay out of scope.
+- Manual checks pending (owner, debug mode on): leave home with the process alive, then a command from a control screen, a main screen reload and a voice command; come back and repeat; look for the failover line and the new race winner in the debug log.
+- Status moves to `done` when the fix is merged into `develop`.
