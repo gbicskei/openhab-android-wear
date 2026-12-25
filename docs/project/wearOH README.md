@@ -13,7 +13,7 @@ A standalone Wear OS companion app for [openHAB](https://www.openhab.org/) smart
 ### Watch App
 - **Concentric Tile Layout** — 1-7 items arranged in a responsive honeycomb pattern
 - **Double-Tap Actions** — configure a secondary action per button (e.g., tap to toggle, double-tap to open setpoint control)
-- **Dedicated Control Screens** — Color picker (HSB + bezel brightness), roller shutter (UP/STOP/DOWN + bezel position), choice picker (commandOptions list), rotary control (range/dimmer)
+- **Dedicated Control Screens** — Color picker (HSB + bezel brightness), roller shutter (UP/STOP/DOWN + bezel position), [choice picker](../features/User%20Guide.md#choice-picker-command-options) (the item's command options), rotary control (range/dimmer)
 - **Watch Face Complications** — Display item values on the watch face (4 types: SHORT_TEXT, LONG_TEXT, RANGED_VALUE, MONOCHROMATIC_IMAGE)
 - **Themes** — 5 color themes (amber, blue, green, purple, red) with radial glow
 - **Voice Commands** — Natural language commands processed by openHAB's interpreter, with optional TTS read-aloud (built-in or Google WaveNet)

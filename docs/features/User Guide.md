@@ -127,9 +127,9 @@ Number:Temperature FT_Temp "Room Temp [%.1f °C]" <temperature> { unit="°C", st
 - Decimal steps (`0.5`) are sent correctly on watches set to a comma-decimal language such as German.
 - *Try it:* `controls` slot 3 (`FT_Setpoint`) and slot 4 (`FT_Temp`).
 
-### Scene picker
+### Choice picker (command options)
 
-An item with command options opens a list to pick from.
+An item with command options opens a list to pick from; picking an entry sends its value as the command. Use it for scenes, modes or any fixed set of values.
 
 <p><img src="../attachments/featuretest/ctl_choice.png" width="200" alt="Choice picker"></p>
 
@@ -138,6 +138,15 @@ String FT_Scene "Scene [%s]" <cinema> { commandDescription=""[options="Morning=M
 ```
 
 - Action **Auto**, State Display **Value**.
+- wearOH reads the **item's** command options (metadata `commandDescription`), not a sitemap. A sitemap `Selection` with `mappings=[...]` is not visible to the watch: put the same values on the item instead. For example, a sitemap line `Selection item=WB_ChargeModeSet mappings=[1="Lock", 2="Power", 3="Solar Pure", 4="Solar Plus"]` becomes:
+
+  ```java
+  Number WB_ChargeModeSet { commandDescription=""[options="1=Lock,2=Power,3=Solar Pure,4=Solar Plus"] }
+  ```
+
+  In Main UI: open the item → **Add Metadata** → **Command Options**, and enter one `value=Label` per line. Tapping the tile button then lists Lock, Power, Solar Pure and Solar Plus and sends `1` to `4`.
+- A number item that also has `min` and `max` in its state description opens the rotary control instead; remove `min` and `max` to get the picker.
+- State options alone (`stateDescription` `options`) do not open the picker: the tile, the double tap and complications all look for command options.
 - A `Switch` that has command options (e.g. `ON=On,OFF=Off`) would also open the picker. Set Action **Toggle** to toggle it directly.
 - *Try it:* `controls` slot 1 (`FT_Scene`), slot 2 (`FT_OptSwitch`, toggle).
 
