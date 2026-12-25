@@ -2,7 +2,7 @@
 type: handoff
 title: "H31 Live shutter position"
 id: H31
-status: open
+status: in-progress
 priority: P2
 area: watch
 tags: [handoff]
@@ -55,3 +55,15 @@ The toggle and rotary screens already get live updates: the activity passes [Con
 
 ## Docs to update
 - [Watch App](../features/Watch%20App.md): RollerShutter section (live position while the screen is open, no jump on UP/DOWN).
+
+## Resolution
+Branch `fix/h31-shutter-position`.
+- `RollerShutterViewModel.setLiveUpdates(active)`: collects `observeItemState` while active; the number before the first space, clamped to 0–100, sets `position`; non-numeric states (`NULL`, `UNDEF`, `NaN`) are ignored. Cancelled in `onCleared()`.
+- `RollerShutterActivity`: `ControlLiveGate` wired as in `RotaryControlActivity`.
+- UP / DOWN only set `isMoving`; no jump to 0 % / 100 %.
+- Crown: the debounce job stays active 1 s (`CROWN_QUIET_MS`) after the command; live updates are ignored while it runs.
+- STOP still re-reads the position after 500 ms.
+- Tests: 5 new cases in `RollerShutterViewModelTest` (16 in total, all pass); builds, unit tests of all modules and `:watch:lintDebug` (no errors) pass.
+- Review fixes: an unused test import; Watch App (SSE screens list), Feature Inventory and Features mention the live position.
+- Manual checks pending (owner): a real shutter or garage door moving from UP / DOWN; a position change from Main UI while the screen is open; crown turning while it moves; screen off / ambient and back.
+- Status moves to `done` when the fix is merged into `develop`.

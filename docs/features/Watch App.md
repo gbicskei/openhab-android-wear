@@ -67,7 +67,7 @@ Complication tap (`ComplicationTapActivity`): read-only complications open the d
 
 After any command, control screens call `ComplicationRefresher.requestUpdate()`.
 
-Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
+Control screens that subscribe to item SSE (RotaryControl, ToggleControl, RollerShutter) close the connection when the activity stops (side button, app switch) and when the watch enters ambient mode (Wear OS 6 keeps the activity resumed there). It reopens on start or when leaving ambient.
 
 ### RotaryControl (range / dimmer)
 
@@ -104,10 +104,10 @@ Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close 
 - Row of three 56dp icon buttons in the theme color: **Up**, **Stop**, **Down**
 - Position shown as a percentage (0 = open, 100 = closed)
 - Edge arc starts at the top and fills clockwise as the shutter closes
-- **Up**/**Down** send `UP`/`DOWN` immediately and set the displayed position to 0% / 100% right away
+- **Up**/**Down** send `UP`/`DOWN` immediately. The ring and percentage keep the last reported position and follow the live updates (no jump to 0% / 100%)
 - **Stop** sends `STOP`, then re-reads the position from the server after 500ms
-- **Bezel/crown**: one full rotation (about 1800 scroll px) = 100%. Scrolling down closes. The integer position is sent **500ms** after the last rotation
-- No live SSE updates
+- **Bezel/crown**: one full rotation (about 1800 scroll px) = 100%. Scrolling down closes. The integer position is sent **500ms** after the last rotation. Incoming positions are ignored while a crown change is pending and for 1 s after it is sent
+- **Live position**: while the screen is started and not ambient (`ControlLiveGate`, as RotaryControl), it subscribes to `observeItemState`. Numeric states (unit suffix stripped, clamped to 0–100) set the position; `NULL`, `UNDEF` and non-numeric states are ignored
 
 ### ChoicePicker (command options)
 

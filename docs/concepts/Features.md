@@ -169,7 +169,7 @@ Full-screen watch activities for single items, opened from the tile, a double ta
 |--------|-------|----------|
 | RotaryControl | Dimmer, items with min/max | Bezel: one full rotation ≈ whole range, snapped to `step` (defaults 0/100/1); sent 500ms after the last turn; live SSE |
 | ColorPicker | Color | 10 preset chips (8 hues + Warm, Cool), bezel brightness, On/Off tap; `H,S,B` sent after 400ms |
-| RollerShutter | Rollershutter | Up / Stop / Down buttons, bezel position (full rotation = 100%), sent after 500ms |
+| RollerShutter | Rollershutter | Up / Stop / Down buttons, bezel position (full rotation = 100%), sent after 500ms; the position follows live updates while the screen is open |
 | ChoicePicker | Items with command options (state options fallback) | Scrollable list, current option highlighted, tap sends and closes |
 | ToggleControl | Switch / Group from a complication | Power toggle, live SSE, closes after the tap |
 

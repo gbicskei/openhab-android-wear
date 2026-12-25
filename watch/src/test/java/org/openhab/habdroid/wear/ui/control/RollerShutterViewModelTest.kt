@@ -3,7 +3,11 @@ package org.openhab.habdroid.wear.ui.control
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -163,5 +167,78 @@ class RollerShutterViewModelTest {
 
         assertFalse(vm.state.value.isLoading)
         assertEquals(UiText.Plain("Timeout"), vm.state.value.error)
+    }
+
+    // --- Live updates ---
+
+    private fun live(initial: String = "50"): MutableSharedFlow<String> {
+        coEvery { repository.getItem("Shutter") } returns Result.success(
+            Item(name = "Shutter", type = "Rollershutter", state = initial)
+        )
+        val flow = MutableSharedFlow<String>(extraBufferCapacity = 16)
+        every { repository.observeItemState("Shutter") } returns flow
+        return flow
+    }
+
+    @Test
+    fun `live update moves position`() = runTest {
+        val flow = live()
+        val vm = createViewModel()
+        vm.setLiveUpdates(true)
+        flow.emit("80")
+        assertEquals(80f, vm.state.value.position, 0.1f)
+        flow.emit("30 %")
+        assertEquals(30f, vm.state.value.position, 0.1f)
+        flow.emit("250")
+        assertEquals(100f, vm.state.value.position, 0.1f)
+    }
+
+    @Test
+    fun `live update ignores UNDEF NULL and non numeric`() = runTest {
+        val flow = live()
+        val vm = createViewModel()
+        vm.setLiveUpdates(true)
+        flow.emit("UNDEF")
+        flow.emit("NULL")
+        flow.emit("abc")
+        assertEquals(50f, vm.state.value.position, 0.1f)
+    }
+
+    @Test
+    fun `sendUp and sendDown do not change position`() = runTest {
+        live()
+        val vm = createViewModel()
+        vm.sendUp()
+        assertEquals(50f, vm.state.value.position, 0.1f)
+        vm.sendDown()
+        assertEquals(50f, vm.state.value.position, 0.1f)
+    }
+
+    @Test
+    fun `live update during pending crown change is ignored then resumes`() = runTest {
+        val flow = live()
+        val vm = createViewModel()
+        vm.setLiveUpdates(true)
+        vm.onRotatePosition(60f)
+        val turned = vm.state.value.position
+        flow.emit("10")
+        assertEquals(turned, vm.state.value.position, 0.01f)
+        advanceTimeBy(700) // command sent, quiet period running
+        flow.emit("10")
+        assertEquals(turned, vm.state.value.position, 0.01f)
+        advanceUntilIdle()
+        flow.emit("10")
+        assertEquals(10f, vm.state.value.position, 0.1f)
+    }
+
+    @Test
+    fun `setLiveUpdates false stops collecting`() = runTest {
+        val flow = live()
+        val vm = createViewModel()
+        vm.setLiveUpdates(true)
+        vm.setLiveUpdates(false)
+        flow.emit("90")
+        assertEquals(50f, vm.state.value.position, 0.1f)
+        assertEquals(0, flow.subscriptionCount.value)
     }
 }

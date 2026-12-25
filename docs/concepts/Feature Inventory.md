@@ -80,7 +80,7 @@ See [Watch App](../features/Watch%20App.md).
 | FCM token re-registration on resume | `FcmRegistrationWorker.scheduleIfNeeded` |
 | Rotary control: bezel (40 px per step, accumulated), step snap, 500ms debounce, pattern/unit formatting, SSE | `RotaryControlActivity` / `ViewModel` |
 | Color picker: 10 presets, bezel brightness, On/Off, 400ms debounce | `ColorPickerActivity` / `ViewModel` |
-| Roller shutter: Up/Stop/Down, bezel position, 500ms debounce | `RollerShutterActivity` / `ViewModel` |
+| Roller shutter: Up/Stop/Down, bezel position, 500ms debounce, live position while open | `RollerShutterActivity` / `ViewModel` |
 | Choice picker: command options (state options fallback), closes after the send completes | `ChoicePickerActivity` / `ViewModel` |
 | Toggle control (complications), SSE, closes after the send completes | `ToggleControlActivity` |
 | Shared control styling in the theme color | `ControlScreenComponents` |
