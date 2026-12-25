@@ -1,0 +1,47 @@
+---
+type: handoff
+title: "H30 Confirmation dialog language and buttons"
+id: H30
+status: open
+priority: P2
+area: watch
+tags: [handoff]
+---
+# H30 Confirmation dialog language and buttons
+
+## Goal
+One shared confirmation dialog on the watch, with icon-only ✕ / ✓ buttons and its texts in string resources, so it fits the screen and can be translated with the rest of the app in a later package.
+
+## Context
+A tester on the openHAB community forum reported that the confirmation question is always English (No/Yes) and its text too large; they suggested icons. The dialog appears when a slot has **Confirmation** on ([Configuration Schema](../reference/Configuration%20Schema.md): `actionConfirmation`, `doubleTapConfirmation`). The same dialog exists twice as copied code (tile tap and double tap).
+
+## Evidence
+- `watch/src/main/java/org/openhab/habdroid/wear/tile/TileActionReceiver.kt` → `onCreate`, `needsConfirmation` branch (~lines 70–112): `Column` with the label (`titleMedium`), literal `"Are you sure?"` (`bodyMedium`), two `Button`s with `Text("No")` / `Text("Yes")` plus `Icons.Default.Close` / `Icons.Default.Check` at 20 dp.
+- `watch/src/main/java/org/openhab/habdroid/wear/tile/QuickActionActivity.kt` → `showConfirmation(label, onConfirm)` (~lines 330–365): the same layout and literals.
+- Wear Compose Material 3 `1.5.0` (`gradle/libs.versions.toml`, `wear-compose`) provides `IconButton`, `FilledIconButton`, `FilledTonalIconButton`.
+
+## Required changes
+1. One shared composable, e.g. `ConfirmationContent(label, onCancel, onConfirm)` in `watch/src/main/java/org/openhab/habdroid/wear/ui/components/`, used by both activities. Keep each activity's behaviour: `TileActionReceiver` runs `executeCommand(itemName)` then `finish()`; `QuickActionActivity` calls `onConfirm()`; cancel calls `finish()`. Keep `QuickActionActivity`'s opaque background.
+2. Icon-only round buttons: cancel `Icons.Default.Close` (tonal), confirm `Icons.Default.Check` (filled, primary). Each icon has a `contentDescription` (screen readers).
+3. Strings in `watch/src/main/res/values/strings.xml` (English only; translations follow in a later package): question "Are you sure?", cancel "Cancel", confirm "Confirm". Use `stringResource(...)`.
+4. Label: at most 3 lines, ellipsis, centred. Question: 1 line, ellipsis.
+
+## Acceptance criteria
+- [ ] Both confirmation paths show the same dialog from one composable.
+- [ ] ✕ and ✓ icon buttons, no button text.
+- [ ] ✕ closes without sending; ✓ sends exactly as before (no change to command logic or tile refresh).
+- [ ] No dialog string literal left in `TileActionReceiver.kt` or `QuickActionActivity.kt`.
+- [ ] `./gradlew :watch:assembleDebug :phone:assembleDebug` and `./gradlew :watch:testDebugUnitTest :phone:testDebugUnitTest` pass.
+
+## Tests
+- No unit test required (Compose UI only).
+- Manual checks (owner): tile tap with Confirmation on, double tap with Double Tap Confirmation on; ✕ sends nothing, ✓ sends once; TalkBack reads "Cancel" / "Confirm".
+
+## Out of scope
+- Other watch strings and translations (later packages).
+- The device-credential prompt for navigation buttons (`PageNavigationActivity`, system UI).
+
+## Docs to update
+- [Design System](../reference/Design%20System.md): "Confirmation dialogs" row (one composable, icon-only ✕ / ✓).
+- [User Guide](../features/User%20Guide.md): "Yes/No" in the gate opener table and in "Confirm before toggling" → ✕ / ✓.
+- [Configuration Schema](../reference/Configuration%20Schema.md): "Yes/No dialog" for `actionConfirmation` and `doubleTapConfirmation` → "confirmation dialog".

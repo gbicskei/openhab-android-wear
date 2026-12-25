@@ -13,6 +13,7 @@ Self-contained work packages. Each handoff came out of the 1.9.10 code audit (se
 |----|-------|----------|--------|-------|
 | [H20 Verify remote push registration](H20%20Verify%20remote%20push%20registration.md) | Is `/mobileaudio/*` reachable via the cloud? | P2 | open | Waiting for the user's curl output |
 | [H27 Multiple tiles](H27%20Multiple%20tiles.md) | Several wearOH tiles, one per page | P3 | open | Needs decision (A recommended) |
+| [H30 Confirmation dialog language and buttons](H30%20Confirmation%20dialog%20language%20and%20buttons.md) | One dialog, icon-only ✕ / ✓, texts in resources | P2 | open | Forum feedback |
 
 ## Follow-ups
 
