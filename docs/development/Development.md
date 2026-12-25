@@ -239,6 +239,22 @@ GOOGLE_TRANSLATE_API_KEY=<key> ./scripts/translate-strings.py --module watch --l
 - Commit the generated `values-*/strings.xml` and `translation-source.json` per module.
 - The JSON file sits in the module folder, not in `res/values/`: the Android resource merger rejects non-XML files there.
 
+## Contributing
+
+- **One branch per change.** Code and docs for a change go on the same branch, which targets `develop` through a pull request ([CI: release flow](CI.md#release-flow)). Never commit to `master`.
+- **Read first.** Read the code a change touches before editing it; stay in scope and list anything else you find in the pull request.
+- **Build and test before the pull request:**
+  ```bash
+  ./gradlew :watch:assembleDebug :phone:assembleDebug :watch:assembleRelease :phone:assembleRelease
+  ./gradlew :watch:testDebugUnitTest :phone:testDebugUnitTest :shared:testDebugUnitTest
+  ./gradlew :watch:lintDebug :phone:lintDebug
+  ```
+  Add or extend unit tests for the behaviour you change ([Tests](#tests)). CI builds the debug apps, runs the unit tests and lint, but not the release build.
+- **Device testing.** List the manual checks a change needs in the pull request; they run on the internal-track build.
+- **Secrets.** Never read, print or commit `keystore.properties`, `local.properties`, `play-service-account.json` or `*.jks`.
+- **Versions.** Don't edit the version codes (CI bumps them). Change `appVersionName` and `releaseNotes` in `gradle.properties` only in a release pull request.
+- **Docs.** A change updates the pages that describe the behaviour it changes (features, reference, concepts) and the [Feature Inventory](../concepts/Feature%20Inventory.md); new texts go into `strings.xml` and are translated with the [translation script](#translations).
+
 ## Tech Stack Versions
 
 From `gradle/libs.versions.toml` and module build files (current release 1.10.2).

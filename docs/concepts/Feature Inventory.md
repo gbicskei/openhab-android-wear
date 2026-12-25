@@ -2,7 +2,7 @@
 type: concept
 title: Feature Inventory
 tags: [concept, index]
-source: watch/, phone/, shared/ (1.9.10 plus fix/handoff-fixes)
+source: watch/, phone/, shared/
 depends_on:
   - "concepts/Connection.md"
   - "development/Version Sync.md"
@@ -194,14 +194,16 @@ See [Phone Companion](../features/Phone%20Companion.md), [Connection](Connection
 
 ## Inactive Code
 
-None known. The unreachable code listed by the 1.9.10 audit was removed (H16) or wired in (assistant status: H22, watch-app-installed detection: H23) on `fix/handoff-fixes`.
+None known. The unreachable code listed by the 1.9.10 audit was removed or wired in (assistant status, watch-app-installed detection) in 1.10.0.
 
 ## Known Issues
 
-Open after the follow-ups (`fix/followups`). Follow-ups are listed in the [Handoff Index](../handoffs/Handoff%20Index.md#follow-ups).
+Open issues and limitations.
 
 | Issue | Where |
 |-------|-------|
-| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) (H26 D; send a phone log with `IconPicker`/`IconifyIcons` lines) | `IconPickerDialog`, `IconifyIcons` |
-| Debug mode stays on until turned off; it publishes the debug log every 2s (H25 B6b, deferred until approved) | `AppLog`, `DebugLogWriter` |
-| Remote FCM registration through myopenHAB unverified ([H20](../handoffs/H20%20Verify%20remote%20push%20registration.md)) | `FcmConfigWorker`, `FcmRegistrationWorker` |
+| Phone icon picker: root cause of blank icons after a few searches not confirmed (placeholder, logging and batch fetch are in) (a phone log with `IconPicker`/`IconifyIcons` lines helps) | `IconPickerDialog`, `IconifyIcons` |
+| Debug mode stays on until turned off; it publishes the debug log every 2s (an automatic switch-off is not decided yet) | `AppLog`, `DebugLogWriter` |
+| Remote FCM registration through myopenHAB unverified (whether `/mobileaudio/*` is reachable through the cloud relay) | `FcmConfigWorker`, `FcmRegistrationWorker` |
+| One wearOH tile only; several tiles (one per page) are requested but not built | `OpenHabTileService` |
+| The phone keeps its settings DataItem after the watch applied it: the watch uses it as a restore source when it has none of its own | `WatchSettingsDataItemClient` |
