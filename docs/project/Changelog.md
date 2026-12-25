@@ -8,19 +8,52 @@ source: CHANGELOG.md
 
 ## [Unreleased]
 
+---
+
+## [1.11.0] — 2026-12-25
+
+### Summary
+
+Translations, a shared language setting and the fixes from the first community test reports.
+
+### Added
+
+- Watch and phone apps in 40 languages (machine translations). Both follow the device language by default.
+- Language setting: "Device language", English or one of the 40 translations, shared by phone and watch. On the phone it is on the Home screen and works without a watch.
+- Launch screen with the app icon when the watch app starts (Google Play Wear OS quality requirement).
+
+### Changed
+
+- The confirmation before an action uses one dialog with icon-only cancel / confirm buttons; its question follows the app language.
+
+### Fixed
+
+- The shutter control screen now shows the live position while it is open; UP / DOWN no longer jump the ring to 0 % / 100 %.
+- With a local and a cloud server, the watch now switches server when the network changes and retries a request once against the other server if it could not reach the first one.
+
+---
+
+## [1.10.3] — 2026-12-22
+
+### Summary
+
+Maintenance release with no changes to app behavior. Verifies the new automated release pipeline (CI, version bump, internal upload).
+
+### Changed
+
+- CI: GitHub Actions updated to Node 24 versions (`checkout` v7, `setup-java` v6, `upload-artifact` v7, `setup-python` v7).
+- CI: lint is now blocking. The watch manifest suppresses lint's `ProtectedPermissions` error for `WRITE_SECURE_SETTINGS`, which is granted via adb on purpose.
+
+---
+
+## [1.10.2] — 2026-12-21
+
 ### Fixed
 
 - Tile buttons were all pushed to the right edge on watches using a right-to-left layout direction. The phone's tile preview no longer mirrors on right-to-left phones.
 
 ---
 
-## [1.10.3] — 2026-12-22
-### Summary
-Maintenance release with no changes to app behavior. Verifies the new automated release pipeline (CI, version bump, internal upload).
-### Changed
-- CI: GitHub Actions updated to Node 24 versions (`checkout` v7, `setup-java` v6, `upload-artifact` v7, `setup-python` v7).
-- CI: lint is now blocking. The watch manifest suppresses lint's `ProtectedPermissions` error for `WRITE_SECURE_SETTINGS`, which is granted via adb on purpose.
----
 ## [1.9.10] — 2026-09-02
 
 ### Summary
