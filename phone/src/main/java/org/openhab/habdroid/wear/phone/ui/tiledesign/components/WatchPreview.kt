@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign.components
 
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -291,7 +293,7 @@ fun WatchPreview(
                     .data("file:///android_asset/app_logo_gray.svg")
                     .decoderFactory(SvgDecoder.Factory())
                     .build(),
-                contentDescription = "openHAB",
+                contentDescription = stringResource(R.string.openhab),
                 modifier = Modifier.size(width = logoWidth, height = logoHeight)
             )
         }
@@ -315,14 +317,14 @@ fun WatchPreview(
                             .data("file:///android_asset/ic_mic.svg")
                             .decoderFactory(SvgDecoder.Factory())
                             .build(),
-                        contentDescription = "Voice",
+                        contentDescription = stringResource(R.string.preview_voice),
                         modifier = Modifier.size((13f * scale).dp),
                         colorFilter = ColorFilter.tint(Color.White)
                     )
                 } else {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         modifier = Modifier.size((13f * scale).dp),
                         tint = Color.White
                     )
@@ -448,7 +450,7 @@ private fun TileSlotButton(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add item to slot $position",
+                    contentDescription = stringResource(R.string.preview_add_item, position),
                     tint = Color.White.copy(alpha = 0.5f),
                     modifier = Modifier.size(slotSize * 0.4f)
                 )

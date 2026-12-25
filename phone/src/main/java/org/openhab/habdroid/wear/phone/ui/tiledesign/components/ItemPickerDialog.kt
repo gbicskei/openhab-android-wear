@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign.components
 
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,9 +87,9 @@ fun ItemPickerDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Assign to Slot", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.picker_title), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                 }
             }
 
@@ -95,12 +98,12 @@ fun ItemPickerDialog(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text("Item") }
+                    text = { Text(stringResource(R.string.picker_tab_item), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Navigate") }
+                    text = { Text(stringResource(R.string.picker_tab_navigate), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
             }
 
@@ -159,12 +162,12 @@ private fun ItemList(
                     onSearch = {},
                     expanded = false,
                     onExpandedChange = {},
-                    placeholder = { Text("Search items...") },
+                    placeholder = { Text(stringResource(R.string.picker_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear))
                             }
                         }
                     }
@@ -184,19 +187,19 @@ private fun ItemList(
         ) {
             Icon(
                 Icons.Default.FilterList,
-                contentDescription = "Filter",
+                contentDescription = stringResource(R.string.picker_filter),
                 modifier = Modifier.size(20.dp).align(Alignment.CenterVertically),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             AssistChip(
                 onClick = { selectedTypeFilter = null },
-                label = { Text("All") },
+                label = { Text(stringResource(R.string.picker_filter_all), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 enabled = selectedTypeFilter != null
             )
             typeFilters.take(4).forEach { type ->
                 AssistChip(
                     onClick = { selectedTypeFilter = if (selectedTypeFilter == type) null else type },
-                    label = { Text(type) },
+                    label = { Text(type, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     enabled = selectedTypeFilter != type
                 )
             }
@@ -205,7 +208,7 @@ private fun ItemList(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            "${filteredItems.size} items",
+            pluralStringResource(R.plurals.picker_item_count, filteredItems.size, filteredItems.size),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -265,12 +268,12 @@ private fun PageNavigationList(
                     Text(pageName.replaceFirstChar { it.uppercase() })
                 },
                 supportingContent = {
-                    Text("Navigate to this page on tap")
+                    Text(stringResource(R.string.picker_navigate_hint))
                 },
                 trailingContent = {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Navigate to group",
+                        contentDescription = stringResource(R.string.picker_navigate_icon),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },

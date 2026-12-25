@@ -29,3 +29,6 @@ play-service-account.json
 
 # Kotlin compiler session data
 .kotlin/
+
+# Python bytecode (scripts/)
+__pycache__/

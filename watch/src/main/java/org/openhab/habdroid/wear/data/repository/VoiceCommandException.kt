@@ -1,7 +1,12 @@
 package org.openhab.habdroid.wear.data.repository
 
+import org.openhab.habdroid.wear.util.UiText
+
 /**
- * Exception thrown when the openHAB voice interpreter returns an error response.
- * The [message] contains a user-friendly error description parsed from the server response.
+ * A voice command the server rejected. [message] is English (logs); [uiText] is what the user sees:
+ * the server's own message as is, or a translated text for the HTTP status.
  */
-class VoiceCommandException(override val message: String) : Exception(message)
+class VoiceCommandException(
+    override val message: String,
+    val uiText: UiText = UiText.Plain(message)
+) : Exception(message)

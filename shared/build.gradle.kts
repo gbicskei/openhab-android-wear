@@ -25,4 +25,5 @@ android {
 dependencies {
     implementation(libs.kotlinx.serialization.json)
     api(libs.play.services.wearable)
+    testImplementation(libs.junit)
 }

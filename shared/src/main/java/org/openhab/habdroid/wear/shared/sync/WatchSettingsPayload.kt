@@ -1,6 +1,7 @@
 package org.openhab.habdroid.wear.shared.sync
 
 import kotlinx.serialization.Serializable
+import org.openhab.habdroid.wear.shared.SupportedLanguages
 
 /**
  * Unified DataItem payload for all watch settings + status, shared bidirectionally.
@@ -41,6 +42,8 @@ data class WatchSettingsPayload(
 
     // Appearance
     val theme: String = "",
+    /** BCP-47 tag of a [SupportedLanguages] entry; empty = system language. */
+    val appLanguage: String = "",
 
     // Debug
     val debugMode: Boolean = false,
@@ -78,6 +81,7 @@ data class WatchSettingsPayload(
         "chimeSound" to chimeSound,
         "minReadAloudPriority" to minReadAloudPriority,
         "theme" to theme,
+        "appLanguage" to appLanguage,
         "debugMode" to debugMode.toString()
     )
 
@@ -107,6 +111,7 @@ data class WatchSettingsPayload(
         const val DEFAULT_SERVER_TTS_VOICE = "en-US-Wavenet-D"
 
         const val KEY_THEME = "theme"
+        const val KEY_APP_LANGUAGE = "appLanguage"
         const val KEY_DEBUG_MODE = "debugMode"
         const val KEY_CONFIG_TIMESTAMP = "configTimestamp"
         const val KEY_SCREEN_WIDTH_DP = "screenWidthDp"
@@ -148,6 +153,7 @@ data class WatchSettingsPayload(
                 chimeSound = config["chimeSound"] ?: "default",
                 minReadAloudPriority = config["minReadAloudPriority"] ?: "normal",
                 theme = config["theme"] ?: "",
+                appLanguage = SupportedLanguages.normalize(config["appLanguage"]),
                 debugMode = config["debugMode"]?.toBooleanStrictOrNull() ?: false
             )
 
@@ -168,6 +174,7 @@ data class WatchSettingsPayload(
                 chimeSound = dataMap.getString(KEY_CHIME_SOUND, "default") ?: "default",
                 minReadAloudPriority = dataMap.getString(KEY_MIN_READ_ALOUD_PRIORITY, "normal") ?: "normal",
                 theme = dataMap.getString(KEY_THEME, "") ?: "",
+                appLanguage = SupportedLanguages.normalize(dataMap.getString(KEY_APP_LANGUAGE, "")),
                 debugMode = dataMap.getBoolean(KEY_DEBUG_MODE, false),
                 configTimestamp = dataMap.getString(KEY_CONFIG_TIMESTAMP, "") ?: "",
                 screenWidthDp = dataMap.getInt(KEY_SCREEN_WIDTH_DP, 0),
@@ -194,6 +201,7 @@ data class WatchSettingsPayload(
         dataMap.putString(KEY_CHIME_SOUND, chimeSound)
         dataMap.putString(KEY_MIN_READ_ALOUD_PRIORITY, minReadAloudPriority)
         dataMap.putString(KEY_THEME, theme)
+        dataMap.putString(KEY_APP_LANGUAGE, appLanguage)
         dataMap.putBoolean(KEY_DEBUG_MODE, debugMode)
         dataMap.putString(KEY_CONFIG_TIMESTAMP, configTimestamp)
         dataMap.putInt(KEY_SCREEN_WIDTH_DP, screenWidthDp)
@@ -220,5 +228,6 @@ data class WatchSettingsPayload(
         chimeSound == other.chimeSound &&
         minReadAloudPriority == other.minReadAloudPriority &&
         theme == other.theme &&
+        appLanguage == other.appLanguage &&
         debugMode == other.debugMode
 }

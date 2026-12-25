@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.uiText
 
 data class RollerShutterState(
     val itemName: String = "",
@@ -20,7 +23,7 @@ data class RollerShutterState(
     val isMoving: Boolean = false,
     val themeColor: Long = ControlStyle.DEFAULT_THEME_COLOR,
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: UiText? = null
 ) {
     /** Display text for position */
     val positionDisplay: String
@@ -73,7 +76,7 @@ class RollerShutterViewModel @Inject constructor(
                 .onFailure { error ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = error.localizedMessage ?: "Failed to load item"
+                        error = error.uiText(R.string.control_load_failed)
                     )
                 }
         }

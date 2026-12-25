@@ -1,5 +1,6 @@
 package org.openhab.habdroid.wear.sync
 
+import org.openhab.habdroid.wear.util.AppLanguage
 import org.openhab.habdroid.wear.util.AppLog
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.google.android.gms.wearable.DataEvent
@@ -25,6 +26,7 @@ import org.openhab.habdroid.wear.shared.sync.WatchSettingsPayload
 import org.openhab.habdroid.wear.tile.OpenHabTileService
 import androidx.wear.tiles.TileService
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
 
 /**
  * Listens for:
@@ -112,6 +114,7 @@ class WearDataLayerListenerService : WearableListenerService() {
                         themeStore.setTheme(theme)
                     }
 
+                    AppLanguage.apply(this@WearDataLayerListenerService, incoming.appLanguage)
                     AppLog.debugMode = incoming.debugMode
                     credentialStore.setDebugMode(incoming.debugMode)
                     watchSettingsDataStore.applySettingsFromPhone(incoming)
@@ -227,7 +230,7 @@ class WearDataLayerListenerService : WearableListenerService() {
                     val apiKey = voicePreferenceStore.serverTtsApiKey.first()
                     val voice = voicePreferenceStore.serverTtsVoice.first()
                     serverTtsPlayer.setApiKey(apiKey)
-                    serverTtsPlayer.speakFromServer("This is a voice test.", voice = voice)
+                    serverTtsPlayer.speakFromServer(getString(R.string.settings_voice_test_phrase), voice = voice)
                 } else {
                     val rate = voicePreferenceStore.ttsSpeechRate.first()
                     val pitch = voicePreferenceStore.ttsPitch.first()
@@ -235,7 +238,7 @@ class WearDataLayerListenerService : WearableListenerService() {
                     kotlinx.coroutines.delay(800)
                     tts.setSpeechRate(rate)
                     tts.setPitch(pitch)
-                    tts.speak("This is a voice test.", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "test")
+                    tts.speak(getString(R.string.settings_voice_test_phrase), android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "test")
                     kotlinx.coroutines.delay(3000)
                     tts.shutdown()
                 }

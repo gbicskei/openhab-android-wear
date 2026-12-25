@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import org.openhab.habdroid.wear.phone.R
+import org.openhab.habdroid.wear.phone.util.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,7 +27,7 @@ class CanSendToWatchTest {
     fun noStoredUrlAndNoTest_isBlockedWithServerReason() {
         val state = ready.copy(hasStoredServerUrl = false)
         assertFalse(state.canSendToWatch)
-        assertEquals("Configure the server", state.sendToWatchBlockedReason)
+        assertEquals(UiText.res(R.string.send_blocked_configure_server), state.sendToWatchBlockedReason)
     }
 
     @Test
@@ -38,21 +40,21 @@ class CanSendToWatchTest {
     fun noWatch_isBlockedWithWatchReason() {
         val state = ready.copy(watchStatus = WatchStatus.NotFound)
         assertFalse(state.canSendToWatch)
-        assertEquals("Connect a watch", state.sendToWatchBlockedReason)
+        assertEquals(UiText.res(R.string.send_blocked_connect_watch), state.sendToWatchBlockedReason)
     }
 
     @Test
     fun appNotInstalled_isBlocked() {
         val state = ready.copy(watchStatus = WatchStatus.AppNotInstalled)
         assertFalse(state.canSendToWatch)
-        assertEquals("Install wearOH on the watch", state.sendToWatchBlockedReason)
+        assertEquals(UiText.res(R.string.send_blocked_install_watch), state.sendToWatchBlockedReason)
     }
 
     @Test
     fun versionMismatch_isBlockedWithUpdateReason() {
         val state = ready.copy(watchVersionMismatch = true)
         assertFalse(state.canSendToWatch)
-        assertEquals("Update the watch app", state.sendToWatchBlockedReason)
+        assertEquals(UiText.res(R.string.send_blocked_update_watch), state.sendToWatchBlockedReason)
     }
 
     @Test

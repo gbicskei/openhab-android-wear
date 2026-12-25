@@ -123,7 +123,7 @@ class NotificationHandler @Inject constructor(
      * Plays optional chime before the audio, then restores ringer mode.
      */
     private suspend fun playAudioWithUnmute(audioUrl: String) {
-        AudioPlaybackService.start(context, "Playing audio")
+        AudioPlaybackService.start(context, context.getString(R.string.audio_playing))
         showSpeakDisplay("openHAB", audioUrl)
 
         val originalRingerMode = audioManager.ringerMode
@@ -329,10 +329,10 @@ class NotificationHandler @Inject constructor(
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "openHAB Notifications",
+            context.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Push notifications from openHAB Cloud"
+            description = context.getString(R.string.notification_channel_description)
             enableVibration(true)
         }
         notificationManager.createNotificationChannel(channel)

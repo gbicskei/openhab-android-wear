@@ -1,5 +1,9 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign.components
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.text.style.TextOverflow
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,7 +122,7 @@ fun TileConfigSheet(
             // ── Header ──
             Column(modifier = Modifier.padding(bottom = 4.dp)) {
                 Text(
-                    text = "Slot ${slot.position}",
+                    text = stringResource(R.string.slot_title, slot.position),
                     style = MaterialTheme.typography.headlineSmall
                 )
                 if (slot.item != null) {
@@ -157,12 +161,12 @@ fun TileConfigSheet(
             }
 
             // ── Appearance Section ──
-            SectionCard(title = "Appearance") {
+            SectionCard(title = stringResource(R.string.slot_appearance)) {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Label") },
-                    placeholder = { Text(slot.item ?: "Display name") },
+                    label = { Text(stringResource(R.string.slot_label)) },
+                    placeholder = { Text(slot.item ?: stringResource(R.string.slot_label_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -172,29 +176,29 @@ fun TileConfigSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Show label", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.slot_show_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Switch(checked = showLabel, onCheckedChange = { showLabel = it })
                 }
 
                 OutlinedTextField(
                     value = icon,
                     onValueChange = { icon = it },
-                    label = { Text("Icon") },
-                    placeholder = { Text("Tap to choose") },
+                    label = { Text(stringResource(R.string.slot_icon)) },
+                    placeholder = { Text(stringResource(R.string.slot_icon_hint)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { showIconPicker = true },
                     trailingIcon = {
                         IconButton(onClick = { showIconPicker = true }) {
-                            Icon(Icons.Default.Search, contentDescription = "Browse icons")
+                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.slot_browse_icons))
                         }
                     }
                 )
 
                 if (action !is SlotAction.Navigate) {
                     Text(
-                        text = "State Display",
+                        text = stringResource(R.string.slot_state_display),
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -203,23 +207,23 @@ fun TileConfigSheet(
                             selected = stateDisplay == StateDisplay.COLOR,
                             onClick = { stateDisplay = StateDisplay.COLOR },
                             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3)
-                        ) { Text("Color") }
+                        ) { Text(stringResource(R.string.slot_state_color), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         SegmentedButton(
                             selected = stateDisplay == StateDisplay.VALUE,
                             onClick = { stateDisplay = StateDisplay.VALUE },
                             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3)
-                        ) { Text("Value") }
+                        ) { Text(stringResource(R.string.slot_state_value), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         SegmentedButton(
                             selected = stateDisplay == StateDisplay.NONE,
                             onClick = { stateDisplay = StateDisplay.NONE },
                             shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3)
-                        ) { Text("None") }
+                        ) { Text(stringResource(R.string.slot_state_none), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }
 
             // ── Action Section ──
-            SectionCard(title = "Action") {
+            SectionCard(title = stringResource(R.string.slot_action)) {
                 ActionDropdown(
                     action = action,
                     showToggle = primaryIsToggleable,
@@ -230,9 +234,9 @@ fun TileConfigSheet(
                     OutlinedTextField(
                         value = actionCommand,
                         onValueChange = { actionCommand = it },
-                        label = { Text("Command") },
-                        placeholder = { Text("ON") },
-                        supportingText = { Text("Fixed command sent on tap") },
+                        label = { Text(stringResource(R.string.slot_command)) },
+                        placeholder = { Text(stringResource(R.string.slot_command_example)) },
+                        supportingText = { Text(stringResource(R.string.slot_command_help)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -247,8 +251,8 @@ fun TileConfigSheet(
                 }
 
                 ListItem(
-                    headlineContent = { Text("Confirmation") },
-                    supportingContent = { Text("Ask before executing") },
+                    headlineContent = { Text(stringResource(R.string.slot_confirmation)) },
+                    supportingContent = { Text(stringResource(R.string.slot_confirmation_help)) },
                     trailingContent = {
                         Switch(checked = actionConfirmation, onCheckedChange = { actionConfirmation = it })
                     },
@@ -257,8 +261,8 @@ fun TileConfigSheet(
 
                 if (action is SlotAction.Navigate) {
                     ListItem(
-                        headlineContent = { Text("Aggregate State") },
-                        supportingContent = { Text("Active if any target page item is on") },
+                        headlineContent = { Text(stringResource(R.string.slot_aggregate)) },
+                        supportingContent = { Text(stringResource(R.string.slot_aggregate_help)) },
                         trailingContent = {
                             Switch(checked = aggregateState, onCheckedChange = { aggregateState = it })
                         },
@@ -269,22 +273,22 @@ fun TileConfigSheet(
 
             // ── Advanced Section (item overrides + invert) ──
             if (action !is SlotAction.Navigate) {
-                SectionCard(title = "Advanced") {
+                SectionCard(title = stringResource(R.string.slot_advanced)) {
                     // Action Item
                     var showActionItemPicker by remember { mutableStateOf(false) }
                     ListItem(
-                        headlineContent = { Text("Action Item") },
+                        headlineContent = { Text(stringResource(R.string.slot_action_item)) },
                         supportingContent = {
-                            Text(actionItem.ifBlank { "Same as primary" })
+                            Text(actionItem.ifBlank { stringResource(R.string.slot_same_as_primary) })
                         },
                         trailingContent = {
                             if (actionItem.isNotBlank()) {
                                 IconButton(onClick = { actionItem = "" }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Clear")
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.clear))
                                 }
                             } else {
                                 IconButton(onClick = { showActionItemPicker = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Pick")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.pick))
                                 }
                             }
                         },
@@ -308,18 +312,18 @@ fun TileConfigSheet(
                     // State Item
                     var showStateItemPicker by remember { mutableStateOf(false) }
                     ListItem(
-                        headlineContent = { Text("State Item") },
+                        headlineContent = { Text(stringResource(R.string.slot_state_item)) },
                         supportingContent = {
-                            Text(stateItem.ifBlank { "Same as primary" })
+                            Text(stateItem.ifBlank { stringResource(R.string.slot_same_as_primary) })
                         },
                         trailingContent = {
                             if (stateItem.isNotBlank()) {
                                 IconButton(onClick = { stateItem = "" }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Clear")
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.clear))
                                 }
                             } else {
                                 IconButton(onClick = { showStateItemPicker = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Pick")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.pick))
                                 }
                             }
                         },
@@ -342,8 +346,8 @@ fun TileConfigSheet(
 
                     // Invert State
                     ListItem(
-                        headlineContent = { Text("Invert State") },
-                        supportingContent = { Text("Flip active/inactive display") },
+                        headlineContent = { Text(stringResource(R.string.slot_invert)) },
+                        supportingContent = { Text(stringResource(R.string.slot_invert_help)) },
                         trailingContent = {
                             Switch(checked = invertState, onCheckedChange = { invertState = it })
                         },
@@ -356,16 +360,16 @@ fun TileConfigSheet(
             if (action !is SlotAction.Navigate) {
                 val supportsComplement = primaryItemType in listOf("Dimmer", "Color", "Rollershutter")
 
-                SectionCard(title = "Double Tap") {
+                SectionCard(title = stringResource(R.string.slot_double_tap)) {
                     // Complement action toggle
                     if (supportsComplement && doubleTapItem.isBlank()) {
                         ListItem(
-                            headlineContent = { Text("Complement Action") },
+                            headlineContent = { Text(stringResource(R.string.slot_complement)) },
                             supportingContent = {
                                 Text(
                                     when (action) {
-                                        is SlotAction.Toggle -> "Double-tap opens control"
-                                        else -> "Double-tap toggles ON/OFF"
+                                        is SlotAction.Toggle -> stringResource(R.string.slot_complement_opens)
+                                        else -> stringResource(R.string.slot_complement_toggles)
                                     }
                                 )
                             },
@@ -379,18 +383,18 @@ fun TileConfigSheet(
                     // Double-tap item picker
                     var showDoubleTapItemPicker by remember { mutableStateOf(false) }
                     ListItem(
-                        headlineContent = { Text("Double Tap Item") },
+                        headlineContent = { Text(stringResource(R.string.slot_double_tap_item)) },
                         supportingContent = {
-                            Text(doubleTapItem.ifBlank { "None (use complement or disable)" })
+                            Text(doubleTapItem.ifBlank { stringResource(R.string.slot_double_tap_none) })
                         },
                         trailingContent = {
                             if (doubleTapItem.isNotBlank()) {
                                 IconButton(onClick = { doubleTapItem = "" }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Clear")
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.clear))
                                 }
                             } else {
                                 IconButton(onClick = { showDoubleTapItemPicker = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Pick")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.pick))
                                 }
                             }
                         },
@@ -426,16 +430,16 @@ fun TileConfigSheet(
                             OutlinedTextField(
                                 value = doubleTapCommand,
                                 onValueChange = { doubleTapCommand = it },
-                                label = { Text("Double Tap Command") },
-                                placeholder = { Text("ON") },
+                                label = { Text(stringResource(R.string.slot_double_tap_command)) },
+                                placeholder = { Text(stringResource(R.string.slot_command_example)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
 
                         ListItem(
-                            headlineContent = { Text("Confirmation") },
-                            supportingContent = { Text("Ask before double-tap action") },
+                            headlineContent = { Text(stringResource(R.string.slot_confirmation)) },
+                            supportingContent = { Text(stringResource(R.string.slot_confirmation_help)) },
                             trailingContent = {
                                 Switch(
                                     checked = doubleTapConfirmation,
@@ -446,7 +450,7 @@ fun TileConfigSheet(
                         )
 
                         Text(
-                            text = "State Display",
+                            text = stringResource(R.string.slot_state_display),
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(top = 4.dp)
                         )
@@ -465,7 +469,7 @@ fun TileConfigSheet(
                                         count = availableDblOptions.size
                                     )
                                 ) {
-                                    Text(option.name.lowercase().replaceFirstChar { it.uppercase() })
+                                    Text(stringResource(stateDisplayLabelRes(option)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -487,7 +491,7 @@ fun TileConfigSheet(
                     )
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null)
-                    Text("Remove", modifier = Modifier.padding(start = 4.dp))
+                    Text(stringResource(R.string.slot_remove), modifier = Modifier.padding(start = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -520,7 +524,7 @@ fun TileConfigSheet(
                             )
                         )
                     }
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -540,6 +544,13 @@ fun TileConfigSheet(
             onDismiss = { showIconPicker = false }
         )
     }
+}
+
+@StringRes
+private fun stateDisplayLabelRes(option: StateDisplay): Int = when (option) {
+    StateDisplay.COLOR -> R.string.slot_state_color
+    StateDisplay.VALUE -> R.string.slot_state_value
+    StateDisplay.NONE -> R.string.slot_state_none
 }
 
 // ─── Section Card ───
@@ -583,10 +594,10 @@ private fun ActionDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val actionLabel = when (action) {
-        is SlotAction.Auto -> "Auto (detect from item)"
-        is SlotAction.Toggle -> "Toggle"
-        is SlotAction.Command -> "Fixed Command"
-        is SlotAction.Navigate -> "Navigate to Page"
+        is SlotAction.Auto -> stringResource(R.string.action_auto)
+        is SlotAction.Toggle -> stringResource(R.string.action_toggle)
+        is SlotAction.Command -> stringResource(R.string.action_fixed_command)
+        is SlotAction.Navigate -> stringResource(R.string.action_navigate)
     }
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
@@ -594,7 +605,7 @@ private fun ActionDropdown(
             value = actionLabel,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Type") },
+            label = { Text(stringResource(R.string.action_type)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -602,21 +613,21 @@ private fun ActionDropdown(
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Auto (detect from item)") },
+                text = { Text(stringResource(R.string.action_auto), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 onClick = { onActionChange(SlotAction.Auto); expanded = false }
             )
             if (showToggle) {
                 DropdownMenuItem(
-                    text = { Text("Toggle") },
+                    text = { Text(stringResource(R.string.action_toggle), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = { onActionChange(SlotAction.Toggle); expanded = false }
                 )
             }
             DropdownMenuItem(
-                text = { Text("Fixed Command") },
+                text = { Text(stringResource(R.string.action_fixed_command), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 onClick = { onActionChange(SlotAction.Command); expanded = false }
             )
             DropdownMenuItem(
-                text = { Text("Navigate to Page") },
+                text = { Text(stringResource(R.string.action_navigate), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 onClick = { onActionChange(SlotAction.Navigate("main")); expanded = false }
             )
         }
@@ -637,7 +648,7 @@ private fun PageTargetDropdown(
             value = targetPage,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Target Page") },
+            label = { Text(stringResource(R.string.slot_target_page)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -663,10 +674,10 @@ private fun DoubleTapActionDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val actionLabel = when (action) {
-        null -> "Auto (detect from item)"
-        is SlotAction.Toggle -> "Toggle"
-        is SlotAction.Command -> "Fixed Command"
-        else -> "Auto"
+        null -> stringResource(R.string.action_auto)
+        is SlotAction.Toggle -> stringResource(R.string.action_toggle)
+        is SlotAction.Command -> stringResource(R.string.action_fixed_command)
+        else -> stringResource(R.string.action_auto_short)
     }
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
@@ -674,7 +685,7 @@ private fun DoubleTapActionDropdown(
             value = actionLabel,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Action") },
+            label = { Text(stringResource(R.string.slot_action)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -682,17 +693,17 @@ private fun DoubleTapActionDropdown(
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Auto (detect from item)") },
+                text = { Text(stringResource(R.string.action_auto), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 onClick = { onActionChange(null); expanded = false }
             )
             if (showToggle) {
                 DropdownMenuItem(
-                    text = { Text("Toggle") },
+                    text = { Text(stringResource(R.string.action_toggle), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = { onActionChange(SlotAction.Toggle); expanded = false }
                 )
             }
             DropdownMenuItem(
-                text = { Text("Fixed Command") },
+                text = { Text(stringResource(R.string.action_fixed_command), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 onClick = { onActionChange(SlotAction.Command); expanded = false }
             )
         }

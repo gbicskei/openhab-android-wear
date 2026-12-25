@@ -170,7 +170,7 @@ All non-secret settings plus watch status live in one DataItem at `/openhab/watc
 |-------|--------|--------|
 | Voice | `voiceCommandsEnabled` (true), `readAloudEnabled` (false), `useServerTts` (false), `serverTtsVoice` ("en-US-Wavenet-D"), `speechRate` (1.0), `pitch` (1.0) | phone and watch |
 | Notifications | `notificationsEnabled` (true), `notificationReadAloudEnabled` (false), `chimeEnabled` (true), `chimeSound` ("default"), `minReadAloudPriority` ("normal") | phone and watch |
-| Appearance / debug | `theme` (""), `debugMode` (false) | phone and watch |
+| Appearance / debug | `theme` (""), `appLanguage` ("" = system language, otherwise a BCP-47 tag from `SupportedLanguages`; unknown tags read as ""), `debugMode` (false) | phone and watch |
 | Status | `configTimestamp` (holds the loaded `configVersion`), `screenWidthDp`, `appVersion`, `appVersionCode`, `hasSpeaker` | watch only |
 
 - **Phone writes** (`WatchSettingsDataItemClient.writeSettings()`): reads the watch's item, copies the watch-owned status fields into the new payload, writes with `setUrgent()`.

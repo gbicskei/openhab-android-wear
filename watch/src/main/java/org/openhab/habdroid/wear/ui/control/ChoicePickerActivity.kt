@@ -34,6 +34,9 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import dagger.hilt.android.AndroidEntryPoint
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
+import androidx.compose.ui.res.stringResource
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.asString
 
 /**
  * Choice picker activity for items with commandOptions or stateOptions.
@@ -69,7 +72,7 @@ fun ChoicePickerScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Loading...", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurface)
             }
         }
 
@@ -79,7 +82,7 @@ fun ChoicePickerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Error: ${state.error}",
+                    text = stringResource(R.string.control_error, state.error?.asString().orEmpty()),
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(16.dp)
@@ -116,7 +119,7 @@ fun ChoicePickerScreen(
                     if (state.error != null) {
                         item {
                             Text(
-                                text = "Error: ${state.error}",
+                                text = stringResource(R.string.control_error, state.error?.asString().orEmpty()),
                                 color = MaterialTheme.colorScheme.error,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 16.dp)

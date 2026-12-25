@@ -23,6 +23,8 @@ import org.openhab.habdroid.wear.data.model.Item
 import org.openhab.habdroid.wear.data.model.StateDescription
 import org.openhab.habdroid.wear.data.model.StateOption
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChoicePickerViewModelTest {
@@ -131,7 +133,7 @@ class ChoicePickerViewModelTest {
         val vm = createViewModel()
 
         assertEquals(0, vm.state.value.options.size)
-        assertEquals("No options available", vm.state.value.error)
+        assertEquals(UiText.res(R.string.control_no_options), vm.state.value.error)
     }
 
     // --- Selection ---
@@ -191,7 +193,7 @@ class ChoicePickerViewModelTest {
         vm.selectOption(ChoiceOption(command = "Evening", label = "Evening"))
         assertFalse(vm.state.value.isDone)
         assertFalse(vm.state.value.isSending)
-        assertEquals("timeout", vm.state.value.error)
+        assertEquals(UiText.Plain("timeout"), vm.state.value.error)
         assertEquals("Morning", vm.state.value.currentValue)
     }
 
@@ -204,7 +206,7 @@ class ChoicePickerViewModelTest {
         val vm = createViewModel()
 
         assertFalse(vm.state.value.isLoading)
-        assertEquals("Not found", vm.state.value.error)
+        assertEquals(UiText.Plain("Not found"), vm.state.value.error)
     }
 
     @Test

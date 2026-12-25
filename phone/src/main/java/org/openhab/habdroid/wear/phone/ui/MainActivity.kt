@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui
 
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,8 +20,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.openhab.habdroid.wear.phone.BuildConfig
 import org.openhab.habdroid.wear.phone.data.PhoneCredentialStore
+import org.openhab.habdroid.wear.phone.sync.WatchSettingsDataItemClient
 import org.openhab.habdroid.wear.phone.ui.navigation.AppNavHost
 import org.openhab.habdroid.wear.phone.ui.theme.OpenHabWearPhoneTheme
+import org.openhab.habdroid.wear.phone.util.AppLanguage
 import org.openhab.habdroid.wear.shared.sync.VersionCompat
 import javax.inject.Inject
 
@@ -28,6 +32,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var credentialStore: PhoneCredentialStore
+
+    @Inject
+    lateinit var watchSettingsClient: WatchSettingsDataItemClient
+
+    /** The language this activity was created with; a different stored language needs a restart (before Android 13). */
+    private var shownLanguage = ""
 
     private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
 
@@ -40,9 +50,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        shownLanguage = AppLanguage.current(this)
+        syncLanguageChangedBySystem()
+        observeLanguage()
 
         setContent {
             val currentTheme by credentialStore.selectedThemeState.collectAsState()
@@ -50,6 +67,29 @@ class MainActivity : ComponentActivity() {
             OpenHabWearPhoneTheme(accentName = currentTheme) {
                 val navController = rememberNavController()
                 AppNavHost(navController = navController)
+            }
+        }
+    }
+
+    /**
+     * On Android 13+ the user can change the language in the system "App languages" screen. The store
+     * follows it, and the watch is told, since the language is one setting for both devices.
+     */
+    private fun syncLanguageChangedBySystem() {
+        if (!credentialStore.refreshAppLanguage()) return
+        val tag = credentialStore.appLanguageState.value
+        lifecycleScope.launch { watchSettingsClient.writeAppLanguage(tag) }
+    }
+
+    /** Before Android 13 nothing restarts the activity when the language changes (picker or watch). */
+    private fun observeLanguage() {
+        lifecycleScope.launch {
+            credentialStore.appLanguageState.collect {
+                if (AppLanguage.current(this@MainActivity) != shownLanguage &&
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                ) {
+                    recreate()
+                }
             }
         }
     }

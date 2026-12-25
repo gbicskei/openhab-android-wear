@@ -1,5 +1,10 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign
 
+import org.openhab.habdroid.wear.phone.util.asString
+import androidx.compose.ui.text.style.TextOverflow
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -77,10 +82,12 @@ fun TileDesignScreen(
     val itemStates by viewModel.itemStates.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val themePreviewHint = stringResource(R.string.td_theme_preview_hint)
 
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let {
-            snackbarHostState.showSnackbar(it)
+            snackbarHostState.showSnackbar(it.resolve(context))
             viewModel.dismissSnackbar()
         }
     }
@@ -88,10 +95,10 @@ fun TileDesignScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Tile Design") },
+                title = { Text(stringResource(R.string.td_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -102,10 +109,10 @@ fun TileDesignScreen(
                         )
                     }
                     IconButton(onClick = { viewModel.importFromMetadata() }) {
-                        Icon(Icons.Default.Download, contentDescription = "Import from metadata")
+                        Icon(Icons.Default.Download, contentDescription = stringResource(R.string.td_import_metadata))
                     }
                     IconButton(onClick = { viewModel.loadTileConfig() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reload")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.td_reload))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -120,7 +127,7 @@ fun TileDesignScreen(
                 snackbarHostState,
                 modifier = Modifier.padding(bottom = 96.dp)
             ) { data ->
-                if (data.visuals.message == TileDesignViewModel.THEME_PREVIEW_HINT) {
+                if (data.visuals.message == themePreviewHint) {
                     // Warning-styled snackbar with an icon for the preview-theme hint.
                     Snackbar {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,7 +156,7 @@ fun TileDesignScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Loading tile configuration...")
+                        Text(stringResource(R.string.td_loading))
                     }
                 }
             }
@@ -161,13 +168,13 @@ fun TileDesignScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = state.message,
+                            text = state.message.asString(),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(onClick = { viewModel.loadTileConfig() }) {
-                            Text("Retry")
+                            Text(stringResource(R.string.retry), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -325,8 +332,11 @@ fun TileDesignScreen(
                                         )
                                         Spacer(modifier = Modifier.size(10.dp))
                                         Text(
-                                            text = "${animatedPage.hiddenSlotCount} button(s) hidden " +
-                                                "by the current layout. Remove them if not needed.",
+                                            text = pluralStringResource(
+                                                R.plurals.td_hidden_buttons,
+                                                animatedPage.hiddenSlotCount,
+                                                animatedPage.hiddenSlotCount
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             textAlign = TextAlign.Center,
                                             modifier = Modifier.weight(1f)
@@ -349,13 +359,15 @@ fun TileDesignScreen(
                             ) {
                                 Icon(
                                     Icons.Default.ContentCopy,
-                                    contentDescription = "Duplicate page",
+                                    contentDescription = stringResource(R.string.td_duplicate_page),
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
 
                             Text(
-                                text = "${animatedPage.filledSlotCount}/${animatedPage.layout} slots used",
+                                text = stringResource(R.string.td_slots_used, animatedPage.filledSlotCount, animatedPage.layout),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 56.dp),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -369,7 +381,7 @@ fun TileDesignScreen(
                             ) {
                                 Icon(
                                     Icons.Default.Add,
-                                    contentDescription = "Add page",
+                                    contentDescription = stringResource(R.string.td_add_page),
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -378,7 +390,7 @@ fun TileDesignScreen(
                         if (state.isReadOnly) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Read-only — configure local server to edit",
+                                text = stringResource(R.string.td_read_only),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                             )
@@ -437,14 +449,14 @@ fun TileDesignScreen(
                     var newPageLabel by remember { mutableStateOf("") }
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { showAddPageDialog = false },
-                        title = { Text("Add Page") },
+                        title = { Text(stringResource(R.string.td_add_page_title)) },
                         text = {
                             androidx.compose.material3.OutlinedTextField(
                                 value = newPageLabel,
                                 onValueChange = { newPageLabel = it.take(14) },
-                                label = { Text("Page Label") },
-                                placeholder = { Text("e.g. Living Room") },
-                                supportingText = { Text("${newPageLabel.length}/14") },
+                                label = { Text(stringResource(R.string.td_page_label)) },
+                                placeholder = { Text(stringResource(R.string.td_page_label_example)) },
+                                supportingText = { Text(stringResource(R.string.page_name_counter, newPageLabel.length, 14)) },
                                 singleLine = true
                             )
                         },
@@ -457,27 +469,27 @@ fun TileDesignScreen(
                                     }
                                 },
                                 enabled = newPageLabel.trim().isNotBlank()
-                            ) { Text("Add") }
+                            ) { Text(stringResource(R.string.td_add), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showAddPageDialog = false }) { Text("Cancel") }
+                            TextButton(onClick = { showAddPageDialog = false }) { Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     )
                 }
 
                 if (showDuplicatePageDialog) {
                     val dupPage = editor.pages.getOrElse(pagerState.currentPage) { editor.currentPage }
-                    val defaultLabel = "${dupPage.label.ifBlank { dupPage.uid }} (copy)"
+                    val defaultLabel = stringResource(R.string.td_copy_suffix, dupPage.label.ifBlank { dupPage.uid })
                     var dupLabel by remember { mutableStateOf(defaultLabel) }
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { showDuplicatePageDialog = false },
-                        title = { Text("Save As...") },
+                        title = { Text(stringResource(R.string.td_save_as)) },
                         text = {
                             androidx.compose.material3.OutlinedTextField(
                                 value = dupLabel,
                                 onValueChange = { dupLabel = it.take(14) },
-                                label = { Text("Page Label") },
-                                supportingText = { Text("${dupLabel.length}/14") },
+                                label = { Text(stringResource(R.string.td_page_label)) },
+                                supportingText = { Text(stringResource(R.string.page_name_counter, dupLabel.length, 14)) },
                                 singleLine = true
                             )
                         },
@@ -490,10 +502,10 @@ fun TileDesignScreen(
                                     }
                                 },
                                 enabled = dupLabel.trim().isNotBlank()
-                            ) { Text("Save") }
+                            ) { Text(stringResource(R.string.save), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDuplicatePageDialog = false }) { Text("Cancel") }
+                            TextButton(onClick = { showDuplicatePageDialog = false }) { Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     )
                 }

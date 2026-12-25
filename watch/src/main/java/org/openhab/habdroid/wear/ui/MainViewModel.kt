@@ -17,12 +17,14 @@ import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.tile.OpenHabTileService
 import org.openhab.habdroid.wear.util.AppLog
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 sealed interface ReloadState {
     data object Idle : ReloadState
     data object Loading : ReloadState
     data class Success(val count: Int) : ReloadState
-    data class Error(val message: String) : ReloadState
+    data class Error(val message: UiText) : ReloadState
 }
 
 /** Handles main activity state — reload items from server, check configuration status. */
@@ -90,7 +92,7 @@ class MainViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _reloadState.value = ReloadState.Error(
-                        e.localizedMessage ?: "Reload failed"
+                        e.localizedMessage?.let { UiText.Plain(it) } ?: UiText.res(R.string.main_reload_failed)
                     )
                     AppLog.d(TAG, "← reloadItems() failed: ${e.message}")
                 }

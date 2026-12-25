@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.TilePreferenceStore
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
 
 /**
  * Transparent activity that handles tile page navigation.
@@ -57,8 +58,8 @@ class PageNavigationActivity : ComponentActivity() {
             val keyguardManager = getSystemService(KeyguardManager::class.java)
             if (keyguardManager.isDeviceSecure) {
                 val confirmIntent = keyguardManager.createConfirmDeviceCredentialIntent(
-                    "Security",
-                    "Confirm to access $targetPage"
+                    getString(R.string.page_security_title),
+                    getString(R.string.page_security_message, targetPage)
                 )
                 if (confirmIntent != null) {
                     credentialLauncher.launch(confirmIntent)

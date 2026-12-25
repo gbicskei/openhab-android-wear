@@ -12,6 +12,9 @@ import org.openhab.habdroid.wear.data.model.CommandOption
 import org.openhab.habdroid.wear.data.model.StateOption
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.uiText
 
 data class ChoicePickerState(
     val itemName: String = "",
@@ -21,7 +24,7 @@ data class ChoicePickerState(
     val themeColor: Long = ControlStyle.DEFAULT_THEME_COLOR,
     val isSending: Boolean = false,
     val isLoading: Boolean = true,
-    val error: String? = null,
+    val error: UiText? = null,
     /** Set once the command was sent successfully; the screen closes when this becomes true. */
     val isDone: Boolean = false
 )
@@ -78,13 +81,13 @@ class ChoicePickerViewModel @Inject constructor(
                         options = options,
                         currentValue = item.state,
                         isLoading = false,
-                        error = if (options.isEmpty()) "No options available" else null
+                        error = if (options.isEmpty()) UiText.res(R.string.control_no_options) else null
                     )
                 }
                 .onFailure { error ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = error.localizedMessage ?: "Failed to load item"
+                        error = error.uiText(R.string.control_load_failed)
                     )
                 }
         }
@@ -108,7 +111,7 @@ class ChoicePickerViewModel @Inject constructor(
                     _state.value = _state.value.copy(
                         isSending = false,
                         currentValue = current.currentValue,
-                        error = error.localizedMessage ?: "Failed to send command"
+                        error = error.uiText(R.string.control_send_failed)
                     )
                 }
         }

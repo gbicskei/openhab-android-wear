@@ -1,5 +1,10 @@
 package org.openhab.habdroid.wear.phone.ui.complications
 
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.util.UiText
+import androidx.compose.ui.text.style.TextOverflow
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -125,11 +130,11 @@ fun ComplicationConfigSheet(
         ) {
             // Header
             Text(
-                text = "Slot $slotNumber — Configure",
+                text = stringResource(R.string.cs_header, slotNumber),
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Item: ${complication.item}",
+                text = stringResource(R.string.cs_item, complication.item),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -141,8 +146,8 @@ fun ComplicationConfigSheet(
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("Label") },
-                placeholder = { Text("Display name (fallback for title)") },
+                label = { Text(stringResource(R.string.slot_label)) },
+                placeholder = { Text(stringResource(R.string.cs_label_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -150,13 +155,13 @@ fun ComplicationConfigSheet(
             OutlinedTextField(
                 value = icon,
                 onValueChange = { icon = it },
-                label = { Text("Icon") },
-                placeholder = { Text("Shared icon for all types") },
+                label = { Text(stringResource(R.string.slot_icon)) },
+                placeholder = { Text(stringResource(R.string.cs_icon_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
                     IconButton(onClick = { iconPickerTarget = "icon"; showIconPicker = true }) {
-                        Icon(Icons.Default.Search, contentDescription = "Browse icons")
+                        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.slot_browse_icons))
                     }
                 }
             )
@@ -169,11 +174,11 @@ fun ComplicationConfigSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Read-only",
+                        text = stringResource(R.string.cs_read_only),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "Tapping shows the value instead of an edit control",
+                        text = stringResource(R.string.cs_read_only_help),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -191,7 +196,7 @@ fun ComplicationConfigSheet(
             if (ComplicationType.SHORT_TEXT in ComplicationType.defaultsForItemType(itemType)) {
                 SectionHeader(
                     title = "SHORT_TEXT",
-                    subtitle = "text max 7 chars, title max 7 chars",
+                    subtitle = stringResource(R.string.cs_short_text_help),
                     expanded = expandShortText,
                     onToggle = { expandShortText = !expandShortText }
                 )
@@ -201,8 +206,8 @@ fun ComplicationConfigSheet(
                             value = shortTextTitle,
                             onValueChange = { if (it.length <= ShortTextConfig.MAX_TITLE_LENGTH) shortTextTitle = it },
                             label = { Text("title") },
-                            placeholder = { Text("Label") },
-                            supportingText = { Text("${shortTextTitle.length}/${ShortTextConfig.MAX_TITLE_LENGTH}") },
+                            placeholder = { Text(stringResource(R.string.cs_title_hint)) },
+                            supportingText = { Text(stringResource(R.string.cs_counter, shortTextTitle.length, ShortTextConfig.MAX_TITLE_LENGTH)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -223,7 +228,7 @@ fun ComplicationConfigSheet(
             if (ComplicationType.LONG_TEXT in ComplicationType.defaultsForItemType(itemType)) {
                 SectionHeader(
                     title = "LONG_TEXT",
-                    subtitle = "no strict char limit",
+                    subtitle = stringResource(R.string.cs_long_text_help),
                     expanded = expandLongText,
                     onToggle = { expandLongText = !expandLongText }
                 )
@@ -233,7 +238,7 @@ fun ComplicationConfigSheet(
                             value = longTextTitle,
                             onValueChange = { longTextTitle = it },
                             label = { Text("title") },
-                            placeholder = { Text("Label") },
+                            placeholder = { Text(stringResource(R.string.cs_title_hint)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -254,7 +259,7 @@ fun ComplicationConfigSheet(
             if (supportsRangedValue) {
                 SectionHeader(
                     title = "RANGED_VALUE",
-                    subtitle = "value from item state, text/title max 7 chars",
+                    subtitle = stringResource(R.string.cs_ranged_help),
                     expanded = expandRanged,
                     onToggle = { expandRanged = !expandRanged }
                 )
@@ -264,8 +269,8 @@ fun ComplicationConfigSheet(
                             value = rangedTitle,
                             onValueChange = { if (it.length <= RangedValueConfig.MAX_TITLE_LENGTH) rangedTitle = it },
                             label = { Text("title") },
-                            placeholder = { Text("Label") },
-                            supportingText = { Text("${rangedTitle.length}/${RangedValueConfig.MAX_TITLE_LENGTH}") },
+                            placeholder = { Text(stringResource(R.string.cs_title_hint)) },
+                            supportingText = { Text(stringResource(R.string.cs_counter, rangedTitle.length, RangedValueConfig.MAX_TITLE_LENGTH)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -307,7 +312,7 @@ fun ComplicationConfigSheet(
             if (supportsMonochromaticImage) {
                 SectionHeader(
                     title = "MONOCHROMATIC_IMAGE",
-                    subtitle = "icon-only complication, state-based",
+                    subtitle = stringResource(R.string.cs_mono_help),
                     expanded = expandMonoImage,
                     onToggle = { expandMonoImage = !expandMonoImage }
                 )
@@ -317,38 +322,38 @@ fun ComplicationConfigSheet(
                         value = monoImage,
                         onValueChange = { monoImage = it },
                         label = { Text("monochromaticImage") },
-                        placeholder = { Text("Default icon") },
+                        placeholder = { Text(stringResource(R.string.cs_default_icon)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             IconButton(onClick = { iconPickerTarget = "mono"; showIconPicker = true }) {
-                                Icon(Icons.Default.Search, contentDescription = "Browse")
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cs_browse))
                             }
                         }
                     )
                     OutlinedTextField(
                         value = monoActiveIcon,
                         onValueChange = { monoActiveIcon = it },
-                        label = { Text("activeIcon (optional)") },
-                        placeholder = { Text("Icon when item is ON/active") },
+                        label = { Text(stringResource(R.string.cs_optional, "activeIcon")) },
+                        placeholder = { Text(stringResource(R.string.cs_active_icon_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             IconButton(onClick = { iconPickerTarget = "active"; showIconPicker = true }) {
-                                Icon(Icons.Default.Search, contentDescription = "Browse")
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cs_browse))
                             }
                         }
                     )
                     OutlinedTextField(
                         value = monoInactiveIcon,
                         onValueChange = { monoInactiveIcon = it },
-                        label = { Text("inactiveIcon (optional)") },
-                        placeholder = { Text("Icon when item is OFF/inactive") },
+                        label = { Text(stringResource(R.string.cs_optional, "inactiveIcon")) },
+                        placeholder = { Text(stringResource(R.string.cs_inactive_icon_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             IconButton(onClick = { iconPickerTarget = "inactive"; showIconPicker = true }) {
-                                Icon(Icons.Default.Search, contentDescription = "Browse")
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cs_browse))
                             }
                         }
                     )
@@ -372,7 +377,7 @@ fun ComplicationConfigSheet(
                     )
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null)
-                    Text("Clear slot", modifier = Modifier.padding(start = 4.dp))
+                    Text(stringResource(R.string.cs_clear_slot), modifier = Modifier.padding(start = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -406,7 +411,7 @@ fun ComplicationConfigSheet(
                             )
                         )
                     }
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -466,7 +471,7 @@ private fun SectionHeader(
         }
         Icon(
             imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = if (expanded) "Collapse" else "Expand"
+            contentDescription = stringResource(if (expanded) R.string.home_collapse else R.string.home_expand)
         )
     }
 }
@@ -499,13 +504,20 @@ private fun PatternTextField(
             supportingText = {
                 when (validation) {
                     is PatternValidation.Valid -> {
-                        val lengthInfo = if (maxLength != null) "${value.length}/$maxLength · " else ""
-                        Text("${lengthInfo}Preview: ${validation.preview}")
+                        val preview = stringResource(R.string.cs_pattern_preview, validation.preview)
+                        Text(
+                            if (maxLength != null) {
+                                stringResource(R.string.cs_pattern_with_length, stringResource(R.string.cs_counter, value.length, maxLength), validation.preview)
+                            } else preview
+                        )
                     }
-                    is PatternValidation.Error -> Text(validation.message)
+                    is PatternValidation.Error -> Text(validation.message.asString())
                     is PatternValidation.Empty -> {
-                        val lengthInfo = if (maxLength != null) "${value.length}/$maxLength · " else ""
-                        Text("${lengthInfo}uses item state as-is")
+                        Text(
+                            if (maxLength != null) {
+                                stringResource(R.string.cs_pattern_empty_with_length, stringResource(R.string.cs_counter, value.length, maxLength))
+                            } else stringResource(R.string.cs_pattern_empty)
+                        )
                     }
                 }
             },
@@ -513,7 +525,7 @@ private fun PatternTextField(
                 IconButton(onClick = { showHelp = !showHelp }) {
                     Icon(
                         imageVector = Icons.Default.Help,
-                        contentDescription = "Pattern help",
+                        contentDescription = stringResource(R.string.cs_pattern_help),
                         tint = if (showHelp) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -544,20 +556,20 @@ private fun PatternHelpCard() {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                "Format Pattern Reference",
+                stringResource(R.string.cs_pattern_reference),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold
             )
-            PatternExample("%.0f", "Integer", "22")
-            PatternExample("%.1f", "1 decimal", "22.5")
-            PatternExample("%.0f°C", "With unit", "22°C")
-            PatternExample("%.0f%%", "Percent", "75%")
-            PatternExample("%.1f kWh", "With text", "3.2 kWh")
-            PatternExample("%s", "Raw state", "ON")
+            PatternExample("%.0f", stringResource(R.string.cs_pattern_integer), "22")
+            PatternExample("%.1f", stringResource(R.string.cs_pattern_one_decimal), "22.5")
+            PatternExample("%.0f°C", stringResource(R.string.cs_pattern_with_unit), "22°C")
+            PatternExample("%.0f%%", stringResource(R.string.cs_pattern_percent), "75%")
+            PatternExample("%.1f kWh", stringResource(R.string.cs_pattern_with_text), "3.2 kWh")
+            PatternExample("%s", stringResource(R.string.cs_pattern_raw), "ON")
 
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "Use %% for a literal percent sign.\nLeave empty to use the server's default format.",
+                stringResource(R.string.cs_pattern_note, "%%"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -584,7 +596,7 @@ private fun PatternExample(pattern: String, description: String, result: String)
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = "→ $result",
+            text = stringResource(R.string.cs_pattern_result, result),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(0.8f)
@@ -594,7 +606,7 @@ private fun PatternExample(pattern: String, description: String, result: String)
 
 private sealed interface PatternValidation {
     data class Valid(val preview: String) : PatternValidation
-    data class Error(val message: String) : PatternValidation
+    data class Error(val message: UiText) : PatternValidation
     data object Empty : PatternValidation
 }
 
@@ -627,9 +639,9 @@ private fun validatePattern(pattern: String, itemState: String): PatternValidati
             val result = String.format(pattern, stateStr)
             PatternValidation.Valid(result)
         } catch (e: Exception) {
-            PatternValidation.Error("Invalid pattern: ${e.message?.take(30)}")
+            PatternValidation.Error(UiText.res(R.string.cs_pattern_invalid, e.message?.take(30).orEmpty()))
         }
     } catch (e: Exception) {
-        PatternValidation.Error("Invalid pattern: ${e.message?.take(30)}")
+        PatternValidation.Error(UiText.res(R.string.cs_pattern_invalid, e.message?.take(30).orEmpty()))
     }
 }

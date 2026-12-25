@@ -57,6 +57,14 @@ import org.openhab.habdroid.wear.ui.components.AppLogoHeader
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import org.openhab.habdroid.wear.util.AppLog
 import javax.inject.Inject
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.shared.SupportedLanguages
+import org.openhab.habdroid.wear.util.AppLanguage
 
 @AndroidEntryPoint
 class SettingsActivity : ComponentActivity() {
@@ -76,6 +84,7 @@ private object SettingsRoutes {
     const val VOICE_PICKER = "settings_voice_picker"
     const val NOTIFICATIONS = "settings_notifications"
     const val THEME = "settings_theme"
+    const val LANGUAGE = "settings_language"
 }
 
 @Composable
@@ -91,7 +100,14 @@ fun SettingsNavHost(viewModel: WatchSettingsViewModel = hiltViewModel()) {
                 viewModel = viewModel,
                 onVoice = { navController.navigate(SettingsRoutes.VOICE) },
                 onNotifications = { navController.navigate(SettingsRoutes.NOTIFICATIONS) },
-                onTheme = { navController.navigate(SettingsRoutes.THEME) }
+                onTheme = { navController.navigate(SettingsRoutes.THEME) },
+                onLanguage = { navController.navigate(SettingsRoutes.LANGUAGE) }
+            )
+        }
+        composable(SettingsRoutes.LANGUAGE) {
+            LanguageSettingsScreen(
+                viewModel = viewModel,
+                onSelected = { navController.popBackStack() }
             )
         }
         composable(SettingsRoutes.VOICE) {
@@ -128,9 +144,11 @@ private fun SettingsMainScreen(
     viewModel: WatchSettingsViewModel,
     onVoice: () -> Unit,
     onNotifications: () -> Unit,
-    onTheme: () -> Unit
+    onTheme: () -> Unit,
+    onLanguage: () -> Unit
 ) {
     val debugMode by viewModel.debugMode.collectAsState()
+    val appLanguage by viewModel.appLanguage.collectAsState()
     val bindingInstalled by viewModel.bindingInstalled.collectAsState()
     val columnState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -153,7 +171,7 @@ private fun SettingsMainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Voice") },
+                    label = { Text(stringResource(R.string.settings_voice), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.AutoMirrored.Filled.VolumeUp,
@@ -170,7 +188,7 @@ private fun SettingsMainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Notifications") },
+                    label = { Text(stringResource(R.string.settings_notifications), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.Notifications,
@@ -188,10 +206,28 @@ private fun SettingsMainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Theme") },
+                    label = { Text(stringResource(R.string.settings_theme), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.Palette,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    transformation = SurfaceTransformation(transformationSpec)
+                )
+            }
+            item {
+                Button(
+                    onClick = onLanguage,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, transformationSpec),
+                    label = { Text(stringResource(R.string.settings_language), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(languageLabel(appLanguage), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    icon = {
+                        Icon(
+                            Icons.Default.Language,
                             contentDescription = null,
                             modifier = Modifier.size(24.dp)
                         )
@@ -205,8 +241,8 @@ private fun SettingsMainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Debug Mode") },
-                    secondaryLabel = { Text(if (debugMode) "On • Set on phone" else "Off • Set on phone") },
+                    label = { Text(stringResource(R.string.settings_debug_mode), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(stringResource(if (debugMode) R.string.settings_debug_on else R.string.settings_debug_off), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.BugReport,
@@ -259,7 +295,7 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Voice Commands") },
+                    label = { Text(stringResource(R.string.settings_voice_commands), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     transformation = SurfaceTransformation(transformationSpec)
                 )
             }
@@ -271,7 +307,7 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                         modifier = Modifier
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
-                        label = { Text("Read Aloud") },
+                        label = { Text(stringResource(R.string.settings_read_aloud), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
@@ -283,7 +319,7 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
                         enabled = readAloud && googleTtsAvailable,
-                        label = { Text("Google TTS") },
+                        label = { Text(stringResource(R.string.settings_google_tts), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
@@ -294,7 +330,7 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .transformedHeight(this, transformationSpec),
-                            label = { Text(ttsVoice.ifBlank { "Select voice" }) },
+                            label = { Text(ttsVoice.ifBlank { stringResource(R.string.settings_select_voice) }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                             transformation = SurfaceTransformation(transformationSpec)
                         )
                     }
@@ -302,7 +338,7 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                 if (!serverTts) {
                     item {
                         Text(
-                            "Speed: ${String.format("%.1f", ttsSpeechRate)}x",
+                            stringResource(R.string.settings_speed, ttsSpeechRate),
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     }
@@ -322,14 +358,14 @@ private fun VoiceSettingsScreen(viewModel: WatchSettingsViewModel, onPickVoice: 
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
                         enabled = !testPlaying && readAloud,
-                        label = { Text(if (testPlaying) "Playing..." else "Test Voice") },
+                        label = { Text(stringResource(if (testPlaying) R.string.settings_playing else R.string.settings_test_voice), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
             } else {
                 item {
                     Text(
-                        "Audio response unavailable — no speaker detected",
+                        stringResource(R.string.settings_no_speaker_voice),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         style = androidx.wear.compose.material3.MaterialTheme.typography.labelSmall
                     )
@@ -372,9 +408,9 @@ private fun VoicePickerScreen(viewModel: WatchSettingsViewModel, onBack: () -> U
                 ListHeader { AppLogoHeader() }
             }
             if (loading) {
-                item { Text("Loading voices...") }
+                item { Text(stringResource(R.string.settings_loading_voices)) }
             } else if (voices.isEmpty()) {
-                item { Text("No voices available") }
+                item { Text(stringResource(R.string.settings_no_voices)) }
             } else {
                 items(voices.size) { index ->
                     val voice = voices[index]
@@ -387,7 +423,7 @@ private fun VoicePickerScreen(viewModel: WatchSettingsViewModel, onBack: () -> U
                         modifier = Modifier
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
-                        label = { Text(voice) },
+                        label = { Text(voice, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         colors = if (isSelected)
                             ButtonDefaults.buttonColors()
                         else
@@ -431,7 +467,7 @@ private fun NotificationSettingsScreen(viewModel: WatchSettingsViewModel) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Enabled") },
+                    label = { Text(stringResource(R.string.settings_enabled), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     transformation = SurfaceTransformation(transformationSpec)
                 )
             }
@@ -444,7 +480,7 @@ private fun NotificationSettingsScreen(viewModel: WatchSettingsViewModel) {
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
                         enabled = notificationsEnabled,
-                        label = { Text("Read Aloud") },
+                        label = { Text(stringResource(R.string.settings_read_aloud), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
@@ -456,7 +492,7 @@ private fun NotificationSettingsScreen(viewModel: WatchSettingsViewModel) {
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
                         enabled = notificationsEnabled && notifReadAloud,
-                        label = { Text("Alert Sound") },
+                        label = { Text(stringResource(R.string.settings_alert_sound), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
@@ -467,14 +503,14 @@ private fun NotificationSettingsScreen(viewModel: WatchSettingsViewModel) {
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec),
                         enabled = notificationsEnabled && notifReadAloud,
-                        label = { Text("Min Priority: ${minPriority.replaceFirstChar { it.uppercase() }}") },
+                        label = { Text(stringResource(R.string.settings_min_priority, stringResource(priorityLabel(minPriority))), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         transformation = SurfaceTransformation(transformationSpec)
                     )
                 }
             } else {
                 item {
                     Text(
-                        "Audio settings unavailable — no speaker detected",
+                        stringResource(R.string.settings_no_speaker_notifications),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         style = androidx.wear.compose.material3.MaterialTheme.typography.labelSmall
                     )
@@ -483,6 +519,61 @@ private fun NotificationSettingsScreen(viewModel: WatchSettingsViewModel) {
         }
     }
 }
+
+@StringRes
+private fun priorityLabel(priority: String): Int = when (priority) {
+    "low" -> R.string.settings_priority_low
+    "high" -> R.string.settings_priority_high
+    else -> R.string.settings_priority_normal
+}
+
+// ─── Language Settings (sub-screen) ───
+
+@Composable
+private fun LanguageSettingsScreen(viewModel: WatchSettingsViewModel, onSelected: () -> Unit) {
+    val selected by viewModel.appLanguage.collectAsState()
+    val columnState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
+    val choices = remember { listOf("") + SupportedLanguages.TAGS }
+
+    ScreenScaffold(scrollState = columnState) { contentPadding ->
+        TransformingLazyColumn(
+            state = columnState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding() + 48.dp
+            )
+        ) {
+            item {
+                ListHeader { Text(stringResource(R.string.settings_language), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+            items(choices.size) { index ->
+                val tag = choices[index]
+                Button(
+                    onClick = {
+                        viewModel.selectLanguage(tag)
+                        onSelected()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, transformationSpec),
+                    label = { Text(languageLabel(tag), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    colors = if (tag == selected)
+                        ButtonDefaults.buttonColors()
+                    else
+                        ButtonDefaults.filledTonalButtonColors(),
+                    transformation = SurfaceTransformation(transformationSpec)
+                )
+            }
+        }
+    }
+}
+
+/** A language's own name, or "System default" for the empty tag. */
+@Composable
+private fun languageLabel(tag: String): String =
+    if (tag.isEmpty()) stringResource(R.string.settings_language_system) else SupportedLanguages.displayName(tag)
 
 // ─── Theme Settings (sub-screen) ───
 
@@ -502,7 +593,7 @@ private fun ThemeSettingsScreen(viewModel: WatchSettingsViewModel, onSelected: (
             )
         ) {
             item {
-                ListHeader { Text("Accent Color") }
+                ListHeader { Text(stringResource(R.string.settings_accent_color)) }
             }
             items(TileTheme.entries.size) { index ->
                 val theme = TileTheme.entries[index]
@@ -515,7 +606,7 @@ private fun ThemeSettingsScreen(viewModel: WatchSettingsViewModel, onSelected: (
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text(theme.displayName) },
+                    label = { Text(stringResource(theme.labelRes), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     colors = if (isSelected)
                         ButtonDefaults.buttonColors()
                     else
@@ -569,6 +660,21 @@ class WatchSettingsViewModel @Inject constructor(
             themeStore.setTheme(theme)
             watchStatusWriter.writeTheme(theme.name)
         }
+    }
+
+    // ─── Language ───
+
+    private val _appLanguage = MutableStateFlow(AppLanguage.currentTag(appContext))
+
+    /** Tag of the chosen app language; empty = system default. */
+    val appLanguage: StateFlow<String> = _appLanguage.asStateFlow()
+
+    fun selectLanguage(tag: String) {
+        val wanted = SupportedLanguages.normalize(tag)
+        _appLanguage.value = wanted
+        // Writing to the DataItem first would delay the change; apply now, publish in the background.
+        AppLanguage.apply(appContext, wanted)
+        viewModelScope.launch { watchSettingsDataStore.writeAppLanguage(wanted) }
     }
 
     // ─── Voice ───
@@ -707,7 +813,7 @@ class WatchSettingsViewModel @Inject constructor(
                     val voice = voicePrefs.serverTtsVoice.first()
                     AppLog.d(TAG, "testVoice: server TTS (voice=$voice)")
                     serverTtsPlayer.setApiKey(apiKey)
-                    serverTtsPlayer.speakFromServer("This is a voice test.", voice = voice)
+                    serverTtsPlayer.speakFromServer(appContext.getString(R.string.settings_voice_test_phrase), voice = voice)
                 } else {
                     AppLog.d(TAG, "testVoice: local TTS")
                     // System TTS — fire and wait
@@ -717,7 +823,7 @@ class WatchSettingsViewModel @Inject constructor(
                     kotlinx.coroutines.delay(800) // let engine init
                     tts.setSpeechRate(rate)
                     tts.setPitch(pitch)
-                    tts.speak("This is a voice test.", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "test")
+                    tts.speak(appContext.getString(R.string.settings_voice_test_phrase), android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "test")
                     kotlinx.coroutines.delay(3000)
                     tts.shutdown()
                 }

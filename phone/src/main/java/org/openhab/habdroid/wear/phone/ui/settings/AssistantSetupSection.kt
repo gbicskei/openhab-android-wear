@@ -1,5 +1,9 @@
 package org.openhab.habdroid.wear.phone.ui.settings
 
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -48,15 +52,14 @@ fun AssistantSetupSection(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Watch Voice Assistant",
+            text = stringResource(R.string.assist_title),
             style = MaterialTheme.typography.titleMedium
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Use openHAB as the voice assistant on your watch. " +
-                "After setup, long-press the Home button to send voice commands to openHAB.",
+            text = stringResource(R.string.assist_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -75,18 +78,15 @@ fun AssistantSetupSection(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
-            Text("Check watch status")
+            Text(stringResource(R.string.assist_check), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
 
         state.testResult?.let { result ->
             Text(
                 text = when {
-                    result.hasPermission && result.isRegistered ->
-                        "\u2705 Assistant configured correctly. Long-press Home button to use."
-                    result.hasPermission && !result.isRegistered ->
-                        "\u26A0\uFE0F Permission granted but not registered."
-                    else ->
-                        "\u274C Setup needed \u2014 see instructions below."
+                    result.hasPermission && result.isRegistered -> stringResource(R.string.assist_ok)
+                    result.hasPermission && !result.isRegistered -> stringResource(R.string.assist_not_registered)
+                    else -> stringResource(R.string.assist_setup_needed)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (result.hasPermission && result.isRegistered)
@@ -98,11 +98,11 @@ fun AssistantSetupSection(
 
         if (state.testResult?.let { it.hasPermission && !it.isRegistered } == true) {
             Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = viewModel::register, enabled = !state.isRegistering) { Text("Register") }
+            Button(onClick = viewModel::register, enabled = !state.isRegistering) { Text(stringResource(R.string.assist_register), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         state.statusMessage?.let { msg ->
             Text(
-                text = msg,
+                text = msg.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 8.dp)
@@ -115,7 +115,7 @@ fun AssistantSetupSection(
 
         // ─── Setup link ───
         Text(
-            text = "One-time setup required from a PC.",
+            text = stringResource(R.string.assist_one_time),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -132,12 +132,12 @@ fun AssistantSetupSection(
                 )
             }
         }) {
-            Text("Copy command")
+            Text(stringResource(R.string.assist_copy_command), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Setup instructions",
+            text = stringResource(R.string.assist_instructions),
             style = MaterialTheme.typography.bodyMedium.copy(
                 textDecoration = TextDecoration.Underline
             ),

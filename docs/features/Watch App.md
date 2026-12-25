@@ -139,6 +139,7 @@ Control screens that subscribe to item SSE (RotaryControl, ToggleControl) close 
 | Voice | Opens the voice sub-screen |
 | Notifications | Enabled only when the phone reported push readiness (`bindingInstalled`, set via the connection payload) |
 | Theme | Opens the accent color list |
+| Language | Opens the language list; the secondary line shows the current choice |
 | Debug Mode | Read-only status: "On • Set on phone" / "Off • Set on phone" |
 
 ### Voice
@@ -169,13 +170,18 @@ The watch store and the synced `WatchSettingsPayload` share the same defaults. S
 
 "Accent Color" list: Amber (default), Blue, Green, Purple, Red, each with a color dot. Selecting one saves it, writes the theme to the settings DataItem so the phone sees it, and returns to the main settings screen.
 
+### Language
+"System default" first, then the 40 supported languages by their own name (`SupportedLanguages` in `shared/`). The default follows the watch's system language; a language without translation falls back to English. Selecting one calls `LocaleManager.setApplicationLocales` (the system keeps it across restarts), requests a tile and complication update, and writes `appLanguage` to the settings DataItem so the phone follows. A value that arrives from the phone is applied the same way (`util/AppLanguage.kt`). Voice requests send `Accept-Language` from `Locale.getDefault()`, so they follow the app language. Commands, item states and number formats sent to openHAB stay language-independent.
+
+Text comes from `res/values/strings.xml`; view models hand out `UiText` (string resource id plus arguments, or server text shown as is) instead of building text. The debug build enables pseudo-locales (`en-XA`) to check long text.
+
 ### What Syncs From the Phone
 
 The phone's **Watch Settings** screen writes `WatchSettingsPayload` to the DataItem `/openhab/watch-settings`. The watch applies the settings fields of every phone write; it recognises its own writes by the DataItem's source node and ignores them:
 
 - Voice: `voiceCommandsEnabled`, `readAloudEnabled`, `useServerTts`, `serverTtsVoice`, `speechRate`, `pitch`
 - Notifications: `notificationsEnabled`, `notificationReadAloudEnabled`, `chimeEnabled`, `chimeSound`, `minReadAloudPriority`
-- `theme`, `debugMode`
+- `theme`, `appLanguage`, `debugMode`
 
 The watch writes status fields back to the same DataItem: `configTimestamp`, `screenWidthDp`, `appVersion`, `appVersionCode`, `hasSpeaker`.
 

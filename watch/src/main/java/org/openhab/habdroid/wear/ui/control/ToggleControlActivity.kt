@@ -40,6 +40,9 @@ import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import org.openhab.habdroid.wear.util.AppLog
 import javax.inject.Inject
+import androidx.compose.ui.res.stringResource
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.uiText
 
 /**
  * Toggle control activity for Switch items.
@@ -97,6 +100,7 @@ private fun ToggleControlScreen(
     onCommandSent: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var title by remember { mutableStateOf("") }
     var valueText by remember { mutableStateOf("") }
     var isOn by remember { mutableStateOf(false) }
@@ -125,7 +129,7 @@ private fun ToggleControlScreen(
             // Use transformedState (server-formatted via stateDescription)
             valueText = item.transformedState
                 ?.takeIf { it !in listOf("NULL", "UNDEF") }
-                ?: formatStateDisplay(item.state)
+                ?: formatStateDisplay(context, item.state)
 
             isLoading = false
         }.onFailure {
@@ -140,7 +144,7 @@ private fun ToggleControlScreen(
             if (!active) return@collectLatest
             repository.observeItemState(itemName).collect { newState ->
                 isOn = newState == "ON" || newState == "OPEN"
-                valueText = formatStateDisplay(newState)
+                valueText = formatStateDisplay(context, newState)
                 stateRevision++
             }
         }
@@ -183,7 +187,7 @@ private fun ToggleControlScreen(
                         isSending = true
                         sendError = null
                         isOn = newState
-                        valueText = if (newState) "On" else "Off"
+                        valueText = context.getString(if (newState) R.string.state_on else R.string.state_off)
                         scope.launch {
                             val command = if (newState) "ON" else "OFF"
                             repository.sendCommand(itemName, command)
@@ -198,7 +202,7 @@ private fun ToggleControlScreen(
                                         isOn = previousOn
                                         valueText = previousText
                                     }
-                                    sendError = error.localizedMessage ?: "Failed to send command"
+                                    sendError = error.uiText(R.string.control_send_failed).resolve(context)
                                     isSending = false
                                 }
                         }
@@ -208,7 +212,7 @@ private fun ToggleControlScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.PowerSettingsNew,
-                    contentDescription = if (isOn) "Turn off" else "Turn on",
+                    contentDescription = stringResource(if (isOn) R.string.toggle_turn_off else R.string.toggle_turn_on),
                     modifier = Modifier.size(28.dp)
                 )
             }

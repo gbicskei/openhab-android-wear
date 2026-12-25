@@ -55,6 +55,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import java.util.Locale
+import org.openhab.habdroid.wear.util.UiText
+import org.openhab.habdroid.wear.util.asString
+import androidx.compose.ui.res.stringResource
 
 /**
  * Activity that handles voice command input on the watch.
@@ -79,7 +82,7 @@ class VoiceCommandActivity : ComponentActivity() {
         if (granted) {
             startListening()
         } else {
-            viewModel.setError("Microphone permission denied")
+            viewModel.setError(UiText.res(R.string.voice_error_mic_denied))
         }
     }
 
@@ -126,7 +129,7 @@ class VoiceCommandActivity : ComponentActivity() {
         viewModel.setListening()
 
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            viewModel.setError("Speech recognition not available")
+            viewModel.setError(UiText.res(R.string.voice_error_unavailable))
             return
         }
 
@@ -158,22 +161,22 @@ class VoiceCommandActivity : ComponentActivity() {
                         AppLog.d(TAG, "Recognized: $text")
                         viewModel.sendVoiceCommand(text)
                     } else {
-                        viewModel.setError("No speech recognized")
+                        viewModel.setError(UiText.res(R.string.voice_error_no_speech))
                     }
                 }
 
                 override fun onError(error: Int) {
                     val message = when (error) {
-                        SpeechRecognizer.ERROR_NO_MATCH -> "No speech detected"
-                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected"
-                        SpeechRecognizer.ERROR_AUDIO -> "Audio recording error"
-                        SpeechRecognizer.ERROR_NETWORK -> "Network error"
-                        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Network timeout"
-                        SpeechRecognizer.ERROR_CLIENT -> "Client error"
-                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission needed"
-                        else -> "Recognition error ($error)"
+                        SpeechRecognizer.ERROR_NO_MATCH -> UiText.res(R.string.voice_error_no_speech_detected)
+                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> UiText.res(R.string.voice_error_no_speech_detected)
+                        SpeechRecognizer.ERROR_AUDIO -> UiText.res(R.string.voice_error_audio)
+                        SpeechRecognizer.ERROR_NETWORK -> UiText.res(R.string.voice_error_network)
+                        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> UiText.res(R.string.voice_error_network_timeout)
+                        SpeechRecognizer.ERROR_CLIENT -> UiText.res(R.string.voice_error_client)
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> UiText.res(R.string.voice_error_mic_needed)
+                        else -> UiText.res(R.string.voice_error_recognition, error)
                     }
-                    AppLog.d(TAG, "Speech error: $message")
+                    AppLog.d(TAG, "Speech error: $error")
                     if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
                         // No speech — just finish
                         finish()
@@ -249,15 +252,15 @@ fun VoiceCommandScreen(
             is VoiceUiState.Idle -> {
                 Icon(
                     imageVector = Icons.Default.Mic,
-                    contentDescription = "Microphone",
+                    contentDescription = stringResource(R.string.voice_cd_microphone),
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Tap to speak", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.voice_tap_to_speak), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(onClick = onStartListening) {
-                    Text("Listen")
+                    Text(stringResource(R.string.voice_listen))
                 }
             }
 
@@ -265,7 +268,7 @@ fun VoiceCommandScreen(
                 ListeningIndicator(rmsLevel = state.rmsLevel)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    state.partialText.ifBlank { "Listening..." },
+                    state.partialText.ifBlank { stringResource(R.string.voice_listening) },
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
@@ -276,7 +279,7 @@ fun VoiceCommandScreen(
             is VoiceUiState.Processing -> {
                 CircularProgressIndicator(modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Processing...", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.voice_processing), textAlign = TextAlign.Center)
             }
 
             is VoiceUiState.Sending -> {
@@ -288,19 +291,19 @@ fun VoiceCommandScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Sending...", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.sending), textAlign = TextAlign.Center)
             }
 
             is VoiceUiState.Success -> {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Success",
+                    contentDescription = stringResource(R.string.voice_cd_success),
                     modifier = Modifier.size(36.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    state.responseText,
+                    state.responseText.asString(),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 4,
@@ -308,20 +311,20 @@ fun VoiceCommandScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(onClick = onDone) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             }
 
             is VoiceUiState.Error -> {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Error",
+                    contentDescription = stringResource(R.string.voice_cd_error),
                     modifier = Modifier.size(36.dp),
                     tint = MaterialTheme.colorScheme.error
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    state.message,
+                    state.message.asString(),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 3,
@@ -329,7 +332,7 @@ fun VoiceCommandScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(onClick = onStartListening) {
-                    Text("Retry")
+                    Text(stringResource(R.string.retry))
                 }
             }
         }
@@ -380,7 +383,7 @@ fun ListeningIndicator(rmsLevel: Float) {
         // Microphone icon in the center of the pulsating ring
         Icon(
             imageVector = Icons.Default.Mic,
-            contentDescription = "Listening",
+            contentDescription = stringResource(R.string.voice_cd_listening),
             modifier = Modifier.size(32.dp),
             tint = surfaceColor
         )

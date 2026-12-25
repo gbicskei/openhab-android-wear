@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.ui.setup
 
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.util.UiText
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,18 +80,18 @@ fun SetupScreen(
     if (showDiscardDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Discard changes?") },
-            text = { Text("You have unsaved connection settings.") },
+            title = { Text(stringResource(R.string.setup_discard_title)) },
+            text = { Text(stringResource(R.string.setup_discard_message)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     showDiscardDialog = false
                     onBack()
-                }) { Text("Discard") }
+                }) { Text(stringResource(R.string.setup_discard), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     showDiscardDialog = false
-                }) { Text("Keep editing") }
+                }) { Text(stringResource(R.string.setup_keep_editing), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         )
     }
@@ -96,10 +99,10 @@ fun SetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Connection") },
+                title = { Text(stringResource(R.string.setup_screen_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = { handleBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -120,9 +123,9 @@ fun SetupScreen(
             OutlinedTextField(
                 value = uiState.userKey,
                 onValueChange = viewModel::onUserKeyChanged,
-                label = { Text("User Key") },
-                placeholder = { Text("e.g. joe, jane") },
-                supportingText = { Text("Optional. Separates tile config per user on the same server.") },
+                label = { Text(stringResource(R.string.setup_user_key)) },
+                placeholder = { Text(stringResource(R.string.setup_user_key_example)) },
+                supportingText = { Text(stringResource(R.string.setup_user_key_help)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Ascii,
@@ -134,9 +137,9 @@ fun SetupScreen(
             OutlinedTextField(
                 value = uiState.deviceName,
                 onValueChange = viewModel::onDeviceNameChanged,
-                label = { Text("Watch Device Name") },
-                placeholder = { Text("e.g. Gabor's Watch") },
-                supportingText = { Text("A friendly name for this watch. Used by the audio sink to identify the device.") },
+                label = { Text(stringResource(R.string.setup_device_name)) },
+                placeholder = { Text(stringResource(R.string.setup_device_name_example)) },
+                supportingText = { Text(stringResource(R.string.setup_device_name_help)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text,
@@ -149,8 +152,8 @@ fun SetupScreen(
 
             // ─── Main Server (Remote) ───
             SectionHeader(
-                title = "Main Server",
-                helpText = "The server your watch connects to at runtime for item states, commands, and real-time updates. Can be myopenhab.org (cloud) or your local server if it's accessible from the internet."
+                title = stringResource(R.string.setup_main_server),
+                helpText = stringResource(R.string.setup_main_server_help)
             )
 
             MainServerFields(
@@ -172,8 +175,8 @@ fun SetupScreen(
 
             // ─── Config Server ───
             SectionHeader(
-                title = "Config Server",
-                helpText = "Your local openHAB server, used by this app to save tile and complication configurations. Required because myopenhab.org doesn't support REST write operations. Only needed during setup — the watch doesn't use it."
+                title = stringResource(R.string.setup_config_server),
+                helpText = stringResource(R.string.setup_config_server_help)
             )
 
             ConfigServerFields(
@@ -203,7 +206,7 @@ fun SetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Allow watch to use this server",
+                        stringResource(R.string.setup_allow_watch_local),
                         modifier = Modifier.weight(1f)
                     )
                     Switch(
@@ -226,8 +229,8 @@ fun SetupScreen(
 
             // ─── Other ───
             SectionHeader(
-                title = "Other",
-                helpText = "Optional settings for enhanced features on the watch."
+                title = stringResource(R.string.setup_other),
+                helpText = stringResource(R.string.setup_other_help)
             )
 
             GoogleTtsFields(
@@ -259,7 +262,7 @@ fun SetupScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(modifier = Modifier.size(8.dp))
-                        Text("Testing...")
+                        Text(stringResource(R.string.setup_testing))
                     }
                     saveStatus == SaveStatus.Saving || syncResult == SyncResult.Sending -> {
                         CircularProgressIndicator(
@@ -268,22 +271,22 @@ fun SetupScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(modifier = Modifier.size(8.dp))
-                        Text("Syncing...")
+                        Text(stringResource(R.string.setup_syncing))
                     }
                     syncResult == SyncResult.Success -> {
-                        Icon(Icons.Default.CheckCircle, contentDescription = "Synced", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.CheckCircle, contentDescription = stringResource(R.string.setup_synced), modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(8.dp))
-                        Text("Synced")
+                        Text(stringResource(R.string.setup_synced))
                     }
                     else -> {
-                        Text("Save & Sync")
+                        Text(stringResource(R.string.setup_save_and_sync), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
 
             if (syncResult is SyncResult.Error) {
                 Text(
-                    text = syncResult.message,
+                    text = syncResult.message.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 4.dp)
@@ -294,20 +297,20 @@ fun SetupScreen(
             if (saveStatus is SaveStatus.Warning) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = viewModel::dismissSaveWarning,
-                    title = { Text("Connection issues") },
+                    title = { Text(stringResource(R.string.setup_issues_title)) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Some connections failed:")
+                            Text(stringResource(R.string.setup_issues_message))
                             saveStatus.errors.forEach { error ->
                                 Text(
-                                    text = "\u2022 $error",
+                                    text = "\u2022 ${error.asString()}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Save anyway?",
+                                text = stringResource(R.string.setup_save_anyway_question),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -315,11 +318,11 @@ fun SetupScreen(
                     confirmButton = {
                         androidx.compose.material3.TextButton(onClick = {
                             viewModel.forceSave()
-                        }) { Text("Save anyway") }
+                        }) { Text(stringResource(R.string.setup_save_anyway), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     },
                     dismissButton = {
                         androidx.compose.material3.TextButton(onClick = viewModel::dismissSaveWarning) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 )
@@ -338,7 +341,7 @@ private fun MainServerFields(
     passwordPlaceholder: String,
     passwordModified: Boolean,
     connectionStatus: ConnectionStatus,
-    errorMessage: String?,
+    errorMessage: UiText?,
     canTest: Boolean,
     onServerUrlChanged: (String) -> Unit,
     onUsernameChanged: (String) -> Unit,
@@ -387,7 +390,7 @@ private fun ConfigServerFields(
     apiToken: String,
     useApiToken: Boolean,
     connectionStatus: ConnectionStatus,
-    errorMessage: String?,
+    errorMessage: UiText?,
     canTest: Boolean,
     onServerUrlChanged: (String) -> Unit,
     onUsernameChanged: (String) -> Unit,
@@ -401,25 +404,25 @@ private fun ConfigServerFields(
         value = serverUrl,
         onValueChange = onServerUrlChanged,
         label = { Text(stringResource(R.string.server_url_label)) },
-        placeholder = { Text("https://openhab.example.com") },
+        placeholder = { Text(stringResource(R.string.setup_openhab_url_example)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth()
     )
 
     // Auth mode selector
-    Text("Authentication", style = MaterialTheme.typography.labelMedium)
+    Text(stringResource(R.string.setup_authentication), style = MaterialTheme.typography.labelMedium)
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         SegmentedButton(
             selected = !useApiToken,
             onClick = { onAuthModeChanged(false) },
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-        ) { Text("Basic Auth") }
+        ) { Text(stringResource(R.string.setup_basic_auth), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         SegmentedButton(
             selected = useApiToken,
             onClick = { onAuthModeChanged(true) },
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-        ) { Text("API Token") }
+        ) { Text(stringResource(R.string.setup_api_token), maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 
     if (useApiToken) {
@@ -428,9 +431,9 @@ private fun ConfigServerFields(
         OutlinedTextField(
             value = apiToken,
             onValueChange = onApiTokenChanged,
-            label = { Text("API Token") },
-            placeholder = { Text("oh.tokenname.xxxxx") },
-            supportingText = { Text("Generate in openHAB Settings > API Security") },
+            label = { Text(stringResource(R.string.setup_api_token)) },
+            placeholder = { Text(stringResource(R.string.setup_api_token_example)) },
+            supportingText = { Text(stringResource(R.string.setup_api_token_help)) },
             singleLine = true,
             visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -439,7 +442,7 @@ private fun ConfigServerFields(
                     IconButton(onClick = { tokenVisible = !tokenVisible }) {
                         Icon(
                             imageVector = if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (tokenVisible) "Hide" else "Show"
+                            contentDescription = stringResource(if (tokenVisible) R.string.hide else R.string.show)
                         )
                     }
                 }
@@ -493,7 +496,7 @@ private fun PasswordField(
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (passwordVisible) "Hide" else "Show"
+                        contentDescription = stringResource(if (passwordVisible) R.string.hide else R.string.show)
                     )
                 }
             }
@@ -507,7 +510,7 @@ private fun PasswordField(
 @Composable
 private fun TestButton(
     connectionStatus: ConnectionStatus,
-    errorMessage: String?,
+    errorMessage: UiText?,
     canTest: Boolean,
     onTest: () -> Unit
 ) {
@@ -525,17 +528,17 @@ private fun TestButton(
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             }
             ConnectionStatus.Success -> {
-                Icon(Icons.Default.CheckCircle, "Connected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.CheckCircle, stringResource(R.string.setup_connected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
             ConnectionStatus.Failed -> {
-                Icon(Icons.Default.Error, "Failed", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Error, stringResource(R.string.setup_failed), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
             }
         }
     }
 
     AnimatedVisibility(visible = errorMessage != null) {
         Text(
-            text = errorMessage ?: "",
+            text = errorMessage?.asString().orEmpty(),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall
         )
@@ -563,7 +566,7 @@ private fun SectionHeader(
         ) {
             Icon(
                 Icons.Outlined.HelpOutline,
-                contentDescription = "Help",
+                contentDescription = stringResource(R.string.help),
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -586,7 +589,7 @@ private fun GoogleTtsFields(
     apiKeyPlaceholder: String,
     apiKeyModified: Boolean,
     testStatus: ConnectionStatus,
-    errorMessage: String?,
+    errorMessage: UiText?,
     onApiKeyChanged: (String) -> Unit,
     onTest: () -> Unit
 ) {
@@ -595,8 +598,8 @@ private fun GoogleTtsFields(
     OutlinedTextField(
         value = if (apiKeyModified) apiKey else apiKeyPlaceholder,
         onValueChange = onApiKeyChanged,
-        label = { Text("Google Cloud TTS API Key (optional)") },
-        placeholder = { Text("AIza...") },
+        label = { Text(stringResource(R.string.setup_tts_key)) },
+        placeholder = { Text(stringResource(R.string.setup_tts_key_example)) },
         singleLine = true,
         visualTransformation = if (keyVisible && apiKeyModified) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -604,7 +607,7 @@ private fun GoogleTtsFields(
             IconButton(onClick = { keyVisible = !keyVisible }) {
                 Icon(
                     if (keyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (keyVisible) "Hide" else "Show"
+                    contentDescription = stringResource(if (keyVisible) R.string.hide else R.string.show)
                 )
             }
         },
@@ -612,7 +615,7 @@ private fun GoogleTtsFields(
     )
 
     Text(
-        text = "API token to access Google TTS service for enhanced voice features",
+        text = stringResource(R.string.setup_tts_key_help),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)

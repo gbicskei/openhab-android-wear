@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.sync
 
+import org.openhab.habdroid.wear.phone.R
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.util.LocalizedException
 import android.content.Context
 import org.openhab.habdroid.wear.phone.util.AppLog
 import com.google.android.gms.wearable.CapabilityClient
@@ -195,8 +198,8 @@ class PhoneDataLayerSender @Inject constructor(
     }
 }
 
-class NoWatchConnectedException : Exception("No connected watch found")
-class NoNetworkException : Exception("No network connection")
+class NoWatchConnectedException : LocalizedException(UiText.res(R.string.sync_no_watch), "No connected watch found")
+class NoNetworkException : LocalizedException(UiText.res(R.string.sync_no_network), "No network connection")
 
 data class WatchConnectionInfo(
     val displayName: String,

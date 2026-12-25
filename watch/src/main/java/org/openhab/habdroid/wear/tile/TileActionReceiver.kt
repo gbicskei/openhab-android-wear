@@ -9,24 +9,6 @@ import android.widget.Toast
 import org.openhab.habdroid.wear.util.AppLog
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.Text
 import androidx.wear.tiles.TileService
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -34,8 +16,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
+import org.openhab.habdroid.wear.ui.components.ConfirmationContent
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
 
 /**
  * Transparent activity that handles tile button clicks.
@@ -71,43 +55,14 @@ class TileActionReceiver : ComponentActivity() {
             // Show confirmation UI
             setContent {
                 WearOHTheme {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
+                    ConfirmationContent(
+                        label = label,
+                        onCancel = { finish() },
+                        onConfirm = {
+                            executeCommand(itemName)
+                            finish()
+                        }
                     )
-                    Text(
-                        text = "Are you sure?",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Button(
-                            onClick = { finish() },
-                            label = { Text("No") },
-                            icon = { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(20.dp)) }
-                        )
-                        Button(
-                            onClick = {
-                                executeCommand(itemName)
-                                finish()
-                            },
-                            label = { Text("Yes") },
-                            icon = { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(20.dp)) }
-                        )
-                    }
-                }
                 }
             }
         } else {
@@ -130,7 +85,7 @@ class TileActionReceiver : ComponentActivity() {
             } else {
                 sendToggle(itemName)
             }
-            if (sendResult.isFailure) showToast(appContext, "Failed")
+            if (sendResult.isFailure) showToast(appContext, appContext.getString(R.string.tile_action_failed))
             if (sendResult.isFailure) return@launch
 
             // Refresh all states from server (picks up side effects like mutual exclusion in scenes)

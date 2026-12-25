@@ -22,6 +22,8 @@ import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
 import org.openhab.habdroid.wear.util.ServerTtsPlayer
 import org.openhab.habdroid.wear.util.TtsManager
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VoiceCommandViewModelTest {
@@ -73,7 +75,7 @@ class VoiceCommandViewModelTest {
 
         val state = vm.uiState.value
         assertTrue(state is VoiceUiState.Success)
-        assertEquals("OK", (state as VoiceUiState.Success).responseText)
+        assertEquals(UiText.Plain("OK"), (state as VoiceUiState.Success).responseText)
         assertFalse(state.ttsUsed)
     }
 
@@ -85,7 +87,7 @@ class VoiceCommandViewModelTest {
         vm.sendVoiceCommand("test")
 
         val state = vm.uiState.value as VoiceUiState.Success
-        assertEquals("Done", state.responseText)
+        assertEquals(UiText.res(R.string.voice_done), state.responseText)
     }
 
     @Test
@@ -97,7 +99,7 @@ class VoiceCommandViewModelTest {
 
         val state = vm.uiState.value
         assertTrue(state is VoiceUiState.Error)
-        assertEquals("Network error", (state as VoiceUiState.Error).message)
+        assertEquals(UiText.Plain("Network error"), (state as VoiceUiState.Error).message)
     }
 
     @Test
@@ -157,17 +159,17 @@ class VoiceCommandViewModelTest {
     @Test
     fun `setError updates state to Error`() {
         val vm = createViewModel()
-        vm.setError("Something went wrong")
+        vm.setError(UiText.Plain("Something went wrong"))
 
         val state = vm.uiState.value
         assertTrue(state is VoiceUiState.Error)
-        assertEquals("Something went wrong", (state as VoiceUiState.Error).message)
+        assertEquals(UiText.Plain("Something went wrong"), (state as VoiceUiState.Error).message)
     }
 
     @Test
     fun `reset returns state to Idle`() {
         val vm = createViewModel()
-        vm.setError("error")
+        vm.setError(UiText.Plain("error"))
         vm.reset()
 
         assertEquals(VoiceUiState.Idle, vm.uiState.value)

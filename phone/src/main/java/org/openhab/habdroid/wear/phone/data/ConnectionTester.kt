@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.data
 
+import org.openhab.habdroid.wear.phone.R
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.util.LocalizedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,7 +43,7 @@ class ConnectionTester @Inject constructor(
                     response.isSuccessful -> Unit
                     response.code == 401 -> throw InvalidCredentialsException()
                     response.code == 404 -> throw ServerNotFoundException()
-                    else -> throw ConnectionException("Server returned ${response.code}")
+                    else -> throw ConnectionException(UiText.res(R.string.error_server_returned, response.code), "Server returned ${response.code}")
                 }
             }
         }
@@ -76,7 +79,7 @@ class ConnectionTester @Inject constructor(
                 when {
                     readResponse.code == 401 -> throw InvalidCredentialsException()
                     readResponse.code == 404 -> throw ServerNotFoundException()
-                    !readResponse.isSuccessful -> throw ConnectionException("Read failed: ${readResponse.code}")
+                    !readResponse.isSuccessful -> throw ConnectionException(UiText.res(R.string.error_read_failed, readResponse.code), "Read failed: ${readResponse.code}")
                 }
             }
 
@@ -122,9 +125,9 @@ class ConnectionTester @Inject constructor(
             okHttpClient.newCall(request).execute().use { response ->
                 when {
                     response.isSuccessful -> Unit
-                    response.code == 400 -> throw ConnectionException("Invalid API key or request")
-                    response.code == 403 -> throw ConnectionException("API key not authorized for Text-to-Speech API")
-                    else -> throw ConnectionException("Google TTS API returned ${response.code}")
+                    response.code == 400 -> throw ConnectionException(UiText.res(R.string.error_tts_invalid_key), "Invalid API key or request")
+                    response.code == 403 -> throw ConnectionException(UiText.res(R.string.error_tts_not_authorized), "API key not authorized for Text-to-Speech API")
+                    else -> throw ConnectionException(UiText.res(R.string.error_tts_api_returned, response.code), "Google TTS API returned ${response.code}")
                 }
             }
         }
@@ -144,12 +147,12 @@ class ConnectionTester @Inject constructor(
             .build()
 
         val body = okHttpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw ConnectionException("TTS API returned ${response.code}")
-            response.body?.string() ?: throw ConnectionException("Empty response")
+            if (!response.isSuccessful) throw ConnectionException(UiText.res(R.string.error_tts_preview_returned, response.code), "TTS API returned ${response.code}")
+            response.body?.string() ?: throw ConnectionException(UiText.res(R.string.error_empty_response), "Empty response")
         }
         val contentRegex = """"audioContent"\s*:\s*"([^"]+)"""".toRegex()
         val audioBase64 = contentRegex.find(body)?.groupValues?.get(1)
-            ?: throw ConnectionException("No audio in response")
+            ?: throw ConnectionException(UiText.res(R.string.error_no_audio), "No audio in response")
 
         val audioBytes = android.util.Base64.decode(audioBase64, android.util.Base64.DEFAULT)
         val tempFile = java.io.File.createTempFile("tts_test", ".mp3")
@@ -313,7 +316,7 @@ data class VoiceOption(
     val locale: String
 )
 
-class InvalidCredentialsException : Exception("Invalid username or password")
-class ServerNotFoundException : Exception("Server not found or REST API unavailable")
-class ConnectionException(message: String) : Exception(message)
-class WriteNotAllowedException : Exception("Write access denied — check credentials or server config")
+class InvalidCredentialsException : LocalizedException(UiText.res(R.string.error_invalid_credentials), "Invalid username or password")
+class ServerNotFoundException : LocalizedException(UiText.res(R.string.error_server_not_found), "Server not found or REST API unavailable")
+class ConnectionException(text: UiText, message: String) : LocalizedException(text, message)
+class WriteNotAllowedException : LocalizedException(UiText.res(R.string.error_write_denied), "Write access denied — check credentials or server config")

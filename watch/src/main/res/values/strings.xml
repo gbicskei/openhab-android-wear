@@ -1,27 +1,244 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">wearOH</string>
+    <!-- App name (not translated) -->
+    <string name="app_name" translatable="false">wearOH</string>
+    <!-- Tile name in the watch's tile list -->
     <string name="tile_name">wearOH Items</string>
-    <string name="voice_command">Voice Command</string>
-    <string name="tile_items">Tile Items</string>
-    <string name="server_settings">Server Settings</string>
-    <string name="setup_title">wearOH</string>
-    <string name="sync_from_phone">Sync from phone</string>
-    <string name="manual_setup">Manual setup</string>
-    <string name="connected">Connected!</string>
-    <string name="loading">Loading...</string>
-    <string name="no_items_configured">No items configured.\nAdd \'wearTile\' metadata to items in openHAB Main UI.</string>
-    <string name="voice_prompt">openHAB command</string>
-    <string name="sending">Sending...</string>
-    <string name="done">Done</string>
+    <!-- Setup screen title (product name, not translated) -->
+    <string name="setup_title" translatable="false">wearOH</string>
+    <!-- Shown while a screen loads -->
+    <string name="loading">Loading…</string>
+    <!-- Shown while a command is sent -->
+    <string name="sending">Sending…</string>
+    <!-- Button: try again after an error -->
     <string name="retry">Retry</string>
-    <string name="cancel">Cancel</string>
-    <string name="save_and_connect">Save &amp; Connect</string>
+    <!-- Settings row and screen title: app information -->
     <string name="about">About</string>
-    <string name="version_label">Version</string>
 
     <!-- Complications -->
+    <!-- Complication name in the watch face's complication list -->
     <string name="complication_label">wearOH Item</string>
+    <!-- Complication setup: screen title -->
     <string name="complication_config_title">Select Item</string>
     <string name="complication_no_items">No items configured for complications.\nAdd wearTile metadata with complication flag in openHAB.</string>
+    <!-- Confirmation dialog: question under the slot label, one short line -->
+    <string name="confirm_question">Are you sure?</string>
+    <!-- Confirmation dialog: screen-reader name of the ✕ button -->
+    <string name="confirm_cancel">Cancel</string>
+    <!-- Confirmation dialog: screen-reader name of the ✓ button -->
+    <string name="confirm_confirm">Confirm</string>
+    <!-- Shared buttons and states -->
+    <!-- Button: dismiss a finished voice command or error screen -->
+    <string name="ok">OK</string>
+    <!-- Main screen: button that opens Settings; also the title of the Settings screen's entry -->
+    <string name="settings">Settings</string>
+    <!-- Switch/state label for an item that is on -->
+    <string name="state_on">On</string>
+    <!-- Switch/state label for an item that is off -->
+    <string name="state_off">Off</string>
+    <!-- State label of an open contact or shutter -->
+    <string name="state_open">Open</string>
+    <!-- State label of a closed contact or shutter -->
+    <string name="state_closed">Closed</string>
+    <!-- Content description of the openHAB logo -->
+    <string name="openhab" translatable="false">openHAB</string>
+
+    <!-- Main screen -->
+    <!-- Main screen: toast after reloading the item list; %1$d = number of items -->
+    <plurals name="main_items_loaded">
+        <item quantity="one">Loaded %1$d item</item>
+        <item quantity="other">Loaded %1$d items</item>
+    </plurals>
+    <!-- Main screen: toast when reloading failed; %1$s = the reason -->
+    <string name="main_reload_error">Error: %1$s</string>
+    <!-- Main screen: reload failed and no reason is known -->
+    <string name="main_reload_failed">Reload failed</string>
+    <!-- Main screen: hint shown when no server is configured -->
+    <string name="main_not_set_up">Not set up</string>
+    <!-- Main screen: button that opens the setup on the phone -->
+    <string name="main_setup_on_phone">Setup on Phone</string>
+    <!-- Main screen: button that reloads the item list -->
+    <string name="main_reload_items">Reload Items</string>
+    <!-- Main screen: toast after asking the phone to open the app -->
+    <string name="main_opening_on_phone">Opening on phone…</string>
+    <!-- Main screen: toast when no phone is connected -->
+    <string name="main_phone_not_connected">Phone not connected.\nInstall companion app and enable Bluetooth.</string>
+    <!-- Main screen: toast when the phone could not be reached -->
+    <string name="main_phone_unreachable">Could not reach phone</string>
+
+    <!-- About screen -->
+    <!-- About screen: app version; %1$s = version name, %2$d = version code -->
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <!-- About screen: user key; %1$s = the key -->
+    <string name="about_user">User: %1$s</string>
+    <!-- About screen: tile configuration version; %1$d = number -->
+    <string name="about_config">Config: v%1$d</string>
+
+    <!-- Settings -->
+    <!-- Settings: row that opens the voice settings -->
+    <string name="settings_voice">Voice</string>
+    <!-- Settings: row that opens the notification settings -->
+    <string name="settings_notifications">Notifications</string>
+    <!-- Settings: row that opens the accent color picker -->
+    <string name="settings_theme">Theme</string>
+    <!-- Settings: row that opens the language picker; also the title of that picker -->
+    <string name="settings_language">Language</string>
+    <!-- Settings: first entry of the language picker and its row label; follow the system language -->
+    <string name="settings_language_system">System default</string>
+    <!-- Settings: debug mode row -->
+    <string name="settings_debug_mode">Debug Mode</string>
+    <!-- Settings: debug mode row, secondary line when on (it is switched on the phone) -->
+    <string name="settings_debug_on">On • Set on phone</string>
+    <!-- Settings: debug mode row, secondary line when off -->
+    <string name="settings_debug_off">Off • Set on phone</string>
+    <!-- Voice settings: switch -->
+    <string name="settings_voice_commands">Voice Commands</string>
+    <!-- Voice and notification settings: switch to read answers aloud -->
+    <string name="settings_read_aloud">Read Aloud</string>
+    <!-- Voice settings: switch for Google text-to-speech -->
+    <string name="settings_google_tts">Google TTS</string>
+    <!-- Voice settings: button label when no Google voice is chosen -->
+    <string name="settings_select_voice">Select voice</string>
+    <!-- Voice settings: speech speed; %1$.1f = factor such as 1.0 -->
+    <string name="settings_speed">Speed: %1$.1fx</string>
+    <!-- Voice settings: test button while the sample plays -->
+    <string name="settings_playing">Playing…</string>
+    <!-- Voice settings: button that plays a sample sentence -->
+    <string name="settings_test_voice">Test Voice</string>
+    <!-- Spoken sample sentence of the voice test; English like the phone, the default voice is en-US -->
+    <string name="settings_voice_test_phrase" translatable="false">This is a voice test.</string>
+    <!-- Voice settings: hint on watches without speaker -->
+    <string name="settings_no_speaker_voice">Audio response unavailable — no speaker detected</string>
+    <!-- Voice picker: shown while the voice list loads -->
+    <string name="settings_loading_voices">Loading voices…</string>
+    <!-- Voice picker: shown when the voice list is empty -->
+    <string name="settings_no_voices">No voices available</string>
+    <!-- Notification settings: switch to turn notifications on -->
+    <string name="settings_enabled">Enabled</string>
+    <!-- Notification settings: switch for the alert chime -->
+    <string name="settings_alert_sound">Alert Sound</string>
+    <!-- Notification settings: button; %1$s = Low, Normal or High -->
+    <string name="settings_min_priority">Min Priority: %1$s</string>
+    <!-- Notification settings: priority name -->
+    <string name="settings_priority_low">Low</string>
+    <!-- Notification settings: priority name -->
+    <string name="settings_priority_normal">Normal</string>
+    <!-- Notification settings: priority name -->
+    <string name="settings_priority_high">High</string>
+    <!-- Notification settings: hint on watches without speaker -->
+    <string name="settings_no_speaker_notifications">Audio settings unavailable — no speaker detected</string>
+    <!-- Theme picker: header -->
+    <string name="settings_accent_color">Accent Color</string>
+    <!-- Theme picker: color names -->
+    <string name="theme_amber">Amber</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_purple">Purple</string>
+    <string name="theme_red">Red</string>
+
+    <!-- Voice command screen -->
+    <!-- Voice screen: command was sent with no answer text -->
+    <string name="voice_done">Done</string>
+    <!-- Voice screen: error when sending failed and no reason is known -->
+    <string name="voice_command_failed">Command failed</string>
+    <!-- Voice screen: server rejected the login -->
+    <string name="voice_error_auth_failed">Authentication failed</string>
+    <!-- Voice screen: the server has no voice interpreter -->
+    <string name="voice_error_no_interpreter">No voice interpreter configured</string>
+    <!-- Voice screen: server error; %1$d = HTTP status code -->
+    <string name="voice_error_http">Command failed (HTTP %1$d)</string>
+    <!-- Voice screen: errors of the speech recognizer -->
+    <string name="voice_error_mic_denied">Microphone permission denied</string>
+    <string name="voice_error_unavailable">Speech recognition not available</string>
+    <string name="voice_error_no_speech">No speech recognized</string>
+    <string name="voice_error_no_speech_detected">No speech detected</string>
+    <string name="voice_error_audio">Audio recording error</string>
+    <string name="voice_error_network">Network error</string>
+    <string name="voice_error_network_timeout">Network timeout</string>
+    <string name="voice_error_client">Client error</string>
+    <string name="voice_error_mic_needed">Microphone permission needed</string>
+    <!-- Voice screen: unknown recognizer error; %1$d = error code -->
+    <string name="voice_error_recognition">Recognition error (%1$d)</string>
+    <!-- Voice screen: icon descriptions for screen readers -->
+    <string name="voice_cd_microphone">Microphone</string>
+    <string name="voice_cd_success">Success</string>
+    <string name="voice_cd_error">Error</string>
+    <string name="voice_cd_listening">Listening</string>
+    <!-- Voice screen: prompt under the microphone -->
+    <string name="voice_tap_to_speak">Tap to speak</string>
+    <!-- Voice screen: button that starts listening -->
+    <string name="voice_listen">Listen</string>
+    <!-- Voice screen: shown while listening, before words are recognized -->
+    <string name="voice_listening">Listening…</string>
+    <!-- Voice screen: shown while the speech is processed -->
+    <string name="voice_processing">Processing…</string>
+
+    <!-- Control screens (toggle, dimmer, color, shutter, choice) -->
+    <!-- Control screens: error line; %1$s = the reason -->
+    <string name="control_error">Error: %1$s</string>
+    <!-- Control screens: could not load the item -->
+    <string name="control_load_failed">Failed to load item</string>
+    <!-- Control screens: could not send the command -->
+    <string name="control_send_failed">Failed to send command</string>
+    <!-- Choice picker: the item has no options -->
+    <string name="control_no_options">No options available</string>
+    <!-- Toggle screen: button descriptions for screen readers -->
+    <string name="toggle_turn_on">Turn on</string>
+    <string name="toggle_turn_off">Turn off</string>
+    <!-- Shutter screen: button descriptions for screen readers -->
+    <string name="shutter_up">Up</string>
+    <string name="shutter_stop">Stop</string>
+    <string name="shutter_down">Down</string>
+
+    <!-- Tile -->
+    <!-- Tile: shown when no items are configured -->
+    <string name="tile_no_items">No items configured.\nUse the phone companion app\nto set up your tile.</string>
+    <!-- Tile: toast when a tapped action failed -->
+    <string name="tile_action_failed">Failed</string>
+    <!-- Page lock: title of the device credential prompt -->
+    <string name="page_security_title">Security</string>
+    <!-- Page lock: message of the credential prompt; %1$s = page name -->
+    <string name="page_security_message">Confirm to access %1$s</string>
+
+    <!-- Complications -->
+    <!-- Complication: error name, as short as possible (7 characters in English) -->
+    <string name="complication_err_auth">Auth err</string>
+    <string name="complication_err_not_found">Not found</string>
+    <string name="complication_err_timeout">Timeout</string>
+    <string name="complication_err_no_connection">No conn</string>
+    <string name="complication_err_generic">Error</string>
+    <!-- Complication: title of the error text -->
+    <string name="complication_error_title">openHAB Error</string>
+    <!-- Complication: short text asking to set it up -->
+    <string name="complication_setup">Setup</string>
+    <!-- Complication: long text asking to pick an item -->
+    <string name="complication_tap_to_select">Tap to select item</string>
+    <!-- Complication: descriptions for screen readers -->
+    <string name="complication_cd_configure">Tap to configure openHAB complication</string>
+    <string name="complication_cd_item_value">openHAB item value</string>
+    <string name="complication_cd_range_value">openHAB range value</string>
+    <string name="complication_cd_status">openHAB status</string>
+    <!-- Complication: description of a value; %1$s = item label, %2$s = value -->
+    <string name="complication_cd_label_value">%1$s: %2$s</string>
+    <string name="complication_active">Active</string>
+    <string name="complication_inactive">Inactive</string>
+    <!-- Complication picker preview: short title of the sample temperature -->
+    <string name="complication_preview_title">Temp</string>
+    <!-- Complication picker preview: long text; %1$s = sample value -->
+    <string name="complication_preview_long">Temperature: %1$s</string>
+    <!-- Complication detail screen: errors -->
+    <string name="complication_no_item_configured">No item configured</string>
+    <string name="complication_load_failed">Failed to load</string>
+    <!-- Complication item picker: could not load the items -->
+    <string name="complication_load_items_failed">Failed to load items</string>
+
+    <!-- Notifications -->
+    <!-- Notification channel of the audio playback service -->
+    <string name="audio_channel_name">Audio Playback</string>
+    <string name="audio_channel_description">Shown while openHAB is playing audio on the watch</string>
+    <!-- Notification text while audio plays -->
+    <string name="audio_playing">Playing audio</string>
+    <!-- Notification channel of push notifications -->
+    <string name="notification_channel_name">openHAB Notifications</string>
+    <string name="notification_channel_description">Push notifications from openHAB Cloud</string>
 </resources>

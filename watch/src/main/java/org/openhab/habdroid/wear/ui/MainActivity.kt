@@ -43,6 +43,8 @@ import org.openhab.habdroid.wear.R
 import org.openhab.habdroid.wear.ui.components.AppLogoHeader
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
 import javax.inject.Inject
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Main launcher activity for the wearOH app.
@@ -113,11 +115,11 @@ fun MainScreen(
     LaunchedEffect(reloadState) {
         when (val state = reloadState) {
             is ReloadState.Success -> {
-                Toast.makeText(context, "Loaded ${state.count} items", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.resources.getQuantityString(R.plurals.main_items_loaded, state.count, state.count), Toast.LENGTH_SHORT).show()
                 viewModel.clearReloadState()
             }
             is ReloadState.Error -> {
-                Toast.makeText(context, "Error: ${state.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.main_reload_error, state.message.resolve(context)), Toast.LENGTH_LONG).show()
                 viewModel.clearReloadState()
             }
             else -> {}
@@ -142,7 +144,7 @@ fun MainScreen(
             if (notConfigured) {
                 item {
                     Text(
-                        text = "Not set up",
+                        text = stringResource(R.string.main_not_set_up),
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -163,19 +165,19 @@ fun MainScreen(
                                         "/openhab/open-app",
                                         ByteArray(0)
                                     ).await()
-                                    Toast.makeText(context, "Opening on phone…", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.main_opening_on_phone), Toast.LENGTH_SHORT).show()
                                 } else {
-                                    Toast.makeText(context, "Phone not connected.\nInstall companion app and enable Bluetooth.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, context.getString(R.string.main_phone_not_connected), Toast.LENGTH_LONG).show()
                                 }
                             } catch (e: Exception) {
-                                Toast.makeText(context, "Could not reach phone", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.main_phone_unreachable), Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Setup on Phone") },
+                    label = { Text(stringResource(R.string.main_setup_on_phone), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.PhoneAndroid,
@@ -193,7 +195,7 @@ fun MainScreen(
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
                     enabled = reloadState !is ReloadState.Loading,
-                    label = { Text(if (reloadState is ReloadState.Loading) "Loading..." else "Reload Items") },
+                    label = { Text(stringResource(if (reloadState is ReloadState.Loading) R.string.loading else R.string.main_reload_items), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.Refresh,
@@ -210,7 +212,7 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("Settings") },
+                    label = { Text(stringResource(R.string.settings), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.Settings,
@@ -227,7 +229,7 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
-                    label = { Text("About") },
+                    label = { Text(stringResource(R.string.about), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = {
                         Icon(
                             Icons.Default.Info,

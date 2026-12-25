@@ -1,5 +1,9 @@
 package org.openhab.habdroid.wear.phone.ui.home
 
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.util.UiText
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import kotlinx.coroutines.launch
 import androidx.concurrent.futures.await
@@ -102,12 +106,12 @@ fun HomeScreen(
             // Logo wordmark
             Image(
                 painter = painterResource(id = R.drawable.ic_wearoh_wordmark),
-                contentDescription = "wearOH",
+                contentDescription = stringResource(R.string.app_name),
                 modifier = Modifier.height(92.dp)
             )
 
             Text(
-                text = "wearOH Configurator",
+                text = stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.offset(y = (-12).dp)
@@ -131,6 +135,7 @@ fun HomeScreen(
                 watchStatus = uiState.watchStatus,
                 watchName = uiState.watchName,
                 connectionType = uiState.connectionTypeLabel,
+                bluetooth = uiState.watchNearby,
                 watchNodeId = uiState.watchNodeId
             )
 
@@ -147,7 +152,7 @@ fun HomeScreen(
 
             // Navigation cards
             NavigationCard(
-                title = "Connection",
+                title = stringResource(R.string.home_connection),
                 icon = Icons.Outlined.Settings,
                 onClick = onNavigateToConnection
             )
@@ -159,14 +164,14 @@ fun HomeScreen(
 
             // ─── Content Design (collapsible) ───
             ExpandableNavigationCard(
-                title = "Content Design",
+                title = stringResource(R.string.home_content_design),
                 icon = Icons.Default.GridView,
                 enabled = configReady
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 NavigationCard(
-                    title = "Tile",
+                    title = stringResource(R.string.home_tile),
                     icon = Icons.Default.GridView,
                     onClick = onNavigateToTileDesign,
                     enabled = configReady
@@ -175,7 +180,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 NavigationCard(
-                    title = "Complications",
+                    title = stringResource(R.string.home_complications),
                     icon = Icons.Default.Watch,
                     onClick = onNavigateToComplications,
                     enabled = configReady
@@ -186,7 +191,7 @@ fun HomeScreen(
                 // Sync to Watch button
                 if (uiState.configOutOfSync && configReady && uiState.watchStatus != WatchStatus.AppNotInstalled) {
                     Text(
-                        text = "Watch config out of sync",
+                        text = stringResource(R.string.home_config_out_of_sync),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(bottom = 4.dp)
@@ -208,7 +213,7 @@ fun HomeScreen(
                 uiState.watchStatus == WatchStatus.Synced
 
             NavigationCard(
-                title = "Watch Settings",
+                title = stringResource(R.string.home_watch_settings),
                 icon = Icons.Default.Watch,
                 onClick = onNavigateToWatchSettings,
                 enabled = watchConnected
@@ -219,7 +224,7 @@ fun HomeScreen(
             // ─── Debug (shown only when enabled) ───
             if (uiState.debugMode) {
                 NavigationCard(
-                    title = "Debug Log",
+                    title = "Debug Log", // debug screen, not translated
                     icon = Icons.Outlined.Settings,
                     onClick = onNavigateToDebugLog
                 )
@@ -235,35 +240,38 @@ fun HomeScreen(
 private fun WatchStatusChip(
     watchStatus: WatchStatus,
     watchName: String?,
-    connectionType: String?,
+    connectionType: UiText?,
+    bluetooth: Boolean,
     watchNodeId: String? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val watchLabel = watchName ?: stringResource(R.string.home_watch_default_name)
+    val connectionLabel = connectionType?.asString().orEmpty()
     val (icon, label, containerColor) = when (watchStatus) {
         WatchStatus.Unknown -> Triple(
             Icons.Default.Watch,
-            "Checking…",
+            stringResource(R.string.home_watch_checking),
             MaterialTheme.colorScheme.surfaceVariant
         )
         WatchStatus.NotFound -> Triple(
             Icons.Default.CloudOff,
-            "Watch not connected",
+            stringResource(R.string.home_watch_not_connected),
             MaterialTheme.colorScheme.errorContainer
         )
         WatchStatus.AppNotInstalled -> Triple(
             Icons.Default.Watch,
-            "wearOH not installed on ${watchName ?: "watch"}",
+            stringResource(R.string.home_app_not_installed, watchName ?: stringResource(R.string.home_watch_default_name_lower)),
             MaterialTheme.colorScheme.errorContainer
         )
         WatchStatus.Connected -> Triple(
-            if (connectionType == "Bluetooth") Icons.Outlined.Bluetooth else Icons.Default.Cloud,
-            "${watchName ?: "Watch"} · $connectionType",
+            if (bluetooth) Icons.Outlined.Bluetooth else Icons.Default.Cloud,
+            stringResource(R.string.home_watch_connected_via, watchLabel, connectionLabel),
             MaterialTheme.colorScheme.primaryContainer
         )
         WatchStatus.Synced -> Triple(
-            if (connectionType == "Bluetooth") Icons.Outlined.Bluetooth else Icons.Default.Cloud,
-            "${watchName ?: "Watch"} · Synced",
+            if (bluetooth) Icons.Outlined.Bluetooth else Icons.Default.Cloud,
+            stringResource(R.string.home_watch_synced, watchLabel),
             MaterialTheme.colorScheme.primaryContainer
         )
     }
@@ -287,9 +295,11 @@ private fun WatchStatusChip(
                 }
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = when (watchStatus) {
@@ -299,7 +309,7 @@ private fun WatchStatusChip(
                 )
                 if (watchStatus == WatchStatus.AppNotInstalled) {
                     Text(
-                        text = "Install the wearOH app on your watch",
+                        text = stringResource(R.string.home_install_on_watch),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
                     )
@@ -308,7 +318,7 @@ private fun WatchStatusChip(
                             scope.launch { openWatchPlayStore(context, watchNodeId) }
                         }
                     ) {
-                        Text("Open Play Store on watch")
+                        Text(stringResource(R.string.home_open_play_store), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -359,7 +369,9 @@ private fun NavigationCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (subtitle != null) {
                     Text(
@@ -416,12 +428,14 @@ private fun ExpandableNavigationCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
 
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (expanded) R.string.home_collapse else R.string.home_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -437,7 +451,7 @@ private fun ExpandableNavigationCard(
 private fun SyncToWatchButton(
     syncResult: SyncResult?,
     canSync: Boolean,
-    blockedReason: String?,
+    blockedReason: UiText?,
     onSync: () -> Unit
 ) {
     Button(
@@ -459,26 +473,26 @@ private fun SyncToWatchButton(
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Sync to Watch")
+        Text(stringResource(R.string.home_sync_to_watch), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 
     if (blockedReason != null) {
         Text(
-            text = blockedReason,
+            text = blockedReason.asString(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp)
         )
     } else if (syncResult is SyncResult.Success) {
         Text(
-            text = "Credentials & tile config synced",
+            text = stringResource(R.string.home_sync_success),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 4.dp)
         )
     } else if (syncResult is SyncResult.Error) {
         Text(
-            text = syncResult.message,
+            text = syncResult.message.asString(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(top = 4.dp)
@@ -502,25 +516,25 @@ private fun WatchOutdatedBanner(
         ) {
             Icon(
                 imageVector = Icons.Default.Warning,
-                contentDescription = "Warning",
+                contentDescription = stringResource(R.string.home_warning),
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onErrorContainer
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Watch app outdated — sync paused",
+                    text = stringResource(R.string.home_watch_outdated),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
-                    text = "Phone: v$phoneVersion · Watch: v${watchVersion ?: "unknown"}",
+                    text = stringResource(R.string.home_versions, phoneVersion, watchVersion ?: stringResource(R.string.home_version_unknown)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
                 )
                 Text(
-                    text = "Update the watch app from Play Store",
+                    text = stringResource(R.string.home_update_from_play),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
                 )
@@ -541,12 +555,12 @@ private suspend fun openWatchPlayStore(context: android.content.Context, nodeId:
             context,
             androidx.core.content.ContextCompat.getMainExecutor(context)
         ).startRemoteActivity(intent, nodeId).await()
-        "Play Store opened on the watch"
+        context.getString(R.string.home_play_store_opened)
     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
         throw e
     } catch (e: Exception) {
         org.openhab.habdroid.wear.phone.util.AppLog.w("HomeScreen", "Failed to open Play Store on watch", e)
-        "Couldn't open the Play Store on the watch"
+        context.getString(R.string.home_play_store_failed)
     }
     android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
 }

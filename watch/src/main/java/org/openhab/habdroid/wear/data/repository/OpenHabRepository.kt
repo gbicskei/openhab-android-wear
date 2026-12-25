@@ -26,6 +26,8 @@ import org.openhab.habdroid.wear.shared.sync.SyncConstants
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 /** No server credentials are stored; requests would only reach the placeholder host. */
 class NotConfiguredException : Exception("Not set up")
@@ -594,8 +596,7 @@ class OpenHabRepository @Inject constructor(
             response.body()?.string()?.trim() ?: ""
         } else {
             val errorBody = response.errorBody()?.string()
-            val errorMessage = parseErrorMessage(response.code(), errorBody)
-            throw VoiceCommandException(errorMessage)
+            throw parseError(response.code(), errorBody)
         }
     }
 
@@ -603,24 +604,22 @@ class OpenHabRepository @Inject constructor(
      * Parse the error message from the voice interpreter response.
      * openHAB returns JSON: {"error":{"message":"...","http-code":400}}
      */
-    private fun parseErrorMessage(httpCode: Int, errorBody: String?): String {
-        if (errorBody.isNullOrBlank()) {
-            return when (httpCode) {
-                401 -> "Authentication failed"
-                404 -> "No voice interpreter configured"
-                else -> "Command failed (HTTP $httpCode)"
-            }
+    private fun parseError(httpCode: Int, errorBody: String?): VoiceCommandException {
+        val byStatus = when (httpCode) {
+            401 -> VoiceCommandException("Authentication failed", UiText.res(R.string.voice_error_auth_failed))
+            404 -> VoiceCommandException("No voice interpreter configured", UiText.res(R.string.voice_error_no_interpreter))
+            else -> VoiceCommandException("Command failed (HTTP $httpCode)", UiText.res(R.string.voice_error_http, httpCode))
         }
-
+        if (errorBody.isNullOrBlank()) return byStatus
         return try {
             val json = kotlinx.serialization.json.Json.parseToJsonElement(errorBody)
             val errorObj = json.jsonObject["error"]?.jsonObject
             errorObj?.get("message")?.let {
-                it.toString().trim('"')
-            } ?: "Command failed (HTTP $httpCode)"
+                VoiceCommandException(it.toString().trim('"'))
+            } ?: VoiceCommandException("Command failed (HTTP $httpCode)", UiText.res(R.string.voice_error_http, httpCode))
         } catch (_: Exception) {
             // Not JSON — might be plain text error
-            errorBody.take(200)
+            VoiceCommandException(errorBody.take(200))
         }
     }
 

@@ -29,7 +29,7 @@ class AudioPlaybackService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val text = intent?.getStringExtra(EXTRA_TEXT) ?: "Playing audio"
+        val text = intent?.getStringExtra(EXTRA_TEXT) ?: getString(R.string.audio_playing)
         AppLog.d(TAG, "Foreground service started: $text")
 
         val notification = buildNotification(text)
@@ -48,10 +48,10 @@ class AudioPlaybackService : Service() {
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Audio Playback",
+            getString(R.string.audio_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Shown while openHAB is playing audio on the watch"
+            description = getString(R.string.audio_channel_description)
             setShowBadge(false)
         }
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -76,7 +76,7 @@ class AudioPlaybackService : Service() {
         private const val NOTIFICATION_ID = 9100
         private const val EXTRA_TEXT = "text"
 
-        fun start(context: Context, text: String = "Playing audio") {
+        fun start(context: Context, text: String = context.getString(R.string.audio_playing)) {
             val intent = Intent(context, AudioPlaybackService::class.java).apply {
                 putExtra(EXTRA_TEXT, text)
             }

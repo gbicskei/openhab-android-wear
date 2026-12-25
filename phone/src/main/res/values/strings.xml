@@ -1,19 +1,678 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">wearOH</string>
-    <string name="setup_title">Connect to openHAB</string>
+    <!-- App name, also the logo description -->
+    <string name="app_name" translatable="false">wearOH</string>
+    <!-- Connection screen field -->
     <string name="server_url_label">Server URL</string>
-    <string name="server_url_placeholder">https://myopenhab.org</string>
+    <!-- Connection screen field placeholder -->
+    <string name="server_url_placeholder" translatable="false">https://myopenhab.org</string>
+    <!-- Connection screen field -->
     <string name="username_label">Username</string>
+    <!-- Connection screen field -->
     <string name="password_label">Password</string>
+    <!-- Connection screen button -->
     <string name="test_connection">Test Connection</string>
-    <string name="send_to_watch">Send to Watch</string>
-    <string name="connection_testing">Testing connection…</string>
-    <string name="connection_success">Connected successfully</string>
+    <!-- Connection errors; also the Connection test fallback -->
     <string name="connection_failed">Connection failed</string>
-    <string name="watch_not_found">No watch found</string>
-    <string name="watch_connected">Watch connected</string>
-    <string name="sync_success">Credentials sent to watch</string>
-    <string name="sync_failed">Failed to send credentials</string>
-    <string name="watch_section_title">Watch Sync</string>
+    <!-- Connection errors -->
+    <string name="error_invalid_credentials">Invalid username or password</string>
+    <!-- Connection errors -->
+    <string name="error_server_not_found">Server not found or REST API unavailable</string>
+    <!-- Connection errors -->
+    <string name="error_write_denied">Write access denied — check credentials or server config</string>
+    <!-- Connection test, config server -->
+    <string name="error_write_denied_basic_auth">Write access denied — enable Basic Auth in Settings > API Security</string>
+    <!-- Save warning, config server -->
+    <string name="error_write_denied_short">Write access denied</string>
+    <!-- Error line with the server it comes from -->
+    <string name="error_prefixed">%1$s: %2$s</string>
+    <!-- Save warning prefix -->
+    <string name="label_main_server">Main Server</string>
+    <!-- Save warning prefix -->
+    <string name="label_config_server">Config Server</string>
+    <!-- Google TTS key test -->
+    <string name="tts_test_failed">TTS test failed</string>
+    <!-- Google TTS key test -->
+    <string name="test_failed">Test failed</string>
+    <!-- Save and sync -->
+    <string name="save_failed">Save failed</string>
+    <!-- Sync result -->
+    <string name="sync_no_watch">No watch connected</string>
+    <!-- Sync result -->
+    <string name="sync_no_network">No network connection</string>
+    <!-- Sync result -->
+    <string name="sync_send_failed">Failed to send</string>
+    <!-- Why Sync to Watch is disabled -->
+    <string name="send_blocked_connect_watch">Connect a watch</string>
+    <!-- Why Sync to Watch is disabled -->
+    <string name="send_blocked_install_watch">Install wearOH on the watch</string>
+    <!-- Why Sync to Watch is disabled -->
+    <string name="send_blocked_update_watch">Update the watch app</string>
+    <!-- Why Sync to Watch is disabled -->
+    <string name="send_blocked_configure_server">Configure the server</string>
+    <!-- Watch status chip -->
+    <string name="connection_type_bluetooth" translatable="false">Bluetooth</string>
+    <!-- Watch status chip -->
+    <string name="connection_type_cloud">Cloud</string>
+    <!-- Sync result when the watch app is outdated -->
+    <string name="sync_version_mismatch">Watch app version is incompatible. Update both apps to the same version, then sync.</string>
+    <!-- Save warning prefix -->
+    <string name="label_google_tts" translatable="false">Google TTS</string>
+    <!-- Connection test, unexpected HTTP status -->
+    <string name="error_server_returned">Server returned %1$d</string>
+    <!-- Connection test, config server read -->
+    <string name="error_read_failed">Read failed: %1$d</string>
+    <!-- Google TTS key test -->
+    <string name="error_tts_invalid_key">Invalid API key or request</string>
+    <!-- Google TTS key test -->
+    <string name="error_tts_not_authorized">API key not authorized for Text-to-Speech API</string>
+    <!-- Google TTS key test -->
+    <string name="error_tts_api_returned">Google TTS API returned %1$d</string>
+    <!-- Google TTS voice preview -->
+    <string name="error_tts_preview_returned">TTS API returned %1$d</string>
+    <!-- Google TTS voice preview -->
+    <string name="error_empty_response">Empty response</string>
+    <!-- Google TTS voice preview -->
+    <string name="error_no_audio">No audio in response</string>
+    <!-- Home screen subtitle under the logo -->
+    <string name="home_subtitle">wearOH Configurator</string>
+    <!-- Home screen card -->
+    <string name="home_connection">Connection</string>
+    <!-- Home screen card (expandable) -->
+    <string name="home_content_design">Content Design</string>
+    <!-- Home screen card -->
+    <string name="home_tile">Tile</string>
+    <!-- Home screen card -->
+    <string name="home_complications">Complications</string>
+    <!-- Home screen card -->
+    <string name="home_watch_settings">Watch Settings</string>
+    <!-- Home screen, above the sync button -->
+    <string name="home_config_out_of_sync">Watch config out of sync</string>
+    <!-- Home screen button -->
+    <string name="home_sync_to_watch">Sync to Watch</string>
+    <!-- Home screen, after sync -->
+    <string name="home_sync_success">Credentials &amp; tile config synced</string>
+    <!-- Watch status chip -->
+    <string name="home_watch_checking">Checking…</string>
+    <!-- Watch status chip -->
+    <string name="home_watch_not_connected">Watch not connected</string>
+    <!-- Watch status chip, when the watch has no name -->
+    <string name="home_watch_default_name">Watch</string>
+    <!-- Watch status chip, when the watch has no name (in a sentence) -->
+    <string name="home_watch_default_name_lower">watch</string>
+    <!-- Watch status chip; %1$s = watch name -->
+    <string name="home_app_not_installed">wearOH not installed on %1$s</string>
+    <!-- Watch status chip; %1$s = watch name, %2$s = Bluetooth or Cloud -->
+    <string name="home_watch_connected_via">%1$s · %2$s</string>
+    <!-- Watch status chip; %1$s = watch name -->
+    <string name="home_watch_synced">%1$s · Synced</string>
+    <!-- Watch status chip, second line -->
+    <string name="home_install_on_watch">Install the wearOH app on your watch</string>
+    <!-- Watch status chip, button -->
+    <string name="home_open_play_store">Open Play Store on watch</string>
+    <!-- Content description of the expand arrow -->
+    <string name="home_collapse">Collapse</string>
+    <!-- Content description of the expand arrow -->
+    <string name="home_expand">Expand</string>
+    <!-- Content description of the warning icon -->
+    <string name="home_warning">Warning</string>
+    <!-- Watch outdated banner -->
+    <string name="home_watch_outdated">Watch app outdated — sync paused</string>
+    <!-- Watch outdated banner; versions -->
+    <string name="home_versions">Phone: v%1$s · Watch: v%2$s</string>
+    <!-- Watch outdated banner, unknown watch version -->
+    <string name="home_version_unknown">unknown</string>
+    <!-- Watch outdated banner -->
+    <string name="home_update_from_play">Update the watch app from Play Store</string>
+    <!-- Toast -->
+    <string name="home_play_store_opened">Play Store opened on the watch</string>
+    <!-- Toast -->
+    <string name="home_play_store_failed">Couldn\'t open the Play Store on the watch</string>
+    <!-- Connection screen, discard dialog -->
+    <string name="setup_discard_title">Discard changes?</string>
+    <!-- Connection screen, discard dialog -->
+    <string name="setup_discard_message">You have unsaved connection settings.</string>
+    <!-- Connection screen, discard dialog button -->
+    <string name="setup_discard">Discard</string>
+    <!-- Connection screen, discard dialog button -->
+    <string name="setup_keep_editing">Keep editing</string>
+    <!-- Connection screen title -->
+    <string name="setup_screen_title">Connection</string>
+    <!-- Content description of back arrows -->
+    <string name="back">Back</string>
+    <!-- Connection screen field -->
+    <string name="setup_user_key">User Key</string>
+    <!-- Connection screen field placeholder -->
+    <string name="setup_user_key_example">e.g. joe, jane</string>
+    <!-- Connection screen field help -->
+    <string name="setup_user_key_help">Optional. Separates tile config per user on the same server.</string>
+    <!-- Connection screen field -->
+    <string name="setup_device_name">Watch Device Name</string>
+    <!-- Connection screen field placeholder -->
+    <string name="setup_device_name_example">e.g. Gabor\'s Watch</string>
+    <!-- Connection screen field help -->
+    <string name="setup_device_name_help">A friendly name for this watch. Used by the audio sink to identify the device.</string>
+    <!-- Connection screen section -->
+    <string name="setup_main_server">Main Server</string>
+    <!-- Connection screen section help -->
+    <string name="setup_main_server_help">The server your watch connects to at runtime for item states, commands, and real-time updates. Can be myopenhab.org (cloud) or your local server if it\'s accessible from the internet.</string>
+    <!-- Connection screen section -->
+    <string name="setup_config_server">Config Server</string>
+    <!-- Connection screen section help -->
+    <string name="setup_config_server_help">Your local openHAB server, used by this app to save tile and complication configurations. Required because myopenhab.org doesn\'t support REST write operations. Only needed during setup — the watch doesn\'t use it.</string>
+    <!-- Connection screen switch -->
+    <string name="setup_allow_watch_local">Allow watch to use this server</string>
+    <!-- Connection screen section -->
+    <string name="setup_other">Other</string>
+    <!-- Connection screen section help -->
+    <string name="setup_other_help">Optional settings for enhanced features on the watch.</string>
+    <!-- Connection screen, Save & Sync button -->
+    <string name="setup_testing">Testing…</string>
+    <!-- Connection screen, Save & Sync button -->
+    <string name="setup_syncing">Syncing…</string>
+    <!-- Connection screen, Save & Sync button and icon -->
+    <string name="setup_synced">Synced</string>
+    <!-- Connection screen button -->
+    <string name="setup_save_and_sync">Save &amp; Sync</string>
+    <!-- Connection screen, warning dialog -->
+    <string name="setup_issues_title">Connection issues</string>
+    <!-- Connection screen, warning dialog -->
+    <string name="setup_issues_message">Some connections failed:</string>
+    <!-- Connection screen, warning dialog -->
+    <string name="setup_save_anyway_question">Save anyway?</string>
+    <!-- Connection screen, warning dialog button -->
+    <string name="setup_save_anyway">Save anyway</string>
+    <!-- Dialog button -->
+    <string name="cancel">Cancel</string>
+    <!-- Connection screen field placeholder -->
+    <string name="setup_openhab_url_example" translatable="false">https://openhab.example.com</string>
+    <!-- Connection screen, config server -->
+    <string name="setup_authentication">Authentication</string>
+    <!-- Connection screen, config server toggle -->
+    <string name="setup_basic_auth">Basic Auth</string>
+    <!-- Connection screen, config server toggle and field -->
+    <string name="setup_api_token">API Token</string>
+    <!-- Connection screen field placeholder -->
+    <string name="setup_api_token_example" translatable="false">oh.tokenname.xxxxx</string>
+    <!-- Connection screen field help -->
+    <string name="setup_api_token_help">Generate in openHAB Settings > API Security</string>
+    <!-- Content description of the show/hide password button -->
+    <string name="hide">Hide</string>
+    <!-- Content description of the show/hide password button -->
+    <string name="show">Show</string>
+    <!-- Content description of the test result icon -->
+    <string name="setup_connected">Connected</string>
+    <!-- Content description of the test result icon -->
+    <string name="setup_failed">Failed</string>
+    <!-- Content description of the help icon -->
+    <string name="help">Help</string>
+    <!-- Connection screen field -->
+    <string name="setup_tts_key">Google Cloud TTS API Key (optional)</string>
+    <!-- Connection screen field placeholder -->
+    <string name="setup_tts_key_example" translatable="false">AIza…</string>
+    <!-- Connection screen field help -->
+    <string name="setup_tts_key_help">API token to access Google TTS service for enhanced voice features</string>
+    <!-- Watch Settings, section card and title -->
+    <string name="ws_voice">Voice</string>
+    <!-- Watch Settings, section card and title -->
+    <string name="ws_notifications">Notifications</string>
+    <!-- Watch Settings, section card and title -->
+    <string name="ws_misc">Misc</string>
+    <!-- Watch Settings, section card and title -->
+    <string name="ws_theme">Theme</string>
+    <!-- Watch Settings, section card and title -->
+    <string name="ws_language">Language</string>
+    <!-- Watch Settings, subtitle of the Language card -->
+    <string name="ws_language_subtitle">Phone and watch</string>
+    <!-- Watch Settings, Language list, first entry -->
+    <string name="ws_language_system">System default</string>
+    <!-- Toast -->
+    <string name="ws_disconnected">Watch disconnected</string>
+    <!-- Watch Settings, loading -->
+    <string name="ws_reading">Reading settings from watch…</string>
+    <!-- Watch Settings, error -->
+    <string name="ws_load_failed">Failed to load settings</string>
+    <!-- Button -->
+    <string name="retry">Retry</string>
+    <!-- Watch Settings, Voice card subtitle -->
+    <string name="ws_commands_enabled">Commands enabled</string>
+    <!-- Watch Settings, Voice card subtitle -->
+    <string name="ws_commands_disabled">Commands disabled</string>
+    <!-- Watch Settings, Notifications card subtitle -->
+    <string name="ws_not_available">Not available</string>
+    <!-- Watch Settings, Notifications card subtitle and switch -->
+    <string name="enabled">Enabled</string>
+    <!-- Watch Settings, Notifications card subtitle -->
+    <string name="disabled">Disabled</string>
+    <!-- Watch Settings, Misc card subtitle -->
+    <string name="ws_debug_on">Debug on</string>
+    <!-- Watch Settings, Misc card subtitle -->
+    <string name="ws_debug_off">Debug off</string>
+    <!-- Watch Settings, Misc card subtitle; %1$s = Debug on or Debug off -->
+    <string name="ws_misc_backup_on">%1$s · Backup on</string>
+    <!-- Theme name -->
+    <string name="theme_amber">Amber</string>
+    <!-- Theme name -->
+    <string name="theme_blue">Blue</string>
+    <!-- Theme name -->
+    <string name="theme_green">Green</string>
+    <!-- Theme name -->
+    <string name="theme_purple">Purple</string>
+    <!-- Theme name -->
+    <string name="theme_red">Red</string>
+    <!-- Watch Settings, Voice switch -->
+    <string name="ws_voice_commands">Voice Commands</string>
+    <!-- Watch Settings, Voice and Notifications switch -->
+    <string name="ws_read_aloud">Read Aloud</string>
+    <!-- Watch Settings, Voice slider -->
+    <string name="ws_speech_rate">Speech Rate</string>
+    <!-- Watch Settings, Voice slider -->
+    <string name="ws_pitch">Pitch</string>
+    <!-- Watch Settings, Voice test button -->
+    <string name="ws_playing">Playing…</string>
+    <!-- Watch Settings, Voice test button -->
+    <string name="ws_test_voice">Test Voice</string>
+    <!-- Watch Settings, Voice -->
+    <string name="ws_no_speaker_voice">Audio response settings unavailable — watch has no speaker.</string>
+    <!-- Watch Settings, Notifications -->
+    <string name="ws_notifications_unavailable">Push notifications are not available. Install the Mobile Audio binding on your openHAB server and configure its Firebase service account and client config to enable notifications to the watch.</string>
+    <!-- Watch Settings, Notifications switch -->
+    <string name="ws_alert_sound">Alert Sound</string>
+    <!-- Watch Settings, Notifications dropdown -->
+    <string name="ws_read_priority">Read Priority</string>
+    <!-- Watch Settings, Notifications -->
+    <string name="ws_no_speaker_audio">Audio settings unavailable — watch has no speaker.</string>
+    <!-- Watch Settings, Read Priority option -->
+    <string name="priority_low">Low</string>
+    <!-- Watch Settings, Read Priority option -->
+    <string name="priority_normal">Normal</string>
+    <!-- Watch Settings, Read Priority option -->
+    <string name="priority_high">High</string>
+    <!-- Watch Settings, Misc switch -->
+    <string name="ws_debug_mode">Debug Mode</string>
+    <!-- Watch Settings, Misc switch -->
+    <string name="ws_server_backup">Server Backup</string>
+    <!-- Watch Settings, Misc button -->
+    <string name="ws_restore_backup">Restore from Backup</string>
+    <!-- Watch Settings, Voice -->
+    <string name="ws_loading_voices">Loading voices…</string>
+    <!-- Watch Settings, Voice -->
+    <string name="ws_no_voices">No voices available</string>
+    <!-- Watch Settings, Voice dropdown -->
+    <string name="ws_select_voice">Select a voice</string>
+    <!-- Watch Settings, Voice dropdown label -->
+    <string name="ws_voice_label">Voice</string>
+    <!-- Content description of the check mark -->
+    <string name="selected">Selected</string>
+    <!-- Watch Settings, load error -->
+    <string name="ws_err_watch_not_connected">Watch not connected</string>
+    <!-- Watch Settings, restore error -->
+    <string name="ws_err_config_server">Config server not configured</string>
+    <!-- Watch Settings, restore error -->
+    <string name="ws_err_device_name">Device name not configured</string>
+    <!-- Watch Settings, restore error; %1$s = device name -->
+    <string name="ws_err_no_backup">No backup found for \'%1$s\'</string>
+    <!-- Watch Settings, backup status -->
+    <string name="ws_skip_config_server">Config server not configured</string>
+    <!-- Watch Settings, backup status -->
+    <string name="ws_skip_device_name">Set a watch device name to enable backup</string>
+    <!-- Watch Settings, backup status -->
+    <string name="ws_backup_write_failed">Backup write failed</string>
+    <!-- Watch Settings, slider value, for example 1.5x -->
+    <string name="ws_multiplier" translatable="false">%1$.1fx</string>
+    <!-- Misc settings, voice assistant section -->
+    <string name="assist_title">Watch Voice Assistant</string>
+    <!-- Misc settings, voice assistant section -->
+    <string name="assist_intro">Use openHAB as the voice assistant on your watch. After setup, long-press the Home button to send voice commands to openHAB.</string>
+    <!-- Misc settings, voice assistant button -->
+    <string name="assist_check">Check watch status</string>
+    <!-- Misc settings, voice assistant status -->
+    <string name="assist_ok">✅ Assistant configured correctly. Long-press Home button to use.</string>
+    <!-- Misc settings, voice assistant status -->
+    <string name="assist_not_registered">⚠️ Permission granted but not registered.</string>
+    <!-- Misc settings, voice assistant status -->
+    <string name="assist_setup_needed">❌ Setup needed — see instructions below.</string>
+    <!-- Misc settings, voice assistant button -->
+    <string name="assist_register">Register</string>
+    <!-- Misc settings, voice assistant -->
+    <string name="assist_one_time">One-time setup required from a PC.</string>
+    <!-- Misc settings, voice assistant button -->
+    <string name="assist_copy_command">Copy command</string>
+    <!-- Misc settings, voice assistant link -->
+    <string name="assist_instructions">Setup instructions</string>
+    <!-- Misc settings, voice assistant error; %1$s = reason -->
+    <string name="assist_register_failed">Register failed: %1$s</string>
+    <!-- Misc settings, voice assistant error -->
+    <string name="assist_no_response">Watch not connected or did not respond. Make sure the openHAB watch app is installed.</string>
+    <!-- Misc settings, voice assistant error; %1$s = reason -->
+    <string name="assist_test_failed">Test failed: %1$s</string>
+    <!-- Tile designer, page carousel, content description and dialog button -->
+    <string name="page_delete">Delete</string>
+    <!-- Tile designer, page carousel, content description and dialog button -->
+    <string name="page_rename">Rename</string>
+    <!-- Tile designer, delete page dialog -->
+    <string name="page_delete_title">Delete Page</string>
+    <!-- Tile designer, delete page dialog; %1$s = page name -->
+    <string name="page_delete_message">Delete page \"%1$s\"? All items on this page will be removed.</string>
+    <!-- Tile designer, rename page dialog -->
+    <string name="page_rename_title">Rename Page</string>
+    <!-- Tile designer, rename page dialog field -->
+    <string name="page_name">Page Name</string>
+    <!-- Tile designer, rename page dialog; characters used / allowed -->
+    <string name="page_name_counter" translatable="false">%1$d/%2$d</string>
+    <!-- Tile designer, theme selector title -->
+    <string name="theme_preview_title">Tile Theme Preview</string>
+    <!-- Tile designer, item picker title -->
+    <string name="picker_title">Assign to Slot</string>
+    <!-- Content description of close buttons -->
+    <string name="close">Close</string>
+    <!-- Tile designer, item picker tab -->
+    <string name="picker_tab_item">Item</string>
+    <!-- Tile designer, item picker tab -->
+    <string name="picker_tab_navigate">Navigate</string>
+    <!-- Tile designer, item picker search field -->
+    <string name="picker_search">Search items…</string>
+    <!-- Content description of the clear search button -->
+    <string name="clear">Clear</string>
+    <!-- Content description of the filter icon -->
+    <string name="picker_filter">Filter</string>
+    <!-- Tile designer, item picker filter chip -->
+    <string name="picker_filter_all">All</string>
+    <!-- Tile designer, item picker, page list -->
+    <string name="picker_navigate_hint">Navigate to this page on tap</string>
+    <!-- Content description of the arrow -->
+    <string name="picker_navigate_icon">Navigate to group</string>
+    <!-- Watch preview, content description -->
+    <string name="preview_voice">Voice</string>
+    <!-- Watch preview, content description of an empty slot; %1$d = slot number -->
+    <string name="preview_add_item">Add item to slot %1$d</string>
+    <!-- Tile designer, slot sheet title; %1$d = slot number -->
+    <string name="slot_title">Slot %1$d</string>
+    <!-- Tile designer, slot sheet section -->
+    <string name="slot_appearance">Appearance</string>
+    <!-- Tile designer, slot sheet field -->
+    <string name="slot_label">Label</string>
+    <!-- Tile designer, slot sheet field placeholder -->
+    <string name="slot_label_hint">Display name</string>
+    <!-- Tile designer, slot sheet switch -->
+    <string name="slot_show_label">Show label</string>
+    <!-- Tile designer, slot sheet field -->
+    <string name="slot_icon">Icon</string>
+    <!-- Tile designer, slot sheet field placeholder -->
+    <string name="slot_icon_hint">Tap to choose</string>
+    <!-- Content description of the icon search button -->
+    <string name="slot_browse_icons">Browse icons</string>
+    <!-- Tile designer, slot sheet, how the state is shown -->
+    <string name="slot_state_display">State Display</string>
+    <!-- Tile designer, slot sheet, state display option -->
+    <string name="slot_state_color">Color</string>
+    <!-- Tile designer, slot sheet, state display option -->
+    <string name="slot_state_value">Value</string>
+    <!-- Tile designer, slot sheet, state display option -->
+    <string name="slot_state_none">None</string>
+    <!-- Tile designer, slot sheet section and dropdown label -->
+    <string name="slot_action">Action</string>
+    <!-- Tile designer, slot sheet field -->
+    <string name="slot_command">Command</string>
+    <!-- Tile designer, slot sheet field placeholder; an openHAB command -->
+    <string name="slot_command_example" translatable="false">ON</string>
+    <!-- Tile designer, slot sheet field help -->
+    <string name="slot_command_help">Fixed command sent on tap</string>
+    <!-- Tile designer, slot sheet switch -->
+    <string name="slot_confirmation">Confirmation</string>
+    <!-- Tile designer, slot sheet switch help -->
+    <string name="slot_confirmation_help">Ask before executing</string>
+    <!-- Tile designer, slot sheet switch -->
+    <string name="slot_aggregate">Aggregate State</string>
+    <!-- Tile designer, slot sheet switch help -->
+    <string name="slot_aggregate_help">Active if any target page item is on</string>
+    <!-- Tile designer, slot sheet section -->
+    <string name="slot_advanced">Advanced</string>
+    <!-- Tile designer, slot sheet row -->
+    <string name="slot_action_item">Action Item</string>
+    <!-- Tile designer, slot sheet row -->
+    <string name="slot_state_item">State Item</string>
+    <!-- Tile designer, slot sheet row value -->
+    <string name="slot_same_as_primary">Same as primary</string>
+    <!-- Content description of the pick item button -->
+    <string name="pick">Pick</string>
+    <!-- Tile designer, slot sheet switch -->
+    <string name="slot_invert">Invert State</string>
+    <!-- Tile designer, slot sheet switch help -->
+    <string name="slot_invert_help">Flip active/inactive display</string>
+    <!-- Tile designer, slot sheet section -->
+    <string name="slot_double_tap">Double Tap</string>
+    <!-- Tile designer, slot sheet switch -->
+    <string name="slot_complement">Complement Action</string>
+    <!-- Tile designer, slot sheet switch help -->
+    <string name="slot_complement_opens">Double-tap opens control</string>
+    <!-- Tile designer, slot sheet switch help -->
+    <string name="slot_complement_toggles">Double-tap toggles ON/OFF</string>
+    <!-- Tile designer, slot sheet row -->
+    <string name="slot_double_tap_item">Double Tap Item</string>
+    <!-- Tile designer, slot sheet row value -->
+    <string name="slot_double_tap_none">None (use complement or disable)</string>
+    <!-- Tile designer, slot sheet field -->
+    <string name="slot_double_tap_command">Double Tap Command</string>
+    <!-- Tile designer, slot sheet button -->
+    <string name="slot_remove">Remove</string>
+    <!-- Button -->
+    <string name="save">Save</string>
+    <!-- Tile designer, slot sheet dropdown label -->
+    <string name="action_type">Type</string>
+    <!-- Tile designer, slot sheet action option -->
+    <string name="action_auto">Auto (detect from item)</string>
+    <!-- Tile designer, slot sheet action option -->
+    <string name="action_toggle">Toggle</string>
+    <!-- Tile designer, slot sheet action option -->
+    <string name="action_fixed_command">Fixed Command</string>
+    <!-- Tile designer, slot sheet action option -->
+    <string name="action_navigate">Navigate to Page</string>
+    <!-- Tile designer, slot sheet action option -->
+    <string name="action_auto_short">Auto</string>
+    <!-- Tile designer, slot sheet dropdown label -->
+    <string name="slot_target_page">Target Page</string>
+    <!-- Tile designer, screen title -->
+    <string name="td_title">Tile Design</string>
+    <!-- Content description of the import button -->
+    <string name="td_import_metadata">Import from metadata</string>
+    <!-- Content description of the reload button -->
+    <string name="td_reload">Reload</string>
+    <!-- Tile designer, loading -->
+    <string name="td_loading">Loading tile configuration…</string>
+    <!-- Tile designer, page footer; %1$d = used, %2$d = available -->
+    <string name="td_slots_used">Slots used: %1$d/%2$d</string>
+    <!-- Content description of the duplicate button -->
+    <string name="td_duplicate_page">Duplicate page</string>
+    <!-- Content description of the add page button -->
+    <string name="td_add_page">Add page</string>
+    <!-- Tile designer, shown when no config server is set -->
+    <string name="td_read_only">Read-only — configure local server to edit</string>
+    <!-- Tile designer, add page dialog -->
+    <string name="td_add_page_title">Add Page</string>
+    <!-- Tile designer, add page dialog field -->
+    <string name="td_page_label">Page Label</string>
+    <!-- Tile designer, add page dialog field placeholder -->
+    <string name="td_page_label_example">e.g. Living Room</string>
+    <!-- Tile designer, add page dialog button -->
+    <string name="td_add">Add</string>
+    <!-- Tile designer, duplicate page dialog -->
+    <string name="td_save_as">Save As…</string>
+    <!-- Tile designer, default name of a duplicated page; %1$s = page name -->
+    <string name="td_copy_suffix">%1$s (copy)</string>
+    <!-- Tile designer, error -->
+    <string name="td_err_no_local">Local server not configured — required for tile designer</string>
+    <!-- Tile designer, error -->
+    <string name="td_err_load">Failed to load tile config</string>
+    <!-- Tile designer, hint when the preview theme is changed -->
+    <string name="td_theme_preview_hint">Preview only. Change the theme in Watch Settings.</string>
+    <!-- Tile designer, message -->
+    <string name="td_create_failed">Failed to create page: %1$s</string>
+    <!-- Tile designer, message -->
+    <string name="td_page_created">Page created</string>
+    <!-- Tile designer, message -->
+    <string name="td_duplicate_failed">Failed to duplicate page: %1$s</string>
+    <!-- Tile designer, message -->
+    <string name="td_page_duplicated">Page duplicated</string>
+    <!-- Tile designer, message -->
+    <string name="td_delete_failed">Failed to delete page: %1$s</string>
+    <!-- Tile designer, message -->
+    <string name="td_page_deleted">Page deleted</string>
+    <!-- Tile designer, message -->
+    <string name="td_importing">Importing from metadata…</string>
+    <!-- Tile designer, message -->
+    <string name="td_no_local">Local server not configured</string>
+    <!-- Tile designer, message -->
+    <string name="td_fetch_failed">Failed to fetch metadata: %1$s</string>
+    <!-- Tile designer, message -->
+    <string name="td_no_metadata">No items with wearTile metadata found</string>
+    <!-- Tile designer, snackbar after an import: number of pages, then number of slots -->
+    <string name="td_imported">Imported. Pages: %1$d, slots: %2$d</string>
+    <!-- Tile designer, message -->
+    <string name="td_save_no_local">Local server not configured — cannot save</string>
+    <!-- Tile designer, message -->
+    <string name="td_save_failed">Save failed: %1$s</string>
+    <!-- Tile designer, icon picker title -->
+    <string name="icons_title">Choose Icon</string>
+    <!-- Tile designer, icon picker search field -->
+    <string name="icons_search">Search icons…</string>
+    <!-- Tile designer, icon picker source chip (Material Design Icons) -->
+    <string name="icons_source_mdi" translatable="false">MDI</string>
+    <!-- Tile designer, icon picker source chip (Material Symbols) -->
+    <string name="icons_source_material" translatable="false">Material</string>
+    <!-- Tile designer, icon picker, empty search result -->
+    <string name="icons_none_found">No icons found. Try a different term.</string>
+    <!-- Product name -->
+    <string name="openhab" translatable="false">openHAB</string>
+    <!-- Complications, item picker title -->
+    <string name="cmp_add_title">Add Complication</string>
+    <!-- Complications, complication type name -->
+    <string name="cmp_type_short_text">Short Text</string>
+    <!-- Complications, complication type name -->
+    <string name="cmp_type_long_text">Long Text</string>
+    <!-- Complications, complication type name -->
+    <string name="cmp_type_ranged_value">Ranged Value</string>
+    <!-- Complications, complication type name -->
+    <string name="cmp_type_icon">Icon</string>
+    <!-- Complications screen title -->
+    <string name="cmp_title">Complications</string>
+    <!-- Complications screen, subtitle; %1$d = used, %2$d = available -->
+    <string name="cmp_slots_count">Slots: %1$d/%2$d</string>
+    <!-- Content description of the import button -->
+    <string name="cmp_import_metadata">Import from metadata</string>
+    <!-- Content description of the add button -->
+    <string name="cmp_add">Add complication</string>
+    <!-- Complications screen, loading -->
+    <string name="cmp_loading">Loading complications…</string>
+    <!-- Complications screen, empty state -->
+    <string name="cmp_none">No complications configured</string>
+    <!-- Complications screen, empty state -->
+    <string name="cmp_none_hint">Tap + to add an item for the watch face</string>
+    <!-- Complications screen, name of a slot without label -->
+    <string name="cmp_slot_default">Slot %1$d</string>
+    <!-- Complications screen, remove dialog -->
+    <string name="cmp_remove_title">Remove complication?</string>
+    <!-- Complications screen, remove dialog; %1$s = complication name, %2$d = slot number -->
+    <string name="cmp_remove_message">Remove \"%1$s\" from Slot %2$d? Remaining slots will be renumbered.</string>
+    <!-- Complications screen, remove dialog button -->
+    <string name="cmp_remove">Remove</string>
+    <!-- Complications, error -->
+    <string name="cmp_err_no_server">No server configured</string>
+    <!-- Complications, error -->
+    <string name="cmp_err_load">Failed to load: %1$s</string>
+    <!-- Complications, message -->
+    <string name="cmp_no_local">Local server not configured</string>
+    <!-- Complications, message -->
+    <string name="cmp_fetch_failed">Failed to fetch: %1$s</string>
+    <!-- Complications, message -->
+    <string name="cmp_no_items">No complication items found in metadata</string>
+    <!-- Complications, message -->
+    <string name="cmp_all_configured">All items already configured (%1$d)</string>
+    <!-- Complications, message after import; %1$s = Imported N complications -->
+    <string name="cmp_imported_skipped">%1$s (skipped, no empty slot: %2$d)</string>
+    <!-- Complications, message -->
+    <string name="cmp_save_failed">Save failed: %1$s</string>
+    <!-- Fallback text of an error without message -->
+    <string name="unknown_error">Unknown error</string>
+    <!-- Complications, slot sheet title; %1$d = slot number -->
+    <string name="cs_header">Slot %1$d — Configure</string>
+    <!-- Complications, slot sheet; %1$s = item name -->
+    <string name="cs_item">Item: %1$s</string>
+    <!-- Complications, slot sheet field placeholder -->
+    <string name="cs_label_hint">Display name (fallback for title)</string>
+    <!-- Complications, slot sheet field placeholder -->
+    <string name="cs_icon_hint">Shared icon for all types</string>
+    <!-- Complications, slot sheet switch -->
+    <string name="cs_read_only">Read-only</string>
+    <!-- Complications, slot sheet switch help -->
+    <string name="cs_read_only_help">Tapping shows the value instead of an edit control</string>
+    <!-- Complications, slot sheet section help -->
+    <string name="cs_short_text_help">text max 7 chars, title max 7 chars</string>
+    <!-- Complications, slot sheet section help -->
+    <string name="cs_long_text_help">no strict char limit</string>
+    <!-- Complications, slot sheet section help -->
+    <string name="cs_ranged_help">value from item state, text/title max 7 chars</string>
+    <!-- Complications, slot sheet section help -->
+    <string name="cs_mono_help">icon-only complication, state-based</string>
+    <!-- Complications, slot sheet title field placeholder -->
+    <string name="cs_title_hint">Label</string>
+    <!-- Complications, slot sheet; characters used / allowed -->
+    <string name="cs_counter" translatable="false">%1$d/%2$d</string>
+    <!-- Complications, slot sheet field placeholder -->
+    <string name="cs_default_icon">Default icon</string>
+    <!-- Complications, slot sheet field label; %1$s = field name -->
+    <string name="cs_optional">%1$s (optional)</string>
+    <!-- Complications, slot sheet field placeholder -->
+    <string name="cs_active_icon_hint">Icon when item is ON/active</string>
+    <!-- Complications, slot sheet field placeholder -->
+    <string name="cs_inactive_icon_hint">Icon when item is OFF/inactive</string>
+    <!-- Content description of the icon search button -->
+    <string name="cs_browse">Browse</string>
+    <!-- Complications, slot sheet button -->
+    <string name="cs_clear_slot">Clear slot</string>
+    <!-- Complications, pattern field help; %1$s = length used / allowed, %2$s = preview -->
+    <string name="cs_pattern_with_length">%1$s · Preview: %2$s</string>
+    <!-- Complications, pattern field help -->
+    <string name="cs_pattern_preview">Preview: %1$s</string>
+    <!-- Complications, pattern field help -->
+    <string name="cs_pattern_empty">uses item state as-is</string>
+    <!-- Complications, pattern field help; %1$s = length used / allowed -->
+    <string name="cs_pattern_empty_with_length">%1$s · uses item state as-is</string>
+    <!-- Content description of the help icon -->
+    <string name="cs_pattern_help">Pattern help</string>
+    <!-- Complications, pattern help card title -->
+    <string name="cs_pattern_reference">Format Pattern Reference</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_integer">Integer</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_one_decimal">1 decimal</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_with_unit">With unit</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_percent">Percent</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_with_text">With text</string>
+    <!-- Complications, pattern help card -->
+    <string name="cs_pattern_raw">Raw state</string>
+    <!-- Complications, pattern help card note; %1$s = the characters %% -->
+    <string name="cs_pattern_note">Use %1$s for a literal percent sign.\nLeave empty to use the server\'s default format.</string>
+    <!-- Complications, pattern help card; %1$s = example result -->
+    <string name="cs_pattern_result" translatable="false">→ %1$s</string>
+    <!-- Complications, pattern field error; %1$s = reason -->
+    <string name="cs_pattern_invalid">Invalid pattern: %1$s</string>
+    <!-- Tile designer, item picker, number of items found -->
+    <plurals name="picker_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <!-- Tile designer, warning above a page -->
+    <plurals name="td_hidden_buttons">
+        <item quantity="one">%1$d button hidden by the current layout. Remove it if not needed.</item>
+        <item quantity="other">%1$d buttons hidden by the current layout. Remove them if not needed.</item>
+    </plurals>
+    <!-- Complications, message after import -->
+    <plurals name="cmp_imported">
+        <item quantity="one">Imported %1$d complication</item>
+        <item quantity="other">Imported %1$d complications</item>
+    </plurals>
 </resources>

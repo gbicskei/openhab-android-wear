@@ -37,6 +37,10 @@ android {
         }
     }
 
+    androidResources {
+        // Builds the per-app language list (locales_config.xml) from the values-* folders
+        generateLocaleConfig = true
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -54,6 +58,8 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            // en-XA / ar-XB pseudo-locales to check long and mirrored text
+            isPseudoLocalesEnabled = true
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }

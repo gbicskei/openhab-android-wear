@@ -10,17 +10,21 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.VoicePreferenceStore
+import org.openhab.habdroid.wear.R
 import org.openhab.habdroid.wear.util.ServerTtsPlayer
 import org.openhab.habdroid.wear.util.TtsManager
+import org.openhab.habdroid.wear.util.UiText
 import javax.inject.Inject
+import org.openhab.habdroid.wear.data.repository.VoiceCommandException
+import org.openhab.habdroid.wear.util.uiText
 
 sealed interface VoiceUiState {
     data object Idle : VoiceUiState
     data class Listening(val rmsLevel: Float = 0f, val partialText: String = "") : VoiceUiState
     data object Processing : VoiceUiState
     data class Sending(val command: String) : VoiceUiState
-    data class Success(val responseText: String, val isSpeaking: Boolean = false, val ttsUsed: Boolean = false) : VoiceUiState
-    data class Error(val message: String) : VoiceUiState
+    data class Success(val responseText: UiText, val isSpeaking: Boolean = false, val ttsUsed: Boolean = false) : VoiceUiState
+    data class Error(val message: UiText) : VoiceUiState
 }
 
 /** Handles voice command flow — sends recognized speech text to the openHAB voice interpreter endpoint. */
@@ -40,7 +44,7 @@ class VoiceCommandViewModel @Inject constructor(
             _uiState.value = VoiceUiState.Sending(text)
             repository.sendVoiceCommand(text)
                 .onSuccess { responseText ->
-                    val displayText = responseText.ifBlank { "Done" }
+                    val displayText = if (responseText.isBlank()) UiText.res(R.string.voice_done) else UiText.Plain(responseText)
 
                     // Speak the response if TTS is enabled
                     val ttsEnabled = voicePreferenceStore.voiceResponseSpoken.first()
@@ -71,13 +75,13 @@ class VoiceCommandViewModel @Inject constructor(
                 }
                 .onFailure { error ->
                     _uiState.value = VoiceUiState.Error(
-                        error.message ?: "Command failed"
+                        (error as? VoiceCommandException)?.uiText ?: error.uiText(R.string.voice_command_failed)
                     )
                 }
         }
     }
 
-    fun setError(message: String) {
+    fun setError(message: UiText) {
         _uiState.value = VoiceUiState.Error(message)
     }
 

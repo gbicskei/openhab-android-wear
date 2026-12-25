@@ -56,6 +56,12 @@ The watch doesn't watch for config changes. When you're done, tap **Sync to Watc
 
 Amber, Blue, Green, Purple or Red. Change it on the watch (press and hold the tile → pencil, then turn the crown), in the watch app's Settings → Theme, or on the phone in **Watch Settings** → Theme. The theme row in the tile designer only recolours the preview.
 
+### Language
+
+wearOH follows the system language of the watch and shows English where a language has no translation. To pick another one, open the watch app's Settings → Language and choose "System default" or one of 40 languages. The choice is shared with the phone app, so changing it on either device changes both. On the phone, open Watch Settings → Language. On Android 13 and later the phone's system "App languages" screen works too.
+
+The translations are machine-made and not reviewed. Languages: Afrikaans, Bulgarian, Catalan, Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Luxembourgish, Norwegian Bokmål, Polish, Portuguese (Portugal and Brazil), Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swedish, Tagalog, Thai, Turkish, Ukrainian and Vietnamese.
+
 ## Reading the tile
 
 <p><img src="../attachments/featuretest/tile_main.png" width="240" alt="Main page of the feature-test tile"></p>
@@ -81,7 +87,7 @@ With **Action** on **Auto**, the item type decides what a tap does:
 | Item with command options | Choice picker |
 | Contact | Nothing (display only) |
 
-**Toggle** forces a toggle (skips rotary and choice picker, but not the color or shutter screens). **Fixed Command** sends one command. **Navigate to Page** switches page. **Confirmation** adds a Yes/No question before the action. Full routing rules: [Configuration Schema](../reference/Configuration%20Schema.md#tap-action-routing-watch-side).
+**Toggle** forces a toggle (skips rotary and choice picker, but not the color or shutter screens). **Fixed Command** sends one command. **Navigate to Page** switches page. **Confirmation** adds a confirmation question (✕ / ✓) before the action. Full routing rules: [Configuration Schema](../reference/Configuration%20Schema.md#tap-action-routing-watch-side).
 
 ## Tile recipes
 
@@ -157,13 +163,13 @@ A `Contact` is display only; taps do nothing.
 
 The gate takes a pulse command, a separate sensor tells whether it's open, and you don't want to open it by accident.
 
-<p><img src="../attachments/featuretest/tile_more.png" width="200" alt="More page"> <img src="../attachments/featuretest/ctl_confirm.png" width="200" alt="Yes/No confirmation"></p>
+<p><img src="../attachments/featuretest/tile_more.png" width="200" alt="More page"> <img src="../attachments/featuretest/ctl_confirm.png" width="200" alt="Confirmation dialog"></p>
 
 | Setting | Value |
 |---------|-------|
 | Item | `FT_Gate` (the trigger) |
 | Action | **Fixed Command**, command `ON` |
-| Confirmation | on (Yes/No before sending) |
+| Confirmation | on (✕ / ✓ before sending) |
 | Advanced → State Item | `FT_GateState` (the contact) |
 | Advanced → Invert State | on if your sensor reports the opposite of what the ring should show |
 | State Display | **Color** |
@@ -176,7 +182,7 @@ Use **Action Item** in the same way when the button should show one item but sen
 
 ### Confirm before toggling
 
-For a lock, siren or anything you don't want to hit by accident: Action **Toggle**, **Confirmation** on. The watch asks Yes/No first.
+For a lock, siren or anything you don't want to hit by accident: Action **Toggle**, **Confirmation** on. The watch asks for confirmation (✕ / ✓) first.
 
 - *Try it:* `more` slot 2 (`FT_Lock`, also shows a `material:lock` icon), `secure` slot 1 (`FT_Siren`).
 
@@ -226,7 +232,7 @@ A rollershutter "toggle" moves it `UP` from 50% or more, `DOWN` below.
 
 ### Double tap sends a command
 
-A tap toggles a light, a double tap starts the party scene after a Yes/No.
+A tap toggles a light, a double tap starts the party scene after a ✕ / ✓ confirmation.
 
 - Item `FT_Light2`, Action **Toggle**.
 - Double Tap Item `FT_Scene`, Action **Fixed Command** `Party`, Confirmation on, State Display **Value** (the button text shows the scene).

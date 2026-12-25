@@ -42,6 +42,9 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dagger.hilt.android.AndroidEntryPoint
 import org.openhab.habdroid.wear.ui.theme.WearOHTheme
+import androidx.compose.ui.res.stringResource
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.asString
 
 /**
  * Roller shutter control activity.
@@ -81,11 +84,11 @@ fun RollerShutterScreen(
     ) {
         when {
             state.isLoading -> {
-                Text("Loading...", color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurface)
             }
 
             state.error != null -> {
-                Text("Error: ${state.error}", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.control_error, state.error?.asString().orEmpty()), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
 
             else -> {
@@ -119,7 +122,7 @@ fun RollerShutterScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Up",
+                                contentDescription = stringResource(R.string.shutter_up),
                                 modifier = Modifier.size(36.dp)
                             )
                         }
@@ -131,7 +134,7 @@ fun RollerShutterScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Stop,
-                                contentDescription = "Stop",
+                                contentDescription = stringResource(R.string.shutter_stop),
                                 modifier = Modifier.size(36.dp)
                             )
                         }
@@ -143,7 +146,7 @@ fun RollerShutterScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowDownward,
-                                contentDescription = "Down",
+                                contentDescription = stringResource(R.string.shutter_down),
                                 modifier = Modifier.size(36.dp)
                             )
                         }

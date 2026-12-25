@@ -1,5 +1,8 @@
 package org.openhab.habdroid.wear.phone.ui.complications
 
+import org.openhab.habdroid.wear.phone.util.asString
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,10 +75,11 @@ fun ComplicationEditorScreen(
     val isSaving by viewModel.isSaving.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let {
-            snackbarHostState.showSnackbar(it)
+            snackbarHostState.showSnackbar(it.resolve(context))
             viewModel.dismissSnackbar()
         }
     }
@@ -85,11 +89,11 @@ fun ComplicationEditorScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Complications")
+                        Text(stringResource(R.string.cmp_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val state = uiState
                         if (state is ComplicationUiState.Success) {
                             Text(
-                                text = "${state.editor.configuredCount}/${ComplicationListDto.MAX_SLOTS} slots",
+                                text = stringResource(R.string.cmp_slots_count, state.editor.configuredCount, ComplicationListDto.MAX_SLOTS),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -98,7 +102,7 @@ fun ComplicationEditorScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -109,10 +113,10 @@ fun ComplicationEditorScreen(
                         )
                     }
                     IconButton(onClick = { viewModel.importFromMetadata() }) {
-                        Icon(Icons.Default.Download, contentDescription = "Import from metadata")
+                        Icon(Icons.Default.Download, contentDescription = stringResource(R.string.cmp_import_metadata))
                     }
                     IconButton(onClick = { viewModel.loadComplications() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reload")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.td_reload))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -135,7 +139,7 @@ fun ComplicationEditorScreen(
                 ) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Add complication",
+                        contentDescription = stringResource(R.string.cmp_add),
                         tint = if (isFull) {
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                         } else {
@@ -155,7 +159,7 @@ fun ComplicationEditorScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Loading complications...")
+                        Text(stringResource(R.string.cmp_loading))
                     }
                 }
             }
@@ -165,7 +169,7 @@ fun ComplicationEditorScreen(
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(state.message, color = MaterialTheme.colorScheme.error)
+                    Text(state.message.asString(), color = MaterialTheme.colorScheme.error)
                 }
             }
 
@@ -181,13 +185,13 @@ fun ComplicationEditorScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                "No complications configured",
+                                stringResource(R.string.cmp_none),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Tap + to add an item for the watch face",
+                                stringResource(R.string.cmp_none_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -249,19 +253,19 @@ fun ComplicationEditorScreen(
                 // Delete confirmation dialog
                 confirmingDelete?.let { slotNum ->
                     val state2 = state // avoid shadowing
-                    val itemLabel = state2.editor.slots[slotNum]?.let { it.label.ifBlank { it.item } } ?: "Slot $slotNum"
+                    val itemLabel = state2.editor.slots[slotNum]?.let { it.label.ifBlank { it.item } } ?: stringResource(R.string.cmp_slot_default, slotNum)
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { viewModel.cancelDelete() },
-                        title = { Text("Remove complication?") },
-                        text = { Text("Remove \"$itemLabel\" from Slot $slotNum? Remaining slots will be renumbered.") },
+                        title = { Text(stringResource(R.string.cmp_remove_title)) },
+                        text = { Text(stringResource(R.string.cmp_remove_message, itemLabel, slotNum)) },
                         confirmButton = {
                             androidx.compose.material3.TextButton(onClick = { viewModel.confirmDelete() }) {
-                                Text("Remove", color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.cmp_remove), color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         },
                         dismissButton = {
                             androidx.compose.material3.TextButton(onClick = { viewModel.cancelDelete() }) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     )
@@ -414,7 +418,7 @@ private fun TypeIcon(type: ComplicationType, enabledTypes: Set<ComplicationType>
     }
     Icon(
         imageVector = icon,
-        contentDescription = type.displayName,
+        contentDescription = stringResource(type.nameRes),
         modifier = Modifier.size(16.dp),
         tint = if (enabled) {
             MaterialTheme.colorScheme.primary

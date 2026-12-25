@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.tiledesign.components
 
+import org.openhab.habdroid.wear.phone.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,7 +113,7 @@ fun PageCarousel(
                     ) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "Delete",
+                            contentDescription = stringResource(R.string.page_delete),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -122,7 +124,7 @@ fun PageCarousel(
                 ) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = "Rename",
+                        contentDescription = stringResource(R.string.page_rename),
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -243,18 +245,18 @@ fun PageCarousel(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Page") },
-            text = { Text("Delete page \"$currentLabel\"? All items on this page will be removed.") },
+            title = { Text(stringResource(R.string.page_delete_title)) },
+            text = { Text(stringResource(R.string.page_delete_message, currentLabel)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDeletePage(currentUid)
                     showDeleteDialog = false
                 }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.page_delete), color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         )
     }
@@ -271,21 +273,21 @@ private fun RenamePageDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename Page") },
+        title = { Text(stringResource(R.string.page_rename_title)) },
         text = {
             OutlinedTextField(
                 value = newLabel,
                 onValueChange = { newLabel = it.take(14) },
-                label = { Text("Page Name") },
-                supportingText = { Text("${newLabel.length}/14") },
+                label = { Text(stringResource(R.string.page_name)) },
+                supportingText = { Text(stringResource(R.string.page_name_counter, newLabel.length, 14)) },
                 singleLine = true
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(newLabel.trim()) }, enabled = isValid) { Text("Rename") }
+            TextButton(onClick = { onConfirm(newLabel.trim()) }, enabled = isValid) { Text(stringResource(R.string.page_rename), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     )
 }

@@ -39,6 +39,7 @@ import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.ThemeStore
 import org.openhab.habdroid.wear.data.repository.TilePreferenceStore
 import javax.inject.Inject
+import org.openhab.habdroid.wear.R
 
 private const val STATE_KEY_PAGE = "current_page"
 
@@ -626,7 +627,9 @@ class OpenHabTileService : TileService() {
                     )
                     .addContent(
                         LayoutElementBuilders.Text.Builder()
-                            .setText("No items configured.\nUse the phone companion app\nto set up your tile.")
+                            .setText(getString(R.string.tile_no_items))
+                            .setMaxLines(4)
+                            .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
                             .setFontStyle(
                                 LayoutElementBuilders.FontStyle.Builder()
                                     .setSize(sp(14f))

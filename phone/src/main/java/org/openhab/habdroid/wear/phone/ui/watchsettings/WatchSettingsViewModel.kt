@@ -1,5 +1,9 @@
 package org.openhab.habdroid.wear.phone.ui.watchsettings
 
+import org.openhab.habdroid.wear.shared.SupportedLanguages
+import org.openhab.habdroid.wear.phone.util.uiText
+import org.openhab.habdroid.wear.phone.util.UiText
+import org.openhab.habdroid.wear.phone.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,8 +45,10 @@ data class WatchSettingsUiState(
     val voicesLoading: Boolean = false,
     val testPlaying: Boolean = false,
     val restoreState: RestoreState = RestoreState.Idle,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val selectedTheme: String = "AMBER",
+    /** App language tag shared with the watch; empty = system language. */
+    val appLanguage: String = "",
     /** Whether the watch has a speaker. Defaults to true until synced. */
     val watchHasSpeaker: Boolean = true,
     /** Outcome of the most recent server backup write. */
@@ -61,8 +67,8 @@ sealed interface BackupStatus {
     data object Idle : BackupStatus
     data object Writing : BackupStatus
     data object Success : BackupStatus
-    data class Skipped(val reason: String) : BackupStatus
-    data class Failed(val reason: String) : BackupStatus
+    data class Skipped(val reason: UiText) : BackupStatus
+    data class Failed(val reason: UiText) : BackupStatus
 }
 
 /**
@@ -116,9 +122,20 @@ class WatchSettingsViewModel @Inject constructor(
         checkBindingInstalled()
         _uiState.update { it.copy(
             backupEnabled = credentialStore.isBackupEnabled,
-            selectedTheme = credentialStore.getSelectedTheme()
+            selectedTheme = credentialStore.getSelectedTheme(),
+            appLanguage = credentialStore.appLanguageState.value
         ) }
+        observeAppLanguage()
         observeSettingsForBackup()
+    }
+
+    /** A language change made elsewhere (watch, system "App languages" screen) updates the picker. */
+    private fun observeAppLanguage() {
+        viewModelScope.launch {
+            credentialStore.appLanguageState.collect { tag ->
+                _uiState.update { it.copy(appLanguage = tag) }
+            }
+        }
     }
 
     /**
@@ -135,7 +152,7 @@ class WatchSettingsViewModel @Inject constructor(
     private fun observeSettingsForBackup() {
         viewModelScope.launch {
             _uiState
-                .map { buildSettingsPayload(it.snapshot, it.selectedTheme) }
+                .map { buildSettingsPayload(it.snapshot, it.selectedTheme, it.appLanguage) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { scheduleBackupWrite() }
@@ -150,9 +167,10 @@ class WatchSettingsViewModel @Inject constructor(
      */
     private fun buildSettingsPayload(
         snapshot: WatchSettingsPayload = _uiState.value.snapshot,
-        theme: String = _uiState.value.selectedTheme
+        theme: String = _uiState.value.selectedTheme,
+        language: String = _uiState.value.appLanguage
     ): WatchSettingsPayload {
-        return snapshot.copy(theme = theme)
+        return snapshot.copy(theme = theme, appLanguage = language)
     }
 
     /**
@@ -161,10 +179,11 @@ class WatchSettingsViewModel @Inject constructor(
      */
     private fun syncToWatch(
         snapshot: WatchSettingsPayload = _uiState.value.snapshot,
-        theme: String = _uiState.value.selectedTheme
+        theme: String = _uiState.value.selectedTheme,
+        language: String = _uiState.value.appLanguage
     ) {
         viewModelScope.launch {
-            val payload = buildSettingsPayload(snapshot, theme)
+            val payload = buildSettingsPayload(snapshot, theme, language)
             watchSettingsClient.writeSettings(payload)
                 .onFailure { AppLog.w(TAG, "Failed to write settings DataItem: ${it.message}") }
         }
@@ -237,7 +256,7 @@ class WatchSettingsViewModel @Inject constructor(
                     // No DataItem yet — watch hasn't synced. Check if watch is connected.
                     val node = dataLayerSender.getConnectedWatch()
                     if (node == null) {
-                        _uiState.update { it.copy(loadState = LoadState.Error, errorMessage = "Watch not connected") }
+                        _uiState.update { it.copy(loadState = LoadState.Error, errorMessage = UiText.res(R.string.ws_err_watch_not_connected)) }
                         _watchDisconnected.value = true
                     } else {
                         // Watch connected but no DataItem — use defaults (first-time setup)
@@ -247,7 +266,7 @@ class WatchSettingsViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 AppLog.e(TAG, "Failed to load settings", e)
-                _uiState.update { it.copy(loadState = LoadState.Error, errorMessage = e.message) }
+                _uiState.update { it.copy(loadState = LoadState.Error, errorMessage = e.message?.let { UiText.Plain(it) }) }
             }
         }
     }
@@ -435,6 +454,20 @@ class WatchSettingsViewModel @Inject constructor(
         AppLog.d(TAG, "Theme set to $themeName")
     }
 
+    // ─── Language ───
+
+    /**
+     * Choose the app language of phone and watch ([tag] empty = system language). The watch is told
+     * first, because on Android 13+ applying the language restarts the activity.
+     */
+    fun selectLanguage(tag: String) {
+        val wanted = SupportedLanguages.normalize(tag)
+        _uiState.update { it.copy(appLanguage = wanted) }
+        syncToWatch(language = wanted)
+        credentialStore.saveAppLanguage(wanted)
+        AppLog.d(TAG, "Language set to '$wanted'")
+    }
+
     // ─── Backup toggle ───
 
     fun setBackupEnabled(enabled: Boolean) {
@@ -464,7 +497,7 @@ class WatchSettingsViewModel @Inject constructor(
         val localConfig = credentialStore.localConfig.first()
         if (localConfig == null || !localConfig.isConfigured) {
             AppLog.w(TAG, "Backup skipped: config server not configured")
-            _uiState.update { it.copy(backupStatus = BackupStatus.Skipped("Config server not configured")) }
+            _uiState.update { it.copy(backupStatus = BackupStatus.Skipped(UiText.res(R.string.ws_skip_config_server))) }
             return
         }
 
@@ -473,7 +506,7 @@ class WatchSettingsViewModel @Inject constructor(
         val deviceName = credentialStore.deviceName
         if (deviceName.isBlank()) {
             AppLog.w(TAG, "Backup skipped: device name not set")
-            _uiState.update { it.copy(backupStatus = BackupStatus.Skipped("Set a watch device name to enable backup")) }
+            _uiState.update { it.copy(backupStatus = BackupStatus.Skipped(UiText.res(R.string.ws_skip_device_name))) }
             return
         }
 
@@ -492,7 +525,7 @@ class WatchSettingsViewModel @Inject constructor(
             }
             .onFailure { e ->
                 AppLog.w(TAG, "Failed to write backup: ${e.message}")
-                _uiState.update { it.copy(backupStatus = BackupStatus.Failed(e.message ?: "Backup write failed")) }
+                _uiState.update { it.copy(backupStatus = BackupStatus.Failed(e.uiText(R.string.ws_backup_write_failed))) }
             }
     }
 
@@ -507,7 +540,7 @@ class WatchSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val localConfig = credentialStore.localConfig.first()
             if (localConfig == null || !localConfig.isConfigured) {
-                _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = "Config server not configured") }
+                _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = UiText.res(R.string.ws_err_config_server)) }
                 return@launch
             }
 
@@ -515,7 +548,7 @@ class WatchSettingsViewModel @Inject constructor(
             // device name (also the MobileAudio Thing id), not the user key.
             val deviceName = credentialStore.deviceName
             if (deviceName.isBlank()) {
-                _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = "Device name not configured") }
+                _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = UiText.res(R.string.ws_err_device_name)) }
                 return@launch
             }
 
@@ -523,18 +556,24 @@ class WatchSettingsViewModel @Inject constructor(
             result
                 .onSuccess { restoredSettings ->
                     if (restoredSettings == null) {
-                        _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = "No backup found for '$deviceName'") }
+                        _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = UiText.res(R.string.ws_err_no_backup, deviceName)) }
                         return@launch
                     }
                     val restoredTheme = restoredSettings.theme.ifBlank { _uiState.value.selectedTheme }
-                    _uiState.update { it.copy(snapshot = restoredSettings, selectedTheme = restoredTheme) }
+                    val restoredLanguage = restoredSettings.appLanguage.ifBlank { _uiState.value.appLanguage }
+                    _uiState.update {
+                        it.copy(snapshot = restoredSettings, selectedTheme = restoredTheme, appLanguage = restoredLanguage)
+                    }
                     // Push restored settings to watch
-                    syncToWatch(snapshot = restoredSettings, theme = restoredTheme)
+                    syncToWatch(snapshot = restoredSettings, theme = restoredTheme, language = restoredLanguage)
+                    if (restoredLanguage != credentialStore.appLanguageState.value) {
+                        credentialStore.saveAppLanguage(restoredLanguage)
+                    }
                     _uiState.update { it.copy(restoreState = RestoreState.Success) }
                     AppLog.d(TAG, "Settings restored from server backup")
                 }
                 .onFailure { e ->
-                    _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = e.message) }
+                    _uiState.update { it.copy(restoreState = RestoreState.Error, errorMessage = e.message?.let { UiText.Plain(it) }) }
                     AppLog.w(TAG, "Restore failed: ${e.message}")
                 }
         }

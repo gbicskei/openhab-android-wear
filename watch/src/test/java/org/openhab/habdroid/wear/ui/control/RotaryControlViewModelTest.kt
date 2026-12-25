@@ -24,6 +24,8 @@ import org.openhab.habdroid.wear.data.model.StateDescription
 import org.openhab.habdroid.wear.data.model.TileItem
 import org.openhab.habdroid.wear.data.repository.OpenHabRepository
 import org.openhab.habdroid.wear.data.repository.ThemeStore
+import org.openhab.habdroid.wear.R
+import org.openhab.habdroid.wear.util.UiText
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RotaryControlViewModelTest {
@@ -248,7 +250,7 @@ class RotaryControlViewModelTest {
         val vm = createViewModel("Dimmer1")
         advanceUntilIdle()
 
-        assertEquals("Timeout", vm.state.value.error)
+        assertEquals(UiText.Plain("Timeout"), vm.state.value.error)
     }
 
     @Test

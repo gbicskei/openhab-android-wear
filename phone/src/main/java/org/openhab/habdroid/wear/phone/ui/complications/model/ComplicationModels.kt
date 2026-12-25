@@ -1,5 +1,7 @@
 package org.openhab.habdroid.wear.phone.ui.complications.model
 
+import org.openhab.habdroid.wear.phone.R
+import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -103,11 +105,11 @@ data class ComplicationSlotDto(
  * Supported complication display types.
  * Maps to Wear OS ComplicationType constants.
  */
-enum class ComplicationType(val displayName: String) {
-    SHORT_TEXT("Short Text"),
-    LONG_TEXT("Long Text"),
-    RANGED_VALUE("Ranged Value"),
-    MONOCHROMATIC_IMAGE("Icon");
+enum class ComplicationType(@StringRes val nameRes: Int) {
+    SHORT_TEXT(R.string.cmp_type_short_text),
+    LONG_TEXT(R.string.cmp_type_long_text),
+    RANGED_VALUE(R.string.cmp_type_ranged_value),
+    MONOCHROMATIC_IMAGE(R.string.cmp_type_icon);
 
     companion object {
         /** All types suitable for numeric items (Number, Dimmer, etc.) */

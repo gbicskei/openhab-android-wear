@@ -124,6 +124,16 @@ class WatchSettingsDataItemClient @Inject constructor(
     }
 
     /**
+     * Publish a language change made outside the settings screen (system "App languages" screen).
+     * Does nothing if the watch has not synced yet; the watch then picks the language up on its first sync.
+     */
+    suspend fun writeAppLanguage(tag: String): Result<Unit> {
+        val current = read() ?: return Result.success(Unit)
+        if (current.appLanguage == tag) return Result.success(Unit)
+        return writeSettings(current.copy(appLanguage = tag))
+    }
+
+    /**
      * Read just the config timestamp. Convenience for sync detection.
      */
     suspend fun readConfigTimestamp(): String? = read()?.configTimestamp

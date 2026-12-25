@@ -129,12 +129,12 @@ The `main` page is required by the editor (created if missing) and can't be dele
 | `actionItem` | String? | null | Item that receives commands (and control activities) instead of `item`. |
 | `stateItem` | String? | null | Item whose state is displayed (and drives icon state, nav state, toggle direction) instead of `item`. |
 | `invertState` | Boolean | false | Flip the active/inactive interpretation of the display item. |
-| `actionConfirmation` | Boolean | false | Regular slots: Yes/No dialog before the tap action. Nav buttons: device-credential prompt before switching page. |
+| `actionConfirmation` | Boolean | false | Regular slots: confirmation dialog before the tap action. Nav buttons: device-credential prompt before switching page. |
 | `aggregateState` | Boolean | false | Nav buttons only: active if any non-nav slot on the target page is active. The editor enables it for new nav buttons. |
 | `doubleTapItem` | String? | null | Enables double-tap detection; secondary action targets this item. |
 | `doubleTapAction` | String? | null | `"toggle"`, `"command"`, or null (auto-detect). The editor never writes `"auto"`; the watch also maps `"auto"` to auto-detect. |
 | `doubleTapCommand` | String? | null | Command for `doubleTapAction = "command"`. Without it the double tap toggles. |
-| `doubleTapConfirmation` | Boolean | false | Yes/No dialog before the double-tap action. |
+| `doubleTapConfirmation` | Boolean | false | Confirmation dialog before the double-tap action. |
 | `doubleTapStateDisplay` | String? | null | How the double-tap item's state shows on the button: `"value"`, `"color"`, `"none"`. Null = `"none"`. The editor only writes it when `doubleTapItem` is set, and doesn't offer the mode already used by `stateDisplay`. |
 | `complementAction` | Boolean | false | Double-tap on the same item without a `doubleTapItem`. Only effective for Dimmer, Color, Rollershutter items and ignored when `doubleTapItem` is set (the editor clears it). See [Complement action](#complement-action). |
 | `hideLabel` | Boolean | false | Draw no label on the button; the icon uses the freed space. The phone editor shows it as the "Show label" switch (on = `hideLabel: false`). Persisted in the watch disk cache. |
@@ -172,7 +172,7 @@ The new-slot defaults in the phone editor are `action: "toggle"` and `stateDispl
 | 5 | Item type `Color` | `ColorPickerActivity` |
 | 6 | Item type `Rollershutter` | `RollerShutterActivity` |
 | 7 | `commandDescription.commandOptions` not empty and `action ≠ "toggle"` | `ChoicePickerActivity` |
-| 8 | `actionConfirmation` | `TileActionReceiver` Yes/No dialog, command baked at render time: `actionCommand` for `"command"`, else `OFF` if display item active, else `ON` |
+| 8 | `actionConfirmation` | `TileActionReceiver` confirmation dialog, command baked at render time: `actionCommand` for `"command"`, else `OFF` if display item active, else `ON` |
 | 9 | `action = "command"` with `actionCommand` | `TileActionReceiver` sends the fixed command |
 | 10 | default | `TileActionReceiver` toggle: reads the cached display state at tap time (`ON` or numeric > 0 → `OFF`, else `ON`); fetches the item (3s timeout) when the state is stale or not cached, then falls back to the cached state |
 
@@ -193,7 +193,7 @@ Single tap (primary):
 | Condition | Action |
 |-----------|--------|
 | Complement slot with `action` null | Open the control activity, resolved in tile order (range → Rotary, then Color, Rollershutter, command options) — the same control the slot opens without a double tap |
-| `actionConfirmation` | Yes/No dialog (slot label), then: toggle / fixed command per `action`; for auto, toggle if the item is toggleable and not a range, otherwise open the control activity. The action is routed when **Yes** is tapped |
+| `actionConfirmation` | Confirmation dialog (slot label), then: toggle / fixed command per `action`; for auto, toggle if the item is toggleable and not a range, otherwise open the control activity. The action is routed when ✓ is tapped |
 | `action = "toggle"`, or `action` null and the item type is Switch, Dimmer, Color, Rollershutter or Group | Toggle |
 | `action = "command"` with `actionCommand` | Send fixed command |
 | `action` null, other types | Open control activity (auto-detect) |
@@ -202,7 +202,7 @@ Double tap (secondary, on `doubleTapItem` or the same item for complement):
 
 | Condition | Action |
 |-----------|--------|
-| `doubleTapConfirmation` | Yes/No dialog (item name), then the action below |
+| `doubleTapConfirmation` | Confirmation dialog (item name), then the action below |
 | `doubleTapAction = "toggle"` | Toggle |
 | `doubleTapAction = "command"` with `doubleTapCommand` | Send command |
 | null / `"auto"` | Auto-detect: Color → ColorPicker, Rollershutter → RollerShutter, command options → ChoicePicker, range or Dimmer → Rotary, else toggle. Unknown items are fetched; fetch failure or unknown type → Rotary. |

@@ -87,15 +87,15 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
             ComplicationType.SHORT_TEXT ->
                 ShortTextComplicationData.Builder(
                     text = PlainComplicationText.Builder("22°C").build(),
-                    contentDescription = PlainComplicationText.Builder("openHAB item value").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_item_value)).build()
                 )
-                    .setTitle(PlainComplicationText.Builder("Temp").build())
+                    .setTitle(PlainComplicationText.Builder(getString(R.string.complication_preview_title)).build())
                     .build()
 
             ComplicationType.LONG_TEXT ->
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("Temperature: 22.5°C").build(),
-                    contentDescription = PlainComplicationText.Builder("openHAB item value").build()
+                    text = PlainComplicationText.Builder(getString(R.string.complication_preview_long, "22.5°C")).build(),
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_item_value)).build()
                 ).build()
 
             ComplicationType.RANGED_VALUE ->
@@ -103,7 +103,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
                     value = 22.5f,
                     min = 15f,
                     max = 30f,
-                    contentDescription = PlainComplicationText.Builder("openHAB range value").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_range_value)).build()
                 )
                     .setText(PlainComplicationText.Builder("22°C").build())
                     .build()
@@ -113,7 +113,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
                     monochromaticImage = MonochromaticImage.Builder(
                         createPlaceholderIcon()
                     ).build(),
-                    contentDescription = PlainComplicationText.Builder("openHAB status").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_status)).build()
                 ).build()
 
             else -> null
@@ -145,7 +145,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
 
         return ShortTextComplicationData.Builder(
             text = PlainComplicationText.Builder(text).build(),
-            contentDescription = PlainComplicationText.Builder("${item.displayLabel}: $text").build()
+            contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, item.displayLabel, text)).build()
         )
             .setTitle(PlainComplicationText.Builder(title).build())
             .setTapAction(createDetailTapAction(complicationId))
@@ -161,7 +161,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
 
         val builder = LongTextComplicationData.Builder(
             text = PlainComplicationText.Builder(text).build(),
-            contentDescription = PlainComplicationText.Builder("$title: $text").build()
+            contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, title, text)).build()
         )
             .setTitle(PlainComplicationText.Builder(title).build())
             .setTapAction(createDetailTapAction(complicationId))
@@ -189,7 +189,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
             value = value.coerceIn(min, max),
             min = min,
             max = max,
-            contentDescription = PlainComplicationText.Builder("${item.displayLabel}: $text").build()
+            contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, item.displayLabel, text)).build()
         )
             .setText(PlainComplicationText.Builder(text).build())
             .setTitle(PlainComplicationText.Builder(title).build())
@@ -209,7 +209,11 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
         return MonochromaticImageComplicationData.Builder(
             monochromaticImage = MonochromaticImage.Builder(icon).build(),
             contentDescription = PlainComplicationText.Builder(
-                "${config?.label ?: item.displayLabel}: ${if (item.isActive) "Active" else "Inactive"}"
+                getString(
+                    R.string.complication_cd_label_value,
+                    config?.label ?: item.displayLabel,
+                    getString(if (item.isActive) R.string.complication_active else R.string.complication_inactive)
+                )
             ).build()
         )
             .setTapAction(createDetailTapAction(complicationId))
@@ -218,12 +222,13 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
 
     // ─── Helpers ───
 
+
     /**
      * Format item state value for complication display.
      * Delegates to [ComplicationValueFormatter] (shared, unit-tested).
      */
     private fun formatValue(item: Item, pattern: String?): String =
-        ComplicationValueFormatter.format(item, pattern)
+        ComplicationValueFormatter.format(item, pattern, ComplicationValueFormatter.translatedStateLabels(this))
 
     /**
      * Build error complication data showing what went wrong instead of silently returning null.
@@ -231,29 +236,29 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
      */
     private fun buildErrorData(type: ComplicationType, itemName: String, errorMessage: String): ComplicationData? {
         val shortError = when {
-            errorMessage.contains("401") || errorMessage.contains("Unauthorized") -> "Auth err"
-            errorMessage.contains("404") -> "Not found"
-            errorMessage.contains("timeout", ignoreCase = true) -> "Timeout"
-            errorMessage.contains("Unable to resolve host", ignoreCase = true) -> "No conn"
-            errorMessage.contains("connect", ignoreCase = true) -> "No conn"
-            else -> "Error"
+            errorMessage.contains("401") || errorMessage.contains("Unauthorized") -> getString(R.string.complication_err_auth)
+            errorMessage.contains("404") -> getString(R.string.complication_err_not_found)
+            errorMessage.contains("timeout", ignoreCase = true) -> getString(R.string.complication_err_timeout)
+            errorMessage.contains("Unable to resolve host", ignoreCase = true) -> getString(R.string.complication_err_no_connection)
+            errorMessage.contains("connect", ignoreCase = true) -> getString(R.string.complication_err_no_connection)
+            else -> getString(R.string.complication_err_generic)
         }
 
         return when (type) {
             ComplicationType.SHORT_TEXT ->
                 ShortTextComplicationData.Builder(
                     text = PlainComplicationText.Builder(shortError).build(),
-                    contentDescription = PlainComplicationText.Builder("$itemName: $errorMessage").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, itemName, errorMessage)).build()
                 )
                     .setTitle(PlainComplicationText.Builder("⚠").build())
                     .build()
 
             ComplicationType.LONG_TEXT ->
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("$itemName: $shortError").build(),
+                    text = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, itemName, shortError)).build(),
                     contentDescription = PlainComplicationText.Builder(errorMessage).build()
                 )
-                    .setTitle(PlainComplicationText.Builder("openHAB Error").build())
+                    .setTitle(PlainComplicationText.Builder(getString(R.string.complication_error_title)).build())
                     .build()
 
             ComplicationType.RANGED_VALUE ->
@@ -261,7 +266,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
                     value = 0f,
                     min = 0f,
                     max = 100f,
-                    contentDescription = PlainComplicationText.Builder("$itemName: $errorMessage").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, itemName, errorMessage)).build()
                 )
                     .setText(PlainComplicationText.Builder(shortError).build())
                     .build()
@@ -269,7 +274,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
             ComplicationType.MONOCHROMATIC_IMAGE ->
                 MonochromaticImageComplicationData.Builder(
                     monochromaticImage = MonochromaticImage.Builder(createPlaceholderIcon()).build(),
-                    contentDescription = PlainComplicationText.Builder("$itemName: $errorMessage").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_label_value, itemName, errorMessage)).build()
                 ).build()
 
             else -> null
@@ -291,8 +296,8 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
         return when (type) {
             ComplicationType.SHORT_TEXT ->
                 ShortTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("Setup").build(),
-                    contentDescription = PlainComplicationText.Builder("Tap to configure openHAB complication").build()
+                    text = PlainComplicationText.Builder(getString(R.string.complication_setup)).build(),
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_configure)).build()
                 )
                     .setTitle(PlainComplicationText.Builder(getString(R.string.setup_title)).build())
                     .setTapAction(tapAction)
@@ -300,8 +305,8 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
 
             ComplicationType.LONG_TEXT ->
                 LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder("Tap to select item").build(),
-                    contentDescription = PlainComplicationText.Builder("Tap to configure openHAB complication").build()
+                    text = PlainComplicationText.Builder(getString(R.string.complication_tap_to_select)).build(),
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_configure)).build()
                 )
                     .setTapAction(tapAction)
                     .build()
@@ -311,9 +316,9 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
                     value = 0f,
                     min = 0f,
                     max = 100f,
-                    contentDescription = PlainComplicationText.Builder("Tap to configure openHAB complication").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_configure)).build()
                 )
-                    .setText(PlainComplicationText.Builder("Setup").build())
+                    .setText(PlainComplicationText.Builder(getString(R.string.complication_setup)).build())
                     .setTapAction(tapAction)
                     .build()
 
@@ -322,7 +327,7 @@ open class OpenHabComplicationService : SuspendingComplicationDataSourceService(
                     monochromaticImage = MonochromaticImage.Builder(
                         createPlaceholderIcon()
                     ).build(),
-                    contentDescription = PlainComplicationText.Builder("Tap to configure openHAB complication").build()
+                    contentDescription = PlainComplicationText.Builder(getString(R.string.complication_cd_configure)).build()
                 )
                     .setTapAction(tapAction)
                     .build()
