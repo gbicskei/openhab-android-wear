@@ -182,6 +182,17 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
+      # Gradle's internal properties for repository download retries (default: 3 retries, 125 ms
+      # back-off, too short for a Maven Central 429). Set through the user-home gradle.properties
+      # because GRADLE_OPTS only reaches the client JVM, not the daemon that resolves dependencies.
+      - name: Configure Gradle download retries
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "systemProp.org.gradle.internal.repository.max.retries=6"
+            echo "systemProp.org.gradle.internal.repository.initial.backoff=2000"
+          } >> ~/.gradle/gradle.properties
+
       - name: Build release bundles
         run: ./gradlew :watch:bundleRelease :phone:bundleRelease --stacktrace
 
