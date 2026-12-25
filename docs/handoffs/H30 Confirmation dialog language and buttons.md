@@ -10,10 +10,12 @@ tags: [handoff]
 # H30 Confirmation dialog language and buttons
 
 ## Goal
-One shared confirmation dialog on the watch, with icon-only ✕ / ✓ buttons and its texts in string resources, so it fits the screen and can be translated with the rest of the app in a later package.
+One shared confirmation dialog on the watch, with icon-only ✕ / ✓ buttons and its texts in string resources, so it fits the screen and is translated with the rest of the app ([H33](H33%20Watch%20app%20translations%20and%20language%20setting.md), [H35](H35%20Translation%20script%20and%2040%20languages.md)).
 
 ## Context
 A tester on the openHAB community forum reported that the confirmation question is always English (No/Yes) and its text too large; they suggested icons. The dialog appears when a slot has **Confirmation** on ([Configuration Schema](../reference/Configuration%20Schema.md): `actionConfirmation`, `doubleTapConfirmation`). The same dialog exists twice as copied code (tile tap and double tap).
+
+First package on `feat/translations`; H33 builds on it.
 
 ## Evidence
 - `watch/src/main/java/org/openhab/habdroid/wear/tile/TileActionReceiver.kt` → `onCreate`, `needsConfirmation` branch (~lines 70–112): `Column` with the label (`titleMedium`), literal `"Are you sure?"` (`bodyMedium`), two `Button`s with `Text("No")` / `Text("Yes")` plus `Icons.Default.Close` / `Icons.Default.Check` at 20 dp.
@@ -23,7 +25,7 @@ A tester on the openHAB community forum reported that the confirmation question 
 ## Required changes
 1. One shared composable, e.g. `ConfirmationContent(label, onCancel, onConfirm)` in `watch/src/main/java/org/openhab/habdroid/wear/ui/components/`, used by both activities. Keep each activity's behaviour: `TileActionReceiver` runs `executeCommand(itemName)` then `finish()`; `QuickActionActivity` calls `onConfirm()`; cancel calls `finish()`. Keep `QuickActionActivity`'s opaque background.
 2. Icon-only round buttons: cancel `Icons.Default.Close` (tonal), confirm `Icons.Default.Check` (filled, primary). Each icon has a `contentDescription` (screen readers).
-3. Strings in `watch/src/main/res/values/strings.xml` (English only; translations follow in a later package): question "Are you sure?", cancel "Cancel", confirm "Confirm". Use `stringResource(...)`.
+3. Strings in `watch/src/main/res/values/strings.xml` (English only; translations come from H35): question "Are you sure?", cancel "Cancel", confirm "Confirm". Use `stringResource(...)`.
 4. Label: at most 3 lines, ellipsis, centred. Question: 1 line, ellipsis.
 
 ## Acceptance criteria
@@ -38,7 +40,7 @@ A tester on the openHAB community forum reported that the confirmation question 
 - Manual checks (owner): tile tap with Confirmation on, double tap with Double Tap Confirmation on; ✕ sends nothing, ✓ sends once; TalkBack reads "Cancel" / "Confirm".
 
 ## Out of scope
-- Other watch strings and translations (later packages).
+- Other watch strings (H33), translations (H35).
 - The device-credential prompt for navigation buttons (`PageNavigationActivity`, system UI).
 
 ## Docs to update
