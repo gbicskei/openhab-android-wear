@@ -38,6 +38,7 @@
     <string name="home_content_design">Tartalomtervezés</string>
     <string name="home_tile">Csempe</string>
     <string name="home_complications">Komplikációk</string>
+    <string name="home_language">Nyelv</string>
     <string name="home_watch_settings">Óra beállításai</string>
     <string name="home_config_out_of_sync">Az óra konfigurációja nincs szinkronban</string>
     <string name="home_sync_to_watch">Szinkronizálás az órával</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Értesítések</string>
     <string name="ws_misc">Egyéb</string>
     <string name="ws_theme">Téma</string>
-    <string name="ws_language">Nyelv</string>
-    <string name="ws_language_subtitle">Telefon és óra</string>
-    <string name="ws_language_system">Rendszer alapértelmezett</string>
+    <string name="language_system">Eszköznyelv</string>
     <string name="ws_disconnected">Az óra le van választva</string>
     <string name="ws_reading">Beállítások beolvasása az óráról…</string>
     <string name="ws_load_failed">Nem sikerült betölteni a beállításokat</string>

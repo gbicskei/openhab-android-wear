@@ -38,6 +38,7 @@
     <string name="home_content_design">Thiết kế nội dung</string>
     <string name="home_tile">Ô</string>
     <string name="home_complications">Tiện ích</string>
+    <string name="home_language">Ngôn ngữ</string>
     <string name="home_watch_settings">Cài đặt đồng hồ</string>
     <string name="home_config_out_of_sync">Cấu hình đồng hồ không đồng bộ</string>
     <string name="home_sync_to_watch">Đồng bộ với đồng hồ</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Thông báo</string>
     <string name="ws_misc">Khác</string>
     <string name="ws_theme">Chủ đề</string>
-    <string name="ws_language">Ngôn ngữ</string>
-    <string name="ws_language_subtitle">Điện thoại và đồng hồ</string>
-    <string name="ws_language_system">Mặc định hệ thống</string>
+    <string name="language_system">Ngôn ngữ thiết bị</string>
     <string name="ws_disconnected">Đồng hồ bị ngắt kết nối</string>
     <string name="ws_reading">Đang đọc cài đặt từ đồng hồ…</string>
     <string name="ws_load_failed">Không thể tải cài đặt</string>

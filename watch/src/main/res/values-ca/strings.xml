@@ -37,7 +37,7 @@
     <string name="settings_notifications">Notificacions</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Llengua</string>
-    <string name="settings_language_system">Predef. del sistema</string>
+    <string name="settings_language_system">Idioma del dispositiu</string>
     <string name="settings_debug_mode">Mode de depuració</string>
     <string name="settings_debug_on">Activat • Al telèfon</string>
     <string name="settings_debug_off">Desact. • Al telèfon</string>

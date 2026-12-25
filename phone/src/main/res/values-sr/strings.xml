@@ -38,6 +38,7 @@
     <string name="home_content_design">Дизајн садржаја</string>
     <string name="home_tile">Плочица</string>
     <string name="home_complications">Компликације</string>
+    <string name="home_language">Језик</string>
     <string name="home_watch_settings">Подешавања сата</string>
     <string name="home_config_out_of_sync">Конфигурација сата није синхронизована</string>
     <string name="home_sync_to_watch">Синхронизуј са сатом</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Обавештења</string>
     <string name="ws_misc">Разно</string>
     <string name="ws_theme">Тема</string>
-    <string name="ws_language">Језик</string>
-    <string name="ws_language_subtitle">Телефон и сат</string>
-    <string name="ws_language_system">Системска подразумевана вредност</string>
+    <string name="language_system">Језик уређаја</string>
     <string name="ws_disconnected">Сат није повезан</string>
     <string name="ws_reading">Читање подешавања са сата…</string>
     <string name="ws_load_failed">Учитавање подешавања није успело</string>

@@ -38,6 +38,7 @@
     <string name="home_content_design">Návrh obsahu</string>
     <string name="home_tile">Dlaždice</string>
     <string name="home_complications">Komplikace</string>
+    <string name="home_language">Jazyk</string>
     <string name="home_watch_settings">Nastavení hodinek</string>
     <string name="home_config_out_of_sync">Konfigurace hodinek není synchronizovaná</string>
     <string name="home_sync_to_watch">Synchronizovat s hodinkami</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Oznámení</string>
     <string name="ws_misc">Různé</string>
     <string name="ws_theme">Téma</string>
-    <string name="ws_language">Jazyk</string>
-    <string name="ws_language_subtitle">Telefon a hodinky</string>
-    <string name="ws_language_system">Výchozí nastavení systému</string>
+    <string name="language_system">Jazyk zařízení</string>
     <string name="ws_disconnected">Hodinky odpojené</string>
     <string name="ws_reading">Načítání nastavení z hodinek…</string>
     <string name="ws_load_failed">Nastavení se nepodařilo načíst</string>

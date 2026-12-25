@@ -38,6 +38,7 @@
     <string name="home_content_design">Innehållsdesign</string>
     <string name="home_tile">Ruta</string>
     <string name="home_complications">Komplikationer</string>
+    <string name="home_language">Språk</string>
     <string name="home_watch_settings">Klockinställningar</string>
     <string name="home_config_out_of_sync">Klockans konfiguration är inte synkroniserad</string>
     <string name="home_sync_to_watch">Synkronisera med klockan</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Aviseringar</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Språk</string>
-    <string name="ws_language_subtitle">Telefon och klocka</string>
-    <string name="ws_language_system">Systemstandard</string>
+    <string name="language_system">Enhetsspråk</string>
     <string name="ws_disconnected">Klockan är frånkopplad</string>
     <string name="ws_reading">Läser inställningar från klockan…</string>
     <string name="ws_load_failed">Misslyckades med att ladda inställningarna</string>

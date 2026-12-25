@@ -38,6 +38,7 @@
     <string name="home_content_design">सामग्री डिजाइन</string>
     <string name="home_tile">टाइल</string>
     <string name="home_complications">कॉम्प्लिकेशन</string>
+    <string name="home_language">भाषा</string>
     <string name="home_watch_settings">घड़ी की सेटिंग्स</string>
     <string name="home_config_out_of_sync">वॉच कॉन्फ़िगरेशन सिंक से बाहर है</string>
     <string name="home_sync_to_watch">घड़ी से सिंक करें</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">सूचनाएं</string>
     <string name="ws_misc">विविध</string>
     <string name="ws_theme">थीम</string>
-    <string name="ws_language">भाषा</string>
-    <string name="ws_language_subtitle">फ़ोन और घड़ी</string>
-    <string name="ws_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="language_system">डिवाइस भाषा</string>
     <string name="ws_disconnected">घड़ी डिस्कनेक्ट हो गई</string>
     <string name="ws_reading">घड़ी की सेटिंग्स पढ़ी जा रही हैं…</string>
     <string name="ws_load_failed">सेटिंग्स लोड करने में विफल</string>

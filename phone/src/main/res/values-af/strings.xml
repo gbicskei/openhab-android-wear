@@ -38,6 +38,7 @@
     <string name="home_content_design">Inhoudontwerp</string>
     <string name="home_tile">Teël</string>
     <string name="home_complications">Komplikasies</string>
+    <string name="home_language">Taal</string>
     <string name="home_watch_settings">Horlosie-instellings</string>
     <string name="home_config_out_of_sync">Horlosiekonfigurasie is nie gesinkroniseer nie</string>
     <string name="home_sync_to_watch">Sinkroniseer met Horlosie</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Kennisgewings</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Taal</string>
-    <string name="ws_language_subtitle">Foon en horlosie</string>
-    <string name="ws_language_system">Stelselverstek</string>
+    <string name="language_system">Toesteltaal</string>
     <string name="ws_disconnected">Horlosie ontkoppel</string>
     <string name="ws_reading">Lees instellings vanaf horlosie…</string>
     <string name="ws_load_failed">Kon nie instellings laai nie</string>

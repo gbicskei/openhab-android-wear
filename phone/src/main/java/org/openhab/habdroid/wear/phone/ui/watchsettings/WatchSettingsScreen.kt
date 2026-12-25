@@ -1,6 +1,5 @@
 package org.openhab.habdroid.wear.phone.ui.watchsettings
 
-import org.openhab.habdroid.wear.shared.SupportedLanguages
 import org.openhab.habdroid.wear.phone.util.asString
 import org.openhab.habdroid.wear.phone.R
 import androidx.compose.foundation.layout.widthIn
@@ -89,7 +88,6 @@ fun WatchSettingsScreen(
         SettingsSection.NOTIFICATIONS -> R.string.ws_notifications
         SettingsSection.MISC -> R.string.ws_misc
         SettingsSection.THEME -> R.string.ws_theme
-        SettingsSection.LANGUAGE -> R.string.ws_language
         null -> R.string.home_watch_settings
     })
 
@@ -192,16 +190,6 @@ fun WatchSettingsScreen(
                             .padding(horizontal = 16.dp)
                             .verticalScroll(rememberScrollState())
                     )
-                    SettingsSection.LANGUAGE -> LanguageSettingsContent(
-                        state = state,
-                        viewModel = viewModel,
-                        onDone = { currentSection = null },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues)
-                            .padding(horizontal = 16.dp)
-                            .verticalScroll(rememberScrollState())
-                    )
                     SettingsSection.THEME -> ThemeSettingsContent(
                         state = state,
                         viewModel = viewModel,
@@ -217,7 +205,7 @@ fun WatchSettingsScreen(
     }
 }
 
-private enum class SettingsSection { VOICE, NOTIFICATIONS, MISC, THEME, LANGUAGE }
+private enum class SettingsSection { VOICE, NOTIFICATIONS, MISC, THEME }
 
 @Composable
 private fun SettingsOverview(
@@ -245,12 +233,6 @@ private fun SettingsOverview(
             title = stringResource(R.string.ws_theme),
             subtitle = stringResource(themeNameRes(state.selectedTheme)),
             onClick = { onSectionSelected(SettingsSection.THEME) }
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        SettingsCategoryCard(
-            title = stringResource(R.string.ws_language),
-            subtitle = stringResource(R.string.ws_language_subtitle),
-            onClick = { onSectionSelected(SettingsSection.LANGUAGE) }
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsCategoryCard(
@@ -717,54 +699,4 @@ private fun themeNameRes(theme: String): Int = when (theme.uppercase()) {
     "PURPLE" -> R.string.theme_purple
     "RED" -> R.string.theme_red
     else -> R.string.theme_amber
-}
-
-/** The language of both apps: "System default" first, then every supported language in its own name. */
-@Composable
-private fun LanguageSettingsContent(
-    state: WatchSettingsUiState,
-    viewModel: WatchSettingsViewModel,
-    onDone: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val choices = remember { listOf("") + SupportedLanguages.TAGS }
-    Column(modifier = modifier.padding(top = 8.dp)) {
-        choices.forEach { tag ->
-            val isSelected = tag == state.appLanguage
-            ElevatedCard(
-                onClick = {
-                    viewModel.selectLanguage(tag)
-                    onDone()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                elevation = CardDefaults.elevatedCardElevation(
-                    defaultElevation = if (isSelected) 4.dp else 1.dp
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (tag.isEmpty()) stringResource(R.string.ws_language_system) else SupportedLanguages.displayName(tag),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (isSelected) {
-                        Text(
-                            text = "\u2713",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-        }
-    }
 }

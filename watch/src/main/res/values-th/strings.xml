@@ -35,7 +35,7 @@
     <string name="settings_notifications">การแจ้งเตือน</string>
     <string name="settings_theme">ธีม</string>
     <string name="settings_language">ภาษา</string>
-    <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="settings_language_system">ภาษาของอุปกรณ์</string>
     <string name="settings_debug_mode">โหมดดีบัก</string>
     <string name="settings_debug_on">เปิด • ตั้งค่าบนโทรศัพท์</string>
     <string name="settings_debug_off">ปิด • ตั้งค่าบนโทรศัพท์</string>

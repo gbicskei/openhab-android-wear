@@ -38,6 +38,7 @@
     <string name="home_content_design">Progettazione dei contenuti</string>
     <string name="home_tile">Riquadro</string>
     <string name="home_complications">Complicazioni</string>
+    <string name="home_language">Lingua</string>
     <string name="home_watch_settings">Impostazioni dell\'orologio</string>
     <string name="home_config_out_of_sync">Configurazione dell\'orologio non sincronizzata</string>
     <string name="home_sync_to_watch">Sincronizza con Watch</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Notifiche</string>
     <string name="ws_misc">Varie</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Lingua</string>
-    <string name="ws_language_subtitle">Telefono e orologio</string>
-    <string name="ws_language_system">Impostazioni predefinite del sistema</string>
+    <string name="language_system">Lingua del dispositivo</string>
     <string name="ws_disconnected">Orologio disconnesso</string>
     <string name="ws_reading">Lettura delle impostazioni dall\'orologio…</string>
     <string name="ws_load_failed">Impossibile caricare le impostazioni</string>

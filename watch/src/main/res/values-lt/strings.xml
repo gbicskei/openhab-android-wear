@@ -38,7 +38,7 @@
     <string name="settings_notifications">Pranešimai</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Kalba</string>
-    <string name="settings_language_system">Sistemos numatytoji</string>
+    <string name="settings_language_system">Įrenginio kalba</string>
     <string name="settings_debug_mode">Derinimo režimas</string>
     <string name="settings_debug_on">Įjungta • Telefone</string>
     <string name="settings_debug_off">Išjungta • Telefone</string>

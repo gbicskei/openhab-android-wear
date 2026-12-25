@@ -84,6 +84,8 @@
     <string name="home_tile">Tile</string>
     <!-- Home screen card -->
     <string name="home_complications">Complications</string>
+    <!-- Home screen card and title of the Language screen -->
+    <string name="home_language">Language</string>
     <!-- Home screen card -->
     <string name="home_watch_settings">Watch Settings</string>
     <!-- Home screen, above the sync button -->
@@ -220,12 +222,8 @@
     <string name="ws_misc">Misc</string>
     <!-- Watch Settings, section card and title -->
     <string name="ws_theme">Theme</string>
-    <!-- Watch Settings, section card and title -->
-    <string name="ws_language">Language</string>
-    <!-- Watch Settings, subtitle of the Language card -->
-    <string name="ws_language_subtitle">Phone and watch</string>
-    <!-- Watch Settings, Language list, first entry -->
-    <string name="ws_language_system">System default</string>
+    <!-- Language screen, first entry, and Home card subtitle; each device follows its own language; keep it short -->
+    <string name="language_system">Device language</string>
     <!-- Toast -->
     <string name="ws_disconnected">Watch disconnected</string>
     <!-- Watch Settings, loading -->

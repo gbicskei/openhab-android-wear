@@ -33,7 +33,7 @@
   "settings_notifications": "Notifications",
   "settings_theme": "Theme",
   "settings_language": "Language",
-  "settings_language_system": "System default",
+  "settings_language_system": "Device language",
   "settings_debug_mode": "Debug Mode",
   "settings_debug_on": "On • Set on phone",
   "settings_debug_off": "Off • Set on phone",

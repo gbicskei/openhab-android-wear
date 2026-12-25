@@ -38,6 +38,7 @@
     <string name="home_content_design">コンテンツデザイン</string>
     <string name="home_tile">タイル</string>
     <string name="home_complications">コンプリケーション</string>
+    <string name="home_language">言語</string>
     <string name="home_watch_settings">ウォッチ設定</string>
     <string name="home_config_out_of_sync">ウォッチ設定が同期していません</string>
     <string name="home_sync_to_watch">ウォッチに同期</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">通知</string>
     <string name="ws_misc">その他</string>
     <string name="ws_theme">テーマ</string>
-    <string name="ws_language">言語</string>
-    <string name="ws_language_subtitle">スマートフォンとウォッチ</string>
-    <string name="ws_language_system">システムデフォルト</string>
+    <string name="language_system">デバイス言語</string>
     <string name="ws_disconnected">ウォッチの接続が切断されました</string>
     <string name="ws_reading">ウォッチから設定を読み込んでいます…</string>
     <string name="ws_load_failed">設定の読み込みに失敗しました</string>

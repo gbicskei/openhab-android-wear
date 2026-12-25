@@ -8,9 +8,12 @@ import org.junit.Test
 
 class SupportedLanguagesTest {
     @Test
-    fun hasFortyUniqueTags() {
-        assertEquals(40, SupportedLanguages.TAGS.size)
-        assertEquals(40, SupportedLanguages.TAGS.toSet().size)
+    fun hasEnglishAndFortyTranslationsUnique() {
+        assertEquals(41, SupportedLanguages.TAGS.size)
+        assertEquals(41, SupportedLanguages.TAGS.toSet().size)
+        assertEquals("en", SupportedLanguages.TAGS.first())
+        assertEquals("en", SupportedLanguages.normalize("en"))
+        assertEquals("English", SupportedLanguages.displayName("en"))
     }
 
     @Test

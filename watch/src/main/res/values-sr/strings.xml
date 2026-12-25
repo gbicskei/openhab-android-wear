@@ -37,7 +37,7 @@
     <string name="settings_notifications">Обавештења</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_language">Језик</string>
-    <string name="settings_language_system">Системски</string>
+    <string name="settings_language_system">Језик уређаја</string>
     <string name="settings_debug_mode">Дебаг режим</string>
     <string name="settings_debug_on">Укључено • Подеси на тел.</string>
     <string name="settings_debug_off">Искључено • Подеси на тел.</string>

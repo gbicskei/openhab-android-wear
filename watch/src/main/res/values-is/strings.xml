@@ -36,7 +36,7 @@
     <string name="settings_notifications">Tilkynningar</string>
     <string name="settings_theme">Þema</string>
     <string name="settings_language">Tungumál</string>
-    <string name="settings_language_system">Sjálfgefið kerfi</string>
+    <string name="settings_language_system">Tungumál tækis</string>
     <string name="settings_debug_mode">Villuleit</string>
     <string name="settings_debug_on">Kveikt • Stillt í síma</string>
     <string name="settings_debug_off">Slökkt • Stillt í síma</string>

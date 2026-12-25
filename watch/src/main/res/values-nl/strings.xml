@@ -36,7 +36,7 @@
     <string name="settings_notifications">Meldingen</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_language">Taal</string>
-    <string name="settings_language_system">Systeemstandaard</string>
+    <string name="settings_language_system">Apparaattaal</string>
     <string name="settings_debug_mode">Debugmodus</string>
     <string name="settings_debug_on">Aan • Op de telefoon</string>
     <string name="settings_debug_off">Uit • Op de telefoon</string>

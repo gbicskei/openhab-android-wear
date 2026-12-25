@@ -38,7 +38,7 @@
     <string name="settings_notifications">Powiadomienia</string>
     <string name="settings_theme">Motyw</string>
     <string name="settings_language">Język</string>
-    <string name="settings_language_system">Domyślny systemowy</string>
+    <string name="settings_language_system">Język urządzenia</string>
     <string name="settings_debug_mode">Tryb debugowania</string>
     <string name="settings_debug_on">Wł. • Ustaw na tel.</string>
     <string name="settings_debug_off">Wył. • Ustaw na tel.</string>

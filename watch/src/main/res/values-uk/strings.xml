@@ -38,7 +38,7 @@
     <string name="settings_notifications">Сповіщення</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_language">Мова</string>
-    <string name="settings_language_system">Системна</string>
+    <string name="settings_language_system">Мова пристрою</string>
     <string name="settings_debug_mode">Режим налагодж.</string>
     <string name="settings_debug_on">Увімк. • На телефоні</string>
     <string name="settings_debug_off">Вимк. • На телефоні</string>

@@ -38,6 +38,7 @@
     <string name="home_content_design">การออกแบบเนื้อหา</string>
     <string name="home_tile">ไทล์</string>
     <string name="home_complications">คอมพลิเคชั่น</string>
+    <string name="home_language">ภาษา</string>
     <string name="home_watch_settings">การตั้งค่านาฬิกา</string>
     <string name="home_config_out_of_sync">การตั้งค่านาฬิกาไม่ตรงกัน</string>
     <string name="home_sync_to_watch">ซิงค์กับนาฬิกา</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">การแจ้งเตือน</string>
     <string name="ws_misc">เบ็ดเตล็ด</string>
     <string name="ws_theme">ธีม</string>
-    <string name="ws_language">ภาษา</string>
-    <string name="ws_language_subtitle">โทรศัพท์และนาฬิกา</string>
-    <string name="ws_language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="language_system">ภาษาของอุปกรณ์</string>
     <string name="ws_disconnected">นาฬิกาตัดการเชื่อมต่อ</string>
     <string name="ws_reading">กำลังอ่านการตั้งค่าจากนาฬิกา…</string>
     <string name="ws_load_failed">ไม่สามารถโหลดการตั้งค่าได้</string>

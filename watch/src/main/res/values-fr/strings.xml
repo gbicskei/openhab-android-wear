@@ -37,7 +37,7 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_theme">Thème</string>
     <string name="settings_language">Langue</string>
-    <string name="settings_language_system">Par défaut système</string>
+    <string name="settings_language_system">Langue de l\'appareil</string>
     <string name="settings_debug_mode">Mode débogage</string>
     <string name="settings_debug_on">Activé • Sur téléphone</string>
     <string name="settings_debug_off">Désactivé • Sur téléphone</string>

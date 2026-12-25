@@ -37,7 +37,7 @@
     <string name="settings_notifications">Obavijesti</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Jezik</string>
-    <string name="settings_language_system">Zadano sustavom</string>
+    <string name="settings_language_system">Jezik uređaja</string>
     <string name="settings_debug_mode">Debug način</string>
     <string name="settings_debug_on">Uključeno • Na telefonu</string>
     <string name="settings_debug_off">Isključeno • Na telefonu</string>

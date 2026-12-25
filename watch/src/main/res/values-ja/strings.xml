@@ -35,7 +35,7 @@
     <string name="settings_notifications">通知</string>
     <string name="settings_theme">テーマ</string>
     <string name="settings_language">言語</string>
-    <string name="settings_language_system">システムデフォルト</string>
+    <string name="settings_language_system">デバイス言語</string>
     <string name="settings_debug_mode">デバッグモード</string>
     <string name="settings_debug_on">オン • スマホで設定</string>
     <string name="settings_debug_off">オフ • スマホで設定</string>

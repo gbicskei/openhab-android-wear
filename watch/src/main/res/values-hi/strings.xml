@@ -36,7 +36,7 @@
     <string name="settings_notifications">सूचनाएं</string>
     <string name="settings_theme">थीम</string>
     <string name="settings_language">भाषा</string>
-    <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_language_system">डिवाइस भाषा</string>
     <string name="settings_debug_mode">डिबग मोड</string>
     <string name="settings_debug_on">चालू • फ़ोन पर सेट करें</string>
     <string name="settings_debug_off">बंद • फ़ोन पर सेट करें</string>

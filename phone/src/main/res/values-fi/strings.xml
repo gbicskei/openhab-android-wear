@@ -38,6 +38,7 @@
     <string name="home_content_design">Sisällön suunnittelu</string>
     <string name="home_tile">Laatta</string>
     <string name="home_complications">Komplikaatiot</string>
+    <string name="home_language">Kieli</string>
     <string name="home_watch_settings">Kellon asetukset</string>
     <string name="home_config_out_of_sync">Kellon asetukset eivät ole synkronoituja</string>
     <string name="home_sync_to_watch">Synkronoi kelloon</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Ilmoitukset</string>
     <string name="ws_misc">Sekalaiset</string>
     <string name="ws_theme">Teema</string>
-    <string name="ws_language">Kieli</string>
-    <string name="ws_language_subtitle">Puhelin ja kello</string>
-    <string name="ws_language_system">Järjestelmän oletusarvo</string>
+    <string name="language_system">Laitteen kieli</string>
     <string name="ws_disconnected">Kello irrotettu</string>
     <string name="ws_reading">Luetaan asetuksia kellosta…</string>
     <string name="ws_load_failed">Asetusten lataaminen epäonnistui</string>

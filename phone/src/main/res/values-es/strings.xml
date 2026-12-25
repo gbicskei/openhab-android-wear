@@ -38,6 +38,7 @@
     <string name="home_content_design">Diseño de contenido</string>
     <string name="home_tile">Mosaico</string>
     <string name="home_complications">Complicaciones</string>
+    <string name="home_language">Idioma</string>
     <string name="home_watch_settings">Configuración del reloj</string>
     <string name="home_config_out_of_sync">Configuración del reloj desincronizada</string>
     <string name="home_sync_to_watch">Sincronizar con el reloj</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Notificaciones</string>
     <string name="ws_misc">Varios</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Idioma</string>
-    <string name="ws_language_subtitle">Teléfono y reloj</string>
-    <string name="ws_language_system">Configuración predeterminada del sistema</string>
+    <string name="language_system">Idioma del dispositivo</string>
     <string name="ws_disconnected">Reloj desconectado</string>
     <string name="ws_reading">Configuración de lectura del reloj…</string>
     <string name="ws_load_failed">No se pudo cargar la configuración</string>

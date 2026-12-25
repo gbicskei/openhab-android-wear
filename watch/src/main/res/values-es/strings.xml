@@ -37,7 +37,7 @@
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_language_system">Del sistema</string>
+    <string name="settings_language_system">Idioma del dispositivo</string>
     <string name="settings_debug_mode">Modo depurac.</string>
     <string name="settings_debug_on">Encendido • En el móvil</string>
     <string name="settings_debug_off">Apagado • En el móvil</string>

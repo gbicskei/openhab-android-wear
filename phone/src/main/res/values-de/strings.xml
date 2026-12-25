@@ -38,6 +38,7 @@
     <string name="home_content_design">Inhaltsgestaltung</string>
     <string name="home_tile">Kachel</string>
     <string name="home_complications">Komplikationen</string>
+    <string name="home_language">Sprache</string>
     <string name="home_watch_settings">Uhreneinstellungen</string>
     <string name="home_config_out_of_sync">Die Uhrenkonfiguration ist nicht synchron</string>
     <string name="home_sync_to_watch">Mit der Uhr synchronisieren</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Benachrichtigungen</string>
     <string name="ws_misc">Verschiedenes</string>
     <string name="ws_theme">Thema</string>
-    <string name="ws_language">Sprache</string>
-    <string name="ws_language_subtitle">Telefon und Uhr</string>
-    <string name="ws_language_system">Systemstandard</string>
+    <string name="language_system">Gerätesprache</string>
     <string name="ws_disconnected">Uhr getrennt</string>
     <string name="ws_reading">Einstellungen von der Uhr auslesen…</string>
     <string name="ws_load_failed">Einstellungen konnten nicht geladen werden</string>

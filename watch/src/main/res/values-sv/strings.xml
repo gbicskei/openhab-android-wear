@@ -36,7 +36,7 @@
     <string name="settings_notifications">Aviseringar</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Språk</string>
-    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_system">Enhetsspråk</string>
     <string name="settings_debug_mode">Felsökningsläge</string>
     <string name="settings_debug_on">På • Styrs från telefon</string>
     <string name="settings_debug_off">Av • Styrs från telefon</string>

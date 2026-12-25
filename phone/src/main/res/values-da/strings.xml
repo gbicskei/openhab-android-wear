@@ -38,6 +38,7 @@
     <string name="home_content_design">Indholdsdesign</string>
     <string name="home_tile">Flise</string>
     <string name="home_complications">Komplikationer</string>
+    <string name="home_language">Sprog</string>
     <string name="home_watch_settings">Urindstillinger</string>
     <string name="home_config_out_of_sync">Urkonfigurationen er ikke synkroniseret</string>
     <string name="home_sync_to_watch">Synkroniser med ur</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Notifikationer</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Sprog</string>
-    <string name="ws_language_subtitle">Telefon og ur</string>
-    <string name="ws_language_system">Systemstandard</string>
+    <string name="language_system">Enhedssprog</string>
     <string name="ws_disconnected">Uret er frakoblet</string>
     <string name="ws_reading">Læser indstillinger fra uret…</string>
     <string name="ws_load_failed">Indstillingerne kunne ikke indlæses</string>

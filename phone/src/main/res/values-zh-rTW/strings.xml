@@ -38,6 +38,7 @@
     <string name="home_content_design">內容設計</string>
     <string name="home_tile">磁貼</string>
     <string name="home_complications">複雜功能</string>
+    <string name="home_language">語言</string>
     <string name="home_watch_settings">手錶設定</string>
     <string name="home_config_out_of_sync">手錶配置不同步</string>
     <string name="home_sync_to_watch">同步到手錶</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">通知</string>
     <string name="ws_misc">雜項</string>
     <string name="ws_theme">主題</string>
-    <string name="ws_language">語言</string>
-    <string name="ws_language_subtitle">手機和手錶</string>
-    <string name="ws_language_system">系統預設設定</string>
+    <string name="language_system">裝置語言</string>
     <string name="ws_disconnected">手錶已斷開連接</string>
     <string name="ws_reading">讀取手錶設定…</string>
     <string name="ws_load_failed">設定載入失敗</string>

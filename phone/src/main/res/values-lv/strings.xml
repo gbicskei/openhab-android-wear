@@ -38,6 +38,7 @@
     <string name="home_content_design">Satura dizains</string>
     <string name="home_tile">Flīze</string>
     <string name="home_complications">Komplikācijas</string>
+    <string name="home_language">Valoda</string>
     <string name="home_watch_settings">Pulksteņa iestatījumi</string>
     <string name="home_config_out_of_sync">Pulksteņa konfigurācija nav sinhronizēta</string>
     <string name="home_sync_to_watch">Sinhronizēt ar pulksteni</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Paziņojumi</string>
     <string name="ws_misc">Dažādi</string>
     <string name="ws_theme">Tēma</string>
-    <string name="ws_language">Valoda</string>
-    <string name="ws_language_subtitle">Telefons un pulkstenis</string>
-    <string name="ws_language_system">Sistēmas noklusējuma iestatījums</string>
+    <string name="language_system">Ierīces valoda</string>
     <string name="ws_disconnected">Pulkstenis atvienots</string>
     <string name="ws_reading">Notiek iestatījumu nolasīšana no pulksteņa…</string>
     <string name="ws_load_failed">Neizdevās ielādēt iestatījumus</string>

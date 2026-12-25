@@ -38,6 +38,7 @@
     <string name="home_content_design">Desain Konten</string>
     <string name="home_tile">Ubin</string>
     <string name="home_complications">Komplikasi</string>
+    <string name="home_language">Bahasa</string>
     <string name="home_watch_settings">Pengaturan Jam Tangan</string>
     <string name="home_config_out_of_sync">Konfigurasi jam tangan tidak sinkron</string>
     <string name="home_sync_to_watch">Sinkronkan ke Jam Tangan</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Pemberitahuan</string>
     <string name="ws_misc">Lain-lain</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Bahasa</string>
-    <string name="ws_language_subtitle">Telepon dan jam tangan</string>
-    <string name="ws_language_system">Pengaturan default sistem</string>
+    <string name="language_system">Bahasa perangkat</string>
     <string name="ws_disconnected">Jam tangan terputus</string>
     <string name="ws_reading">Membaca pengaturan dari jam tangan…</string>
     <string name="ws_load_failed">Gagal memuat pengaturan</string>

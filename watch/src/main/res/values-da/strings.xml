@@ -36,7 +36,7 @@
     <string name="settings_notifications">Notifikationer</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_language">Sprog</string>
-    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_system">Enhedssprog</string>
     <string name="settings_debug_mode">Fejlfinding</string>
     <string name="settings_debug_on">Til • Indstil på telefon</string>
     <string name="settings_debug_off">Fra • Indstil på telefon</string>

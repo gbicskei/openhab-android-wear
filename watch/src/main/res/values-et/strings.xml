@@ -36,7 +36,7 @@
     <string name="settings_notifications">Teavitused</string>
     <string name="settings_theme">Teema</string>
     <string name="settings_language">Keel</string>
-    <string name="settings_language_system">Süsteemi vaikeseade</string>
+    <string name="settings_language_system">Seadme keel</string>
     <string name="settings_debug_mode">Silumisrežiim</string>
     <string name="settings_debug_on">Sees • Määra telefonis</string>
     <string name="settings_debug_off">Väljas • Määra telefonis</string>
