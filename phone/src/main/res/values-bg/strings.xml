@@ -38,6 +38,7 @@
     <string name="home_content_design">Дизайн на съдържанието</string>
     <string name="home_tile">Плочка</string>
     <string name="home_complications">Усложнения</string>
+    <string name="home_language">Език</string>
     <string name="home_watch_settings">Настройки на часовника</string>
     <string name="home_config_out_of_sync">Конфигурацията на часовника не е синхронизирана</string>
     <string name="home_sync_to_watch">Синхронизиране с часовника</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Известия</string>
     <string name="ws_misc">Разни</string>
     <string name="ws_theme">Тема</string>
-    <string name="ws_language">Език</string>
-    <string name="ws_language_subtitle">Телефон и часовник</string>
-    <string name="ws_language_system">Системно по подразбиране</string>
+    <string name="language_system">Системно по подразбиране</string>
     <string name="ws_disconnected">Връзката с часовника е прекъсната</string>
     <string name="ws_reading">Четене на настройки от часовника…</string>
     <string name="ws_load_failed">Зареждането на настройките не бе успешно</string>

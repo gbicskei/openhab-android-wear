@@ -38,6 +38,7 @@
     <string name="home_content_design">Sisu disain</string>
     <string name="home_tile">Plaat</string>
     <string name="home_complications">Komplikatsioonid</string>
+    <string name="home_language">Keel</string>
     <string name="home_watch_settings">Kella seaded</string>
     <string name="home_config_out_of_sync">Kella konfiguratsioon pole sünkroonis</string>
     <string name="home_sync_to_watch">Sünkrooni kellaga</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Teavitused</string>
     <string name="ws_misc">Muu</string>
     <string name="ws_theme">Teema</string>
-    <string name="ws_language">Keel</string>
-    <string name="ws_language_subtitle">Telefon ja kell</string>
-    <string name="ws_language_system">Süsteemi vaikeseade</string>
+    <string name="language_system">Süsteemi vaikeseade</string>
     <string name="ws_disconnected">Kellaühendus katkes</string>
     <string name="ws_reading">Kella seadete lugemine…</string>
     <string name="ws_load_failed">Seadete laadimine ebaõnnestus</string>

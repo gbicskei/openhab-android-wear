@@ -38,6 +38,7 @@
     <string name="home_content_design">Disenyo ng Nilalaman</string>
     <string name="home_tile">Tile</string>
     <string name="home_complications">Mga komplikasyon</string>
+    <string name="home_language">Wika</string>
     <string name="home_watch_settings">Mga Setting ng Relo</string>
     <string name="home_config_out_of_sync">Hindi naka-sync ang config ng relo</string>
     <string name="home_sync_to_watch">I-sync sa Relo</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Mga Abiso</string>
     <string name="ws_misc">Iba pa</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Wika</string>
-    <string name="ws_language_subtitle">Telepono at relo</string>
-    <string name="ws_language_system">Default ng sistema</string>
+    <string name="language_system">Default ng sistema</string>
     <string name="ws_disconnected">Nadiskonekta ang relo</string>
     <string name="ws_reading">Binabasa ang mga setting mula sa relo…</string>
     <string name="ws_load_failed">Nabigong i-load ang mga setting</string>

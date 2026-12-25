@@ -38,6 +38,7 @@
     <string name="home_content_design">Efnishönnun</string>
     <string name="home_tile">Flísar</string>
     <string name="home_complications">Fylgikvillar</string>
+    <string name="home_language">Tungumál</string>
     <string name="home_watch_settings">Stillingar úrsins</string>
     <string name="home_config_out_of_sync">Stillingar úrsins eru ekki samstilltar</string>
     <string name="home_sync_to_watch">Samstilla við úr</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Tilkynningar</string>
     <string name="ws_misc">Ýmislegt</string>
     <string name="ws_theme">Þema</string>
-    <string name="ws_language">Tungumál</string>
-    <string name="ws_language_subtitle">Sími og úr</string>
-    <string name="ws_language_system">Sjálfgefið kerfi</string>
+    <string name="language_system">Sjálfgefið kerfi</string>
     <string name="ws_disconnected">Úrið er aftengt</string>
     <string name="ws_reading">Að lesa stillingar úr úrinu…</string>
     <string name="ws_load_failed">Mistókst að hlaða stillingum</string>

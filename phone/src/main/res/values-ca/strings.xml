@@ -38,6 +38,7 @@
     <string name="home_content_design">Disseny de continguts</string>
     <string name="home_tile">Rajola</string>
     <string name="home_complications">Complicacions</string>
+    <string name="home_language">Llengua</string>
     <string name="home_watch_settings">Configuració del rellotge</string>
     <string name="home_config_out_of_sync">Configuració del rellotge fora de sincronització</string>
     <string name="home_sync_to_watch">Sincronitza amb el rellotge</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Notificacions</string>
     <string name="ws_misc">Diversos</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Llengua</string>
-    <string name="ws_language_subtitle">Telèfon i rellotge</string>
-    <string name="ws_language_system">Per defecte del sistema</string>
+    <string name="language_system">Per defecte del sistema</string>
     <string name="ws_disconnected">Rellotge desconnectat</string>
     <string name="ws_reading">Llegint la configuració del rellotge…</string>
     <string name="ws_load_failed">No s\'ha pogut carregar la configuració</string>

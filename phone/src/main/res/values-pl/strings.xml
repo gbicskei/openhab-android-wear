@@ -38,6 +38,7 @@
     <string name="home_content_design">Projektowanie treści</string>
     <string name="home_tile">Kafelek</string>
     <string name="home_complications">Komplikacje</string>
+    <string name="home_language">Język</string>
     <string name="home_watch_settings">Ustawienia zegarka</string>
     <string name="home_config_out_of_sync">Konfiguracja zegarka niezsynchronizowana</string>
     <string name="home_sync_to_watch">Synchronizuj z zegarkiem</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Powiadomienia</string>
     <string name="ws_misc">Różne</string>
     <string name="ws_theme">Motyw</string>
-    <string name="ws_language">Język</string>
-    <string name="ws_language_subtitle">Telefon i zegarek</string>
-    <string name="ws_language_system">Domyślne ustawienie systemu</string>
+    <string name="language_system">Domyślne ustawienie systemu</string>
     <string name="ws_disconnected">Zegarek odłączony</string>
     <string name="ws_reading">Odczyt ustawień z zegarka…</string>
     <string name="ws_load_failed">Nie udało się załadować ustawień</string>

@@ -38,6 +38,7 @@
     <string name="home_content_design">Σχεδιασμός Περιεχομένου</string>
     <string name="home_tile">Πλακίδιο</string>
     <string name="home_complications">Επιπλοκές</string>
+    <string name="home_language">Γλώσσα</string>
     <string name="home_watch_settings">Ρυθμίσεις ρολογιού</string>
     <string name="home_config_out_of_sync">Η διαμόρφωση του ρολογιού δεν είναι συγχρονισμένη</string>
     <string name="home_sync_to_watch">Συγχρονισμός με το ρολόι</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Ειδοποιήσεις</string>
     <string name="ws_misc">Διάφορα</string>
     <string name="ws_theme">Θέμα</string>
-    <string name="ws_language">Γλώσσα</string>
-    <string name="ws_language_subtitle">Τηλέφωνο και ρολόι</string>
-    <string name="ws_language_system">Προεπιλογή συστήματος</string>
+    <string name="language_system">Προεπιλογή συστήματος</string>
     <string name="ws_disconnected">Το ρολόι είναι αποσυνδεδεμένο</string>
     <string name="ws_reading">Ανάγνωση ρυθμίσεων από το ρολόι…</string>
     <string name="ws_load_failed">Η φόρτωση των ρυθμίσεων απέτυχε</string>

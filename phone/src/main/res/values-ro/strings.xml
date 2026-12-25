@@ -38,6 +38,7 @@
     <string name="home_content_design">Design de conținut</string>
     <string name="home_tile">Dală</string>
     <string name="home_complications">Complicații</string>
+    <string name="home_language">Limbă</string>
     <string name="home_watch_settings">Setări ceas</string>
     <string name="home_config_out_of_sync">Configurația ceasului nu este sincronizată</string>
     <string name="home_sync_to_watch">Sincronizare cu ceasul</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Notificări</string>
     <string name="ws_misc">Diverse</string>
     <string name="ws_theme">Temă</string>
-    <string name="ws_language">Limbă</string>
-    <string name="ws_language_subtitle">Telefon și ceas</string>
-    <string name="ws_language_system">Implicit sistem</string>
+    <string name="language_system">Implicit sistem</string>
     <string name="ws_disconnected">Ceas deconectat</string>
     <string name="ws_reading">Se citesc setările de pe ceas…</string>
     <string name="ws_load_failed">Setările nu au putut fi încărcate</string>

@@ -38,6 +38,7 @@
     <string name="home_content_design">Turinio dizainas</string>
     <string name="home_tile">Plytelės</string>
     <string name="home_complications">Komplikacijos</string>
+    <string name="home_language">Kalba</string>
     <string name="home_watch_settings">Laikrodžio nustatymai</string>
     <string name="home_config_out_of_sync">Laikrodžio konfigūracija nesinchronizuota</string>
     <string name="home_sync_to_watch">Sinchronizuoti su laikrodžiu</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Pranešimai</string>
     <string name="ws_misc">Įvairūs</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Kalba</string>
-    <string name="ws_language_subtitle">Telefonas ir laikrodis</string>
-    <string name="ws_language_system">Sistemos numatytieji nustatymai</string>
+    <string name="language_system">Sistemos numatytieji nustatymai</string>
     <string name="ws_disconnected">Laikrodis atjungtas</string>
     <string name="ws_reading">Skaitomi nustatymai iš laikrodžio…</string>
     <string name="ws_load_failed">Nepavyko įkelti nustatymų</string>

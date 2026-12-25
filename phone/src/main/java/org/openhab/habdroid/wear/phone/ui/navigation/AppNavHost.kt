@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import org.openhab.habdroid.wear.phone.ui.complications.ComplicationEditorScreen
 import org.openhab.habdroid.wear.phone.ui.debug.DebugLogScreen
 import org.openhab.habdroid.wear.phone.ui.home.HomeScreen
+import org.openhab.habdroid.wear.phone.ui.language.LanguageScreen
 import org.openhab.habdroid.wear.phone.ui.setup.SetupScreen
 import org.openhab.habdroid.wear.phone.ui.setup.SetupViewModel
 import org.openhab.habdroid.wear.phone.ui.tiledesign.TileDesignScreen
@@ -39,6 +40,7 @@ fun AppNavHost(
                 onNavigateToConnection = { navController.navigate(NavRoutes.CONNECTION) },
                 onNavigateToTileDesign = { navController.navigate(NavRoutes.TILE_DESIGN) },
                 onNavigateToComplications = { navController.navigate(NavRoutes.COMPLICATIONS) },
+                onNavigateToLanguage = { navController.navigate(NavRoutes.LANGUAGE) },
                 onNavigateToWatchSettings = { navController.navigate(NavRoutes.WATCH_SETTINGS) },
                 onNavigateToDebugLog = { navController.navigate(NavRoutes.DEBUG_LOG) }
             )
@@ -72,6 +74,11 @@ fun AppNavHost(
             )
         }
 
+        composable(NavRoutes.LANGUAGE) {
+            LanguageScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
         composable(NavRoutes.WATCH_SETTINGS) {
             WatchSettingsScreen(
                 onBack = { navController.popBackStack() }

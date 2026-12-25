@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Warning
@@ -63,6 +64,8 @@ import org.openhab.habdroid.wear.phone.R
 import org.openhab.habdroid.wear.phone.ui.setup.ConnectionStatus
 import org.openhab.habdroid.wear.phone.ui.setup.SetupViewModel
 import org.openhab.habdroid.wear.phone.ui.setup.SyncResult
+import org.openhab.habdroid.wear.phone.ui.language.LanguageViewModel
+import org.openhab.habdroid.wear.phone.ui.language.languageLabel
 import org.openhab.habdroid.wear.phone.ui.setup.WatchStatus
 
 @Composable
@@ -70,11 +73,14 @@ fun HomeScreen(
     onNavigateToConnection: () -> Unit,
     onNavigateToTileDesign: () -> Unit,
     onNavigateToComplications: () -> Unit,
+    onNavigateToLanguage: () -> Unit = {},
     onNavigateToWatchSettings: () -> Unit = {},
     onNavigateToDebugLog: () -> Unit = {},
-    viewModel: SetupViewModel = hiltViewModel()
+    viewModel: SetupViewModel = hiltViewModel(),
+    languageViewModel: LanguageViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val appLanguage by languageViewModel.appLanguage.collectAsStateWithLifecycle()
 
     // Re-check sync status whenever this screen becomes visible
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -208,6 +214,14 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // ─── Language (works without a watch) ───
+            NavigationCard(
+                title = stringResource(R.string.home_language),
+                subtitle = languageLabel(appLanguage),
+                icon = Icons.Default.Language,
+                onClick = onNavigateToLanguage
+            )
+            Spacer(modifier = Modifier.height(8.dp))
             // ─── Watch Settings ───
             val watchConnected = uiState.watchStatus == WatchStatus.Connected ||
                 uiState.watchStatus == WatchStatus.Synced

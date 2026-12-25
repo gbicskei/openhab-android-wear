@@ -38,6 +38,7 @@
     <string name="home_content_design">Oblikovanje vsebine</string>
     <string name="home_tile">Ploščica</string>
     <string name="home_complications">Zapleti</string>
+    <string name="home_language">Jezik</string>
     <string name="home_watch_settings">Nastavitve ure</string>
     <string name="home_config_out_of_sync">Konfiguracija ure ni sinhronizirana</string>
     <string name="home_sync_to_watch">Sinhronizacija z uro</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Obvestila</string>
     <string name="ws_misc">Razno</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Jezik</string>
-    <string name="ws_language_subtitle">Telefon in ura</string>
-    <string name="ws_language_system">Privzeto sistemsko</string>
+    <string name="language_system">Privzeto sistemsko</string>
     <string name="ws_disconnected">Ura ni povezana</string>
     <string name="ws_reading">Branje nastavitev iz ure …</string>
     <string name="ws_load_failed">Nalaganje nastavitev ni uspelo</string>

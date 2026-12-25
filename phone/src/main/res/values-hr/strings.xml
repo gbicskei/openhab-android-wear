@@ -38,6 +38,7 @@
     <string name="home_content_design">Dizajn sadržaja</string>
     <string name="home_tile">Pločica</string>
     <string name="home_complications">Komplikacije</string>
+    <string name="home_language">Jezik</string>
     <string name="home_watch_settings">Postavke sata</string>
     <string name="home_config_out_of_sync">Konfiguracija sata nije sinkronizirana</string>
     <string name="home_sync_to_watch">Sinkroniziraj sa satom</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Obavijesti</string>
     <string name="ws_misc">Razno</string>
     <string name="ws_theme">Tema</string>
-    <string name="ws_language">Jezik</string>
-    <string name="ws_language_subtitle">Telefon i sat</string>
-    <string name="ws_language_system">Zadano sustavom</string>
+    <string name="language_system">Zadano sustavom</string>
     <string name="ws_disconnected">Sat je isključen</string>
     <string name="ws_reading">Čitanje postavki sa sata…</string>
     <string name="ws_load_failed">Nije uspjelo učitavanje postavki</string>

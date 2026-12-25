@@ -38,6 +38,7 @@
     <string name="home_content_design">Дизайн контента</string>
     <string name="home_tile">Плитка</string>
     <string name="home_complications">Виджеты</string>
+    <string name="home_language">Язык</string>
     <string name="home_watch_settings">Настройки часов</string>
     <string name="home_config_out_of_sync">Конфигурация часов не синхронизирована</string>
     <string name="home_sync_to_watch">Синхронизировать с часами</string>
@@ -103,9 +104,7 @@
     <string name="ws_notifications">Уведомления</string>
     <string name="ws_misc">Разное</string>
     <string name="ws_theme">Тема</string>
-    <string name="ws_language">Язык</string>
-    <string name="ws_language_subtitle">Телефон и часы</string>
-    <string name="ws_language_system">Системные настройки по умолчанию</string>
+    <string name="language_system">Системные настройки по умолчанию</string>
     <string name="ws_disconnected">Часы отключены</string>
     <string name="ws_reading">Считывание настроек с часов…</string>
     <string name="ws_load_failed">Не удалось загрузить настройки</string>

@@ -1,6 +1,5 @@
 package org.openhab.habdroid.wear.phone.ui.watchsettings
 
-import org.openhab.habdroid.wear.shared.SupportedLanguages
 import org.openhab.habdroid.wear.phone.util.uiText
 import org.openhab.habdroid.wear.phone.util.UiText
 import org.openhab.habdroid.wear.phone.R
@@ -452,20 +451,6 @@ class WatchSettingsViewModel @Inject constructor(
         syncToWatch(theme = themeName)
         // theme is part of the settings DTO, so observeSettingsForBackup() persists it.
         AppLog.d(TAG, "Theme set to $themeName")
-    }
-
-    // ─── Language ───
-
-    /**
-     * Choose the app language of phone and watch ([tag] empty = system language). The watch is told
-     * first, because on Android 13+ applying the language restarts the activity.
-     */
-    fun selectLanguage(tag: String) {
-        val wanted = SupportedLanguages.normalize(tag)
-        _uiState.update { it.copy(appLanguage = wanted) }
-        syncToWatch(language = wanted)
-        credentialStore.saveAppLanguage(wanted)
-        AppLog.d(TAG, "Language set to '$wanted'")
     }
 
     // ─── Backup toggle ───
