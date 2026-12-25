@@ -11,7 +11,7 @@ This folder is an Obsidian vault, but it uses **standard relative Markdown links
 
 To keep it that way in Obsidian: Settings → Files and links → turn off **Use `[[Wikilinks]]`** and set **New link format** to **Relative path to file**.
 
-Layout: `concepts/` (overview and design), `features/`, `reference/` (formats and specs), `development/` (build, release, process), `project/` (README, changelog, binding), `handoffs/` (open implementation work). Kept as is: `privacy.html`, `screenshots/` and `icons/` (icon demo and theme CSS).
+Layout: `concepts/` (overview and design), `features/`, `reference/` (formats and specs), `development/` (build, release, process), `project/` (README, changelog, binding). Kept as is: `privacy.html`, `screenshots/` and `icons/` (icon demo and theme CSS).
 
 ## Concepts
 - [Features](concepts/Features.md) — Feature overview and UX flows.
@@ -42,9 +42,6 @@ Layout: `concepts/` (overview and design), `features/`, `reference/` (formats an
 - [CI](development/CI.md) — GitHub Actions build and test workflow, manual release workflow and its secrets.
 - [Version Sync](development/Version%20Sync.md) — Version enforcement between phone and watch.
 - [Migration to Foundation](development/Migration%20to%20Foundation.md) — Plan and status for the openHAB Foundation handover.
-
-## Handoffs
-- [Handoff Index](handoffs/Handoff%20Index.md) — Work packages (security fixes, bugs, cleanup).
 
 ## Project
 - [wearOH README](project/wearOH%20README.md) — Project overview, quick start and repository layout.

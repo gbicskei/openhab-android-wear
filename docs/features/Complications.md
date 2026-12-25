@@ -226,4 +226,4 @@ Command sent → ComplicationRefresher.requestUpdate() → requestUpdateAll()
 
 ### Data sources
 
-The watch declares a single data source, "wearOH Item" (`OpenHabComplicationService`), which covers every complication type. The phone's slot numbers only determine ordering and lookup in the document. (Earlier per-slot and per-type services were never declared in the manifest and were removed in H16.)
+The watch declares a single data source, "wearOH Item" (`OpenHabComplicationService`), which covers every complication type. The phone's slot numbers only determine ordering and lookup in the document. (Earlier per-slot and per-type services were never declared in the manifest and were removed in 1.10.0.)

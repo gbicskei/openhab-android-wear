@@ -39,7 +39,7 @@ Contact FT_GateState        "Gate State [%s]"           <gate>      (gFeatureTes
 Dimmer  FT_Dimmer1          "Dimmer One [%d %%]"        <slider>    (gFeatureTest)
 Dimmer  FT_Dimmer2          "Complement Auto [%d %%]"   <slider>    (gFeatureTest)
 Dimmer  FT_Dimmer3          "Complement Toggle [%d %%]" <slider>    (gFeatureTest)
-// Dimmer with command options: complement + Auto must still open Rotary (R01 F14)
+// Dimmer with command options: complement + Auto must still open Rotary
 Dimmer  FT_DimmerOpt        "Dimmer Options [%d %%]"    <slider>    (gFeatureTest)  { commandDescription=""[options="0=Off,50=Half,100=Full"] }
 Group:Dimmer:AVG FT_GroupDimmer "Group Dimmer [%d %%]"  <slider>    (gFeatureTest)
 Dimmer  FT_DimmerG1         "Group Member 1"            <slider>    (gFeatureTest, FT_GroupDimmer)

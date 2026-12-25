@@ -10,7 +10,7 @@ A ready-made openHAB configuration that exercises every tile and complication fe
 
 - a **capability demo**: one tile with 11 pages and a 10-slot complication list, covering all item types, layouts, actions and edge cases;
 - **copy-paste examples** for your own items and slot configs;
-- the **manual test bed**: device checks in the handoffs refer to these items (`FT_Setpoint`, `FT_GroupDimmer`, …).
+- the **manual test bed**: device checks in pull requests refer to these items (`FT_Setpoint`, `FT_GroupDimmer`, …).
 
 For a walkthrough of the same pages as task-based recipes, see the [User Guide](../features/User%20Guide.md#tile-recipes).
 
